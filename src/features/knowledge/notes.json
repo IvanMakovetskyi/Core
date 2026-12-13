@@ -1,0 +1,479 @@
+[
+  {
+    "id": "n1",
+    "title": "Local-first software",
+    "tags": [
+      "architecture",
+      "sync"
+    ],
+    "body": "Software where the **primary copy** of data lives on the user's device; the network is an optimisation.\n\n- Fast: no round-trip for reads\n- Works offline\n- Ownership stays with the user\n\nThis is why ORBIT treats [[Markdown as source of truth]] and syncs outward. Related: [[CRDTs]].",
+    "collection": "Programming",
+    "drawing": []
+  },
+  {
+    "id": "n2",
+    "title": "Event sourcing for personal data",
+    "tags": [
+      "architecture"
+    ],
+    "body": "Store every change as an append-only event; derive current state by replaying.\n\nGood fit for the [[Quicknote inbox]]: captures are events, processing is a projection. See [[Local-first software]].",
+    "collection": "Programming",
+    "drawing": []
+  },
+  {
+    "id": "n3",
+    "title": "CRDTs",
+    "tags": [
+      "sync",
+      "data-structures"
+    ],
+    "body": "Conflict-free replicated data types merge concurrent edits **without coordination**.\n\n- State-based vs operation-based\n- Text CRDTs: RGA, Yjs\n\nUsed by [[Local-first software]].",
+    "collection": "Programming",
+    "drawing": []
+  },
+  {
+    "id": "n4",
+    "title": "Markdown as source of truth",
+    "tags": [
+      "obsidian",
+      "architecture"
+    ],
+    "body": "Plain files outlive apps. ORBIT reads the Obsidian vault and writes back **only** frontmatter and body.\n\nLinks: [[Local-first software]], [[Zettelkasten principle: atomicity]].",
+    "collection": "Programming",
+    "drawing": []
+  },
+  {
+    "id": "n5",
+    "title": "Scheduler: monotonic vs wall clock",
+    "tags": [
+      "bugs",
+      "time"
+    ],
+    "body": "Use a monotonic clock for intervals and the wall clock for calendar times. Mixing them causes **timezone drift** after DST changes.\n\nRelated task: fix reminder drift.",
+    "collection": "Programming",
+    "drawing": []
+  },
+  {
+    "id": "n6",
+    "title": "Spaced repetition: SM-2",
+    "tags": [
+      "algorithms",
+      "recall"
+    ],
+    "body": "Interval grows by an ease factor after each successful review:\n\n`I(n) = I(n-1) × EF`\n\nEF starts at 2.5 and drops after hard answers. Grounded in the [[Spacing effect]].",
+    "collection": "Programming",
+    "drawing": []
+  },
+  {
+    "id": "n7",
+    "title": "Three-way merge for notes",
+    "tags": [
+      "sync",
+      "obsidian"
+    ],
+    "body": "Compare **base**, **local** and **remote**. Auto-merge non-overlapping hunks; surface overlaps as a conflict.\n\nNeeded for [[Markdown as source of truth]].",
+    "collection": "Programming",
+    "drawing": []
+  },
+  {
+    "id": "n8",
+    "title": "Keyboard-first command palettes",
+    "tags": [
+      "interaction"
+    ],
+    "body": "A palette flattens navigation depth: everything is two keystrokes away.\n\nPairs with [[Progressive disclosure]] and [[Recognition over recall]].",
+    "collection": "Programming",
+    "drawing": []
+  },
+  {
+    "id": "n9",
+    "title": "Design tokens",
+    "tags": [
+      "systems"
+    ],
+    "body": "Named decisions (color, type, space) that sit **between** the brand and components.\n\nThree layers: primitive → semantic → component. See [[Typographic hierarchy]].",
+    "collection": "UI/UX Design",
+    "drawing": []
+  },
+  {
+    "id": "n10",
+    "title": "Typographic hierarchy",
+    "tags": [
+      "type"
+    ],
+    "body": "Hierarchy comes from **contrast**, not size alone: weight, color, spacing and case all carry rank.\n\nRule of thumb: no more than 3 sizes on a card. Related: [[Design tokens]], [[Gestalt: proximity]].",
+    "collection": "UI/UX Design",
+    "drawing": []
+  },
+  {
+    "id": "n11",
+    "title": "Progressive disclosure",
+    "tags": [
+      "interaction"
+    ],
+    "body": "Show the essential; reveal detail on demand (hover, drawer, expand).\n\nReduces load per [[Cognitive load theory]].",
+    "collection": "UI/UX Design",
+    "drawing": []
+  },
+  {
+    "id": "n12",
+    "title": "Recognition over recall",
+    "tags": [
+      "heuristics"
+    ],
+    "body": "Make options visible instead of making people remember them. Icons that resemble the domain help.\n\nRelated: [[Keyboard-first command palettes]].",
+    "collection": "UI/UX Design",
+    "drawing": []
+  },
+  {
+    "id": "n13",
+    "title": "Bezier curves",
+    "tags": [
+      "geometry",
+      "drawing"
+    ],
+    "body": "A cubic Bézier is defined by four points; the curve is the weighted blend\n\n`B(t) = (1−t)³P0 + 3(1−t)²tP1 + 3(1−t)t²P2 + t³P3`\n\nConnects to [[Convex combinations]].",
+    "collection": "UI/UX Design",
+    "drawing": []
+  },
+  {
+    "id": "n14",
+    "title": "Gestalt: proximity",
+    "tags": [
+      "perception"
+    ],
+    "body": "Elements placed close together are read as a group. Use spacing before borders.\n\nRoots in [[Perception as prediction]].",
+    "collection": "UI/UX Design",
+    "drawing": []
+  },
+  {
+    "id": "n15",
+    "title": "Bolzano–Weierstrass theorem",
+    "tags": [
+      "analysis",
+      "sequences"
+    ],
+    "body": "Every **bounded** sequence in ℝ has a convergent subsequence.\n\nProof idea: bisect the interval, keep the half with infinitely many terms, apply [[Nested interval property]].",
+    "collection": "Mathematics",
+    "drawing": [
+      {
+        "path": "M30 150 L450 150",
+        "color": "#b1aabe"
+      },
+      {
+        "path": "M60 132 L60 168 M420 132 L420 168",
+        "color": "#b99bff"
+      },
+      {
+        "path": "M150 138 L150 162 M330 138 L330 162",
+        "color": "#b99bff"
+      },
+      {
+        "path": "M200 144 L200 156 M280 144 L280 156",
+        "color": "#dacaff"
+      },
+      {
+        "path": "M228 148 L228 152 M252 148 L252 152",
+        "color": "#dacaff"
+      },
+      {
+        "path": "M80 80 Q120 40 160 96 T240 70 T320 104 T400 60",
+        "color": "#b1aabe"
+      },
+      {
+        "path": "M236 118 L240 140 M240 140 L246 120",
+        "color": "#8edcca"
+      },
+      {
+        "path": "M60 190 Q240 230 420 190",
+        "color": "#dda45c"
+      }
+    ]
+  },
+  {
+    "id": "n16",
+    "title": "Nested interval property",
+    "tags": [
+      "analysis"
+    ],
+    "body": "A nested sequence of closed bounded intervals has a non-empty intersection. Equivalent to completeness of ℝ.\n\nUsed in [[Bolzano–Weierstrass theorem]].",
+    "collection": "Mathematics",
+    "drawing": []
+  },
+  {
+    "id": "n17",
+    "title": "Cauchy sequences",
+    "tags": [
+      "analysis"
+    ],
+    "body": "A sequence is Cauchy if its terms get arbitrarily close to **each other**. In ℝ, Cauchy ⇔ convergent.\n\nSee [[Bolzano–Weierstrass theorem]].",
+    "collection": "Mathematics",
+    "drawing": []
+  },
+  {
+    "id": "n18",
+    "title": "Convex combinations",
+    "tags": [
+      "geometry"
+    ],
+    "body": "A weighted average with non-negative weights summing to 1. The set of all convex combinations is the convex hull.\n\nAppears in [[Bezier curves]].",
+    "collection": "Mathematics",
+    "drawing": []
+  },
+  {
+    "id": "n19",
+    "title": "Abstraction in mathematics",
+    "tags": [
+      "meta"
+    ],
+    "body": "Drop detail to keep structure. A group is what remains of symmetry once the objects are forgotten.\n\nCompare [[The map is not the territory]].",
+    "collection": "Mathematics",
+    "drawing": []
+  },
+  {
+    "id": "n20",
+    "title": "Expected value",
+    "tags": [
+      "probability"
+    ],
+    "body": "Long-run average outcome. In chess, evaluation is an expected score, not a material count.\n\nSee [[Chess evaluation as expected score]].",
+    "collection": "Mathematics",
+    "drawing": []
+  },
+  {
+    "id": "n21",
+    "title": "The map is not the territory",
+    "tags": [
+      "semantics"
+    ],
+    "body": "Korzybski: models are useful because they **leave things out**. Every dashboard is a map.\n\nLinks: [[Abstraction in mathematics]], [[Perception as prediction]].",
+    "collection": "Philosophy",
+    "drawing": []
+  },
+  {
+    "id": "n22",
+    "title": "Stoic dichotomy of control",
+    "tags": [
+      "ethics",
+      "stoicism"
+    ],
+    "body": "Separate what is up to us (judgements, actions) from what is not. Plan the former, accept the latter.\n\nUseful in the weekly review. Related: [[Implementation intentions]].",
+    "collection": "Philosophy",
+    "drawing": []
+  },
+  {
+    "id": "n23",
+    "title": "Via negativa",
+    "tags": [
+      "ethics"
+    ],
+    "body": "Improve by removing: fewer commitments, fewer features, fewer inputs.\n\nSee [[Antifragile — notes]].",
+    "collection": "Philosophy",
+    "drawing": []
+  },
+  {
+    "id": "n24",
+    "title": "Systems thinking: stocks and flows",
+    "tags": [
+      "systems"
+    ],
+    "body": "A **stock** changes only through its flows. Savings, knowledge and fatigue all behave this way.\n\nFrom [[Thinking in Systems — notes]].",
+    "collection": "Philosophy",
+    "drawing": []
+  },
+  {
+    "id": "n25",
+    "title": "Spacing effect",
+    "tags": [
+      "memory",
+      "recall"
+    ],
+    "body": "Reviews spread over time beat massed practice. The forgetting curve flattens after each successful recall.\n\nImplemented by [[Spaced repetition: SM-2]].",
+    "collection": "Psychology",
+    "drawing": []
+  },
+  {
+    "id": "n26",
+    "title": "Cognitive load theory",
+    "tags": [
+      "learning"
+    ],
+    "body": "Working memory holds a handful of items. Split **intrinsic**, **extraneous** and **germane** load; cut the extraneous.\n\nApplied in [[Progressive disclosure]].",
+    "collection": "Psychology",
+    "drawing": []
+  },
+  {
+    "id": "n27",
+    "title": "Implementation intentions",
+    "tags": [
+      "habits"
+    ],
+    "body": "“When X happens, I will do Y.” Doubles follow-through in many studies.\n\nConditional reminders are implementation intentions. See [[Stoic dichotomy of control]].",
+    "collection": "Psychology",
+    "drawing": []
+  },
+  {
+    "id": "n28",
+    "title": "Catalan: 6.Qc2 structure",
+    "tags": [
+      "openings",
+      "catalan"
+    ],
+    "body": "White regains c4 with Qc2 and Qxc4. Plans: Rd1, Bf4, pressure on the long diagonal.\n\nLinked to [[Chess evaluation as expected score]].",
+    "collection": "Chess",
+    "drawing": [
+      {
+        "path": "M40 30 H200 V190 H40 Z",
+        "color": "#b1aabe"
+      },
+      {
+        "path": "M80 30 V190 M120 30 V190 M160 30 V190 M40 70 H200 M40 110 H200 M40 150 H200",
+        "color": "#b1aabe"
+      },
+      {
+        "path": "M100 170 Q110 120 140 90",
+        "color": "#b99bff"
+      },
+      {
+        "path": "M132 92 L140 90 L138 98",
+        "color": "#b99bff"
+      },
+      {
+        "path": "M260 60 Q330 30 400 70",
+        "color": "#dacaff"
+      },
+      {
+        "path": "M260 120 L420 120 M260 150 L380 150",
+        "color": "#b1aabe"
+      },
+      {
+        "path": "M70 50 L90 50 L80 60 Z",
+        "color": "#dda45c"
+      }
+    ]
+  },
+  {
+    "id": "n29",
+    "title": "Chess evaluation as expected score",
+    "tags": [
+      "engines"
+    ],
+    "body": "Engine centipawns map to an **expected score**. +1.0 ≈ 64% for White at club level.\n\nSee [[Expected value]].",
+    "collection": "Chess",
+    "drawing": []
+  },
+  {
+    "id": "n30",
+    "title": "Knight outposts",
+    "tags": [
+      "strategy"
+    ],
+    "body": "A square the opponent's pawns can no longer attack. A knight there is often worth more than a bishop.\n\nRelated: [[Catalan: 6.Qc2 structure]].",
+    "collection": "Chess",
+    "drawing": []
+  },
+  {
+    "id": "n31",
+    "title": "Prophylaxis",
+    "tags": [
+      "strategy"
+    ],
+    "body": "Ask what the opponent wants, then prevent it. Nimzowitsch's idea; very human.\n\nCompare [[Via negativa]].",
+    "collection": "Chess",
+    "drawing": []
+  },
+  {
+    "id": "n32",
+    "title": "Thinking in Systems — notes",
+    "tags": [
+      "books",
+      "systems"
+    ],
+    "body": "Meadows: leverage points, from parameters (weak) to paradigms (strong).\n\nSee [[Systems thinking: stocks and flows]].",
+    "collection": "Literature",
+    "drawing": []
+  },
+  {
+    "id": "n33",
+    "title": "Antifragile — notes",
+    "tags": [
+      "books"
+    ],
+    "body": "Some things gain from disorder. Barbell strategy: very safe + small bets.\n\nSee [[Via negativa]].",
+    "collection": "Literature",
+    "drawing": []
+  },
+  {
+    "id": "n34",
+    "title": "Borges — On Exactitude in Science",
+    "tags": [
+      "fiction",
+      "maps"
+    ],
+    "body": "A one-paragraph story about a map the size of the empire. The perfect illustration of [[The map is not the territory]].",
+    "collection": "Literature",
+    "drawing": []
+  },
+  {
+    "id": "n35",
+    "title": "Reading log 2026",
+    "tags": [
+      "books",
+      "log"
+    ],
+    "body": "21 of 24 books. Current: *The Dispossessed*. Next: *Gödel, Escher, Bach* (re-read).\n\nNotes: [[Thinking in Systems — notes]], [[Antifragile — notes]].",
+    "collection": "Literature",
+    "drawing": []
+  },
+  {
+    "id": "n36",
+    "title": "Kepler's third law",
+    "tags": [
+      "orbits"
+    ],
+    "body": "T² ∝ a³: the square of the orbital period is proportional to the cube of the semi-major axis.\n\nThe Mission Control orbit uses distance as “time until it needs me”.",
+    "collection": "Astronomy",
+    "drawing": []
+  },
+  {
+    "id": "n37",
+    "title": "Observing log: Saturn",
+    "tags": [
+      "observing"
+    ],
+    "body": "Rings nearly edge-on this season. Seeing 3/5, 150 mm reflector, 120×.",
+    "collection": "Astronomy",
+    "drawing": []
+  },
+  {
+    "id": "n38",
+    "title": "Perception as prediction",
+    "tags": [
+      "cognition"
+    ],
+    "body": "The brain predicts sensory input and updates on error. Familiar layouts are cheaper to perceive.\n\nRelated: [[Gestalt: proximity]], [[The map is not the territory]].",
+    "collection": "Psychology",
+    "drawing": []
+  },
+  {
+    "id": "n39",
+    "title": "Quicknote inbox",
+    "tags": [
+      "orbit",
+      "capture"
+    ],
+    "body": "Design note: inbox zero is a **throughput** problem. One keystroke per decision: T task, R reminder, N note, A archive.\n\nBuilt on [[Event sourcing for personal data]].",
+    "collection": "Programming",
+    "drawing": []
+  },
+  {
+    "id": "n40",
+    "title": "Zettelkasten principle: atomicity",
+    "tags": [
+      "method"
+    ],
+    "body": "One idea per note, in your own words, linked densely. Titles are claims.\n\nSee [[Markdown as source of truth]].",
+    "collection": "UI/UX Design",
+    "drawing": []
+  }
+]
