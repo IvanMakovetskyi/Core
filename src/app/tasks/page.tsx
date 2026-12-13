@@ -13,12 +13,18 @@ import {
   saveTask,
 } from "@/features/operations";
 import { Context } from "@/features/tasking/context";
+import { TaskActivity } from "@/features/tasking/activity";
 import { TaskRow } from "@/features/tasking/row";
 export default function Tasks() {
   const d = useData(),
     today = useToday(),
+    initial = useSearchParams().get("tab"),
     [tab, set] = useState(
-      useSearchParams().get("tab") === "goals" ? "Goals & context" : "Matrix",
+      initial === "statistics"
+        ? "Statistics"
+        : initial === "goals"
+          ? "Goals & context"
+          : "Matrix",
     ),
     [category, Category] = useState(""),
     [area, A] = useState(""),
@@ -71,14 +77,23 @@ export default function Tasks() {
       }
     >
       <Tabs
-        items={["List", "Kanban", "Matrix", "Timeline", "Goals & context"]}
+        items={[
+          "List",
+          "Kanban",
+          "Matrix",
+          "Timeline",
+          "Statistics",
+          "Goals & context",
+        ]}
         value={tab}
         onChange={(v) => {
           set(v);
           S("");
         }}
       />
-      {tab === "Goals & context" ? (
+      {tab === "Statistics" ? (
+        <TaskActivity />
+      ) : tab === "Goals & context" ? (
         <Context />
       ) : (
         <>

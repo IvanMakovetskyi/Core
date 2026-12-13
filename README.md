@@ -46,6 +46,12 @@ uv run python -m pytest backend
 
 Private admin messages become Quicknotes. Send /task Title or /remind 30m Title (m, h or d) for tasks and one-time reminders. Captions are supported, media downloads are not. Outgoing reminders default to off. Delivery retries after failures and may repeat if a send succeeds just before a crash. Acknowledge in Rings to advance recurring reminders.
 
+## Review your data
+
+- [Task statistics](http://localhost:3000/tasks?tab=statistics) includes completion streaks, the last seven days, tags, boards and daily drill-down.
+- [Habits](http://localhost:3000/review?tab=habits) shows daily records and month filters. Import habits reads selected front matter in Daily/Diary or Daily/Dairy, including day words and event lists. Blank values are omitted from averages and ratios. Diary prose stays in the vault.
+- [Integrations](http://localhost:3000/settings?tab=integrations) shows worker health, reminder delivery and the last result of each sync.
+
 ## Obsidian
 
 Set ORBIT_VAULT in .env to override the desktop vault path. The API reads the configured directory directly. Use Settings → Integrations or Knowledge → Vaults & sync. For desktop commands, copy obsidian/orbit-sync into the vault's .obsidian/plugins and enable ORBIT Sync. Run each sync separately or toggle the corresponding two-minute interval in the command palette. Automatic sync starts off.

@@ -12,3 +12,62 @@
   fill: var(--gold);
   stroke: var(--soft);
 }
+
+.weekbars {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  height: 172px;
+  margin-bottom: 12px;
+}
+.weekbars button {
+  flex-direction: column;
+  justify-content: end;
+  min-width: 0;
+}
+.weekbars i {
+  background: linear-gradient(var(--accent), var(--deep));
+  width: min(60%, 32px);
+  border-radius: 6px 6px 2px 2px;
+}
+.category-bars button {
+  display: grid;
+  width: 100%;
+  grid-template-columns: minmax(80px, 1fr) 1.5fr 64px;
+  text-align: left;
+  padding: 1px 5px;
+}
+.category-bars small {
+  text-align: right;
+}
+.calendar-scroll {
+  overflow-x: auto;
+  padding: 4px;
+}
+.activity-year {
+  display: grid;
+  grid-template-rows: 22px repeat(7, minmax(0, 1fr));
+  min-width: 740px;
+  gap: 4px;
+  padding-right: 14px;
+}
+.activity-year button {
+  padding: 0;
+  border: none;
+  width: 100%;
+  min-width: 0;
+  min-height: 0;
+  aspect-ratio: 1;
+  border-radius: 3px;
+}
+.activity-year button:hover,
+.activity-year button[aria-pressed="true"] {
+  outline: 2px solid var(--gold);
+}
+@media (max-width: 600px) {
+  .card:has(.trend) .cardhead,
+  .card:has(.activity-year) .cardhead,
+  .card:has(.weekbars) .cardhead,
+  .card:has([aria-label="Diary day"]) .cardhead {
+    flex-wrap: wrap;
+  }
+}

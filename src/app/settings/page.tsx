@@ -1,4 +1,5 @@
 "use client";
+import { useSearchParams } from "next/navigation";
 import { useState } from "react";
 import { Card, Field, Page, Select, Tabs, download } from "@/components/ui";
 import {
@@ -23,7 +24,11 @@ export default function Settings() {
   const connected = useStore((s) => s.connected),
     d = useData(),
     s = d.settings,
-    [tab, T] = useState("Appearance");
+    [tab, T] = useState(
+      useSearchParams().get("tab") === "integrations"
+        ? "Integrations"
+        : "Appearance",
+    );
   return (
     <Page
       title="Settings"

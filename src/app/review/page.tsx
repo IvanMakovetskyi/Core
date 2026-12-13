@@ -1,4 +1,5 @@
 "use client";
+import { useSearchParams } from "next/navigation";
 import { useState } from "react";
 import { ChevronLeft, ChevronRight } from "lucide-react";
 import { week, shift, day, dayLabel, duration, range } from "@/lib/dates";
@@ -6,6 +7,7 @@ import { useData, useToday, change } from "@/services/workspace";
 import { entity, put } from "@/services/model";
 import { Page, Tabs, Card, Field, Empty } from "@/components/ui";
 import { focused, minutes, planned, openEditor } from "@/features/operations";
+import { completionDay } from "@/features/tasking/statistics";
 import { TaskRow } from "@/features/tasking/row";
 import { Context } from "@/features/tasking/context";
 import { Habits } from "@/features/review/habits";
@@ -16,7 +18,9 @@ export default function Review() {
   const d = useData(),
     today = useToday(),
     tz = d.settings.tz,
-    [tab, T] = useState("Weekly"),
+    [tab, T] = useState(
+      useSearchParams().get("tab") === "habits" ? "Habits" : "Weekly",
+    ),
     [date, D] = useState(today),
     days = tab === "Weekly" ? week(date) : [date],
     next = range(today, 8);
@@ -31,11 +35,7 @@ export default function Review() {
   function stats(dates: string[]) {
     const inside = (s: string) => dates.includes(day(s, tz));
     return {
-      tasks: d.tasks.filter(
-        (t) =>
-          t.done &&
-          (t.done.endsWith("Z") ? inside(t.done) : dates.includes(t.done)),
-      ),
+      tasks: d.tasks.filter((t) => dates.includes(completionDay(t, tz))),
       notes: d.notes.filter((n) => inside(n.updated)),
       minutes: dates.reduce((s, a) => s + focused(d, a), 0),
       plan: dates.reduce((s, a) => s + minutes(planned(d, a)), 0),

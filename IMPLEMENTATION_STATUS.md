@@ -15,18 +15,18 @@
 - Rings supports one-time, daily, weekday, weekly and monthly schedules, task-open conditions, ten-minute snooze and history. The next occurrence advances on acknowledgment. Calendar shows the current reminder occurrence, scheduled tasks, blocks and recorded focus. Free time excludes overlapping reservations from 08:00 to 22:00.
 - Knowledge includes editable collections, reference illustrations, Markdown, images, drawing strokes, spaced review, links, backlinks and a live SVG graph. Recall uses simple intervals. The graph uses deterministic positions. Large clusters can overlap. Markdown is text interchange. Use a complete backup to preserve drawings and attachments.
 - Money Flow uses signed integer USD cents, manual recurring templates, monthly budgets, trends and CSV mapping. Duplicate checks use date, normalized description and amount. Review compares task, note and focus activity, supports planning and stores decisions.
-- JARVIS has a deterministic command registry, permission checks, approvals, history and local memory. The waveform is decorative. Recordings are saved locally without transcription. Explicit automation rules can log, add tasks or create reminders on capture, completion or focus finish. Settings manages preferences and full JSON replacement.
+- JARVIS has a deterministic command registry, permission checks, approvals, history and local memory. The waveform is decorative. Recordings are saved in the workspace without transcription. Explicit automation rules can log, add tasks or create reminders on capture, completion or focus finish. Settings manages preferences and full JSON replacement.
 
 ## Boundaries and next steps
 
 The demo uses IndexedDB. With DATABASE_URL, the same typed boundary loads PostgreSQL and checks for external edits every 12 seconds while idle. A stale write fails visibly and keeps the in-memory draft available for export. Writes are serialized within one tab. Concurrent tab conflict resolution, incremental synchronization and large-library performance tuning remain open. Backups are unencrypted and browser storage is subject to quota and eviction. Instant timestamps are UTC. Calendar dates and the ledger use date-only values.
 
-- Settings shows Telegram worker health and controls outgoing reminder delivery independently of in-app alerts. Obsidian, Google Calendar, bank connections and model inference still need connectors.
+- Settings shows Telegram worker health and controls outgoing reminder delivery independently of in-app alerts. Google Calendar, bank connections and model inference still need connectors.
 - Browser coverage uses Chrome at desktop and mobile viewport sizes with a simulated recording device. Physical microphone behavior, other browsers and real touch input remain unverified.
 
 ## Verification
 
-TypeScript, zero-warning ESLint and the production build passed. All 17 Playwright tests passed, including all 11 routes at 1440 and 390 pixels. Chrome also loaded the development dashboard with Outfit.
+TypeScript, zero-warning ESLint and the production build passed. All 19 Playwright tests passed, including all 11 routes at 1440 and 390 pixels. Chrome also loaded the PostgreSQL workspace and its charts at both widths. The Python suite checks admin filtering, dates, conflicts, Markdown round trips, diary parsing and validation.
 
 ## Personal backend
 
@@ -37,3 +37,5 @@ Task sync reads Kanban category files and columns, preserves block IDs, imports 
 Obsidian desktop commands and the web integration panel run separate task and Markdown note syncs. Automatic intervals are opt-in. Note title and body are synchronized. YAML remains on disk.
 
 Review → Habits shows selectable diary dates and months, self-perception, sleep, recorded habit ratios, day details and historical productivity and Mafia charts. Import habits reads front matter only from Daily/Diary (fallback Daily/Dairy). Missing values remain unknown. The importer never writes diary files.
+
+Tasking → Statistics derives all-time streaks, dated completions and active-day averages, week totals and tags, category progress and a selectable annual heatmap from current records. Dated cards are independent of profile time zone. Only timed app completions are converted.
