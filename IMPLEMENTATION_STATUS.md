@@ -6,4 +6,26 @@
 - [x] Knowledge, graph and recall
 - [x] Finance, review and context
 - [x] Commands, automations and settings
-- [ ] Integration and browser verification
+- [x] Integration and browser verification
+
+## Local scope
+
+- Mission Control shows orbital life areas, a daily briefing, priorities, workload, agenda, goals, shortcuts and focus heatmap. Alex is an editable example profile.
+- Quicknote supports files, links, pasted images, audio, filters and bulk conversions. Telegram records are examples. Tasking includes subtasks, dependencies, board, matrix, timeline and goal/project context. Auto urgency uses a two-day deadline window.
+- Rings supports one-time, daily, weekday, weekly and monthly schedules, task-open conditions, ten-minute snooze and history. The next occurrence advances on acknowledgment. Calendar shows the current reminder occurrence, scheduled tasks, blocks and recorded focus. Free time excludes overlapping reservations from 08:00 to 22:00.
+- Knowledge includes editable collections, reference illustrations, Markdown, images, drawing strokes, spaced review, links, backlinks and a live SVG graph. Recall uses simple intervals. The graph uses deterministic positions. Large clusters can overlap. Markdown is text interchange. Use a complete backup to preserve drawings and attachments.
+- Money Flow uses signed integer USD cents, manual recurring templates, monthly budgets, trends and CSV mapping. Duplicate checks use date, normalized description and amount. Review compares task, note and focus activity, supports planning and stores decisions.
+- JARVIS has a deterministic command registry, permission checks, approvals, history and local memory. The waveform is decorative. Recordings are saved locally without transcription. Explicit automation rules can log, add tasks or create reminders on capture, completion or focus finish. Settings manages preferences and full JSON replacement.
+
+## Boundaries and next steps
+
+IndexedDB stores a versioned workspace and attachments. Writes are serialized within one tab. Concurrent tab conflict resolution, incremental synchronization and large-library performance tuning remain open. Backups are unencrypted and browser storage is subject to quota and eviction. Instant timestamps are UTC. Calendar dates and the ledger use date-only values.
+
+- FastAPI and workers will handle authorization, validation at the server, secrets, scheduled delivery and external trigger processing. The typed workspace adapter, API client and integration contracts are in src/services. No remote requests are required.
+- PostgreSQL with SQLAlchemy and Alembic will provide durable cross-device records, relationships, revisions and execution history. No local feature requires PostgreSQL.
+- Telegram, Obsidian, Google Calendar, bank connections and model inference need actual connectors. Connection settings only retain labels and preferences. No vault, account or model is connected.
+- Browser coverage uses Chrome at desktop and mobile viewport sizes with a simulated recording device. Physical microphone behavior, other browsers and real touch input remain unverified.
+
+## Verification
+
+TypeScript, zero-warning ESLint and the production build passed. All 17 Playwright tests passed, including all 11 routes at 1440 and 390 pixels. Chrome also loaded the development dashboard with Outfit.

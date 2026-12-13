@@ -1,10 +1,118 @@
-.library,.graph-layout{display:grid;grid-template-columns:180px minmax(180px,23%) minmax(0,1fr);gap:16px;align-items:start}
-.scroll-list{max-height:75vh;overflow:auto}.library .flat{justify-content:flex-start;padding:9px;overflow-wrap:anywhere}
-.ill{width:38px;flex-shrink:0;fill:none;stroke:var(--muted);stroke-width:1.5}.ill-accent{stroke:var(--accent)}.ill-knob,.ill-dot{fill:var(--accent)}.ill-fill,.ill-panel{fill:var(--soft)}.ill-faint{opacity:.6}
-input.note-title{font-size:24px;font-weight:550;background:none;padding:0;border:0}
-.prose{font-size:15px;line-height:1.7;min-width:0;overflow:auto}.prose p{color:var(--text);margin-bottom:1em}.prose a{color:var(--accent);text-decoration:underline}.prose ul{list-style:disc inside}.prose ol{list-style:decimal inside}.prose pre{white-space:pre-wrap;background:var(--bg);padding:10px}.prose code{font:inherit;color:var(--warm)}
-.drawing,.graph{background:radial-gradient(#c4b1ff1c 1px,transparent 1px) 0 0/14px 14px,#11101b}
-.drawing{stroke-width:2;fill:none;border-radius:12px;stroke-linecap:round;width:100%}
-.graph-layout{grid-template-columns:minmax(0,1fr) minmax(290px,29%)}.graph svg text{paint-order:stroke;stroke:#11101b;stroke-width:4px}
-@media(max-width:1150px){.library{grid-template-columns:1fr 2fr}.library>div:first-child{grid-column:1/-1;flex-direction:row;overflow:auto;gap:5px;white-space:nowrap}.library>div:first-child button{flex-shrink:0}}
-@media(max-width:800px){.library,.graph-layout{grid-template-columns:minmax(0,1fr)}.scroll-list{max-height:175px}}
+.library,
+.graph-layout {
+  display: grid;
+  grid-template-columns: 180px minmax(180px, 23%) minmax(0, 1fr);
+  gap: 16px;
+  align-items: start;
+}
+.scroll-list {
+  max-height: 75vh;
+  overflow: auto;
+}
+.library .flat {
+  justify-content: flex-start;
+  padding: 9px;
+  overflow-wrap: anywhere;
+}
+.ill {
+  width: 38px;
+  flex-shrink: 0;
+  fill: none;
+  stroke: var(--muted);
+  stroke-width: 1.5;
+}
+.ill-accent {
+  stroke: var(--accent);
+}
+.ill-knob,
+.ill-dot {
+  fill: var(--accent);
+}
+.ill-fill,
+.ill-panel {
+  fill: var(--soft);
+}
+.ill-faint {
+  opacity: 0.6;
+}
+input.note-title {
+  font-size: 24px;
+  font-weight: 550;
+  background: none;
+  padding: 0;
+  border: 0;
+}
+.prose {
+  font-size: 15px;
+  line-height: 1.7;
+  min-width: 0;
+  overflow: auto;
+}
+.prose p {
+  color: var(--text);
+  margin-bottom: 1em;
+}
+.prose a {
+  color: var(--accent);
+  text-decoration: underline;
+}
+.prose ul {
+  list-style: disc inside;
+}
+.prose ol {
+  list-style: decimal inside;
+}
+.prose pre {
+  white-space: pre-wrap;
+  background: var(--bg);
+  padding: 10px;
+}
+.prose code {
+  font: inherit;
+  color: var(--warm);
+}
+.drawing,
+.graph {
+  background:
+    radial-gradient(#c4b1ff1c 1px, transparent 1px) 0 0/14px 14px,
+    #11101b;
+}
+.drawing {
+  stroke-width: 2;
+  fill: none;
+  border-radius: 12px;
+  stroke-linecap: round;
+  width: 100%;
+}
+.graph-layout {
+  grid-template-columns: minmax(0, 1fr) minmax(290px, 29%);
+}
+.graph svg text {
+  paint-order: stroke;
+  stroke: #11101b;
+  stroke-width: 4px;
+}
+@media (max-width: 1150px) {
+  .library {
+    grid-template-columns: 1fr 2fr;
+  }
+  .library > div:first-child {
+    grid-column: 1/-1;
+    flex-direction: row;
+    overflow: auto;
+    gap: 5px;
+    white-space: nowrap;
+  }
+  .library > div:first-child button {
+    flex-shrink: 0;
+  }
+}
+@media (max-width: 800px) {
+  .library,
+  .graph-layout {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .scroll-list {
+    max-height: 175px;
+  }
+}

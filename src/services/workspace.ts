@@ -1,34 +1,86 @@
-import {get,set} from 'idb-keyval'
-import {create} from 'zustand'
-import {schema,type Data} from './model'
-import {seed} from './seed'
-import {day,now} from '@/lib/dates'
-export interface WorkspaceService {load():Promise<Data>;save(snapshot:Data):Promise<void>}
-const key='orbit.workspace.v1'
-const service:WorkspaceService={
- async load(){const saved:unknown=await get(key);if(saved!==undefined)return schema.parse(saved);const initial=schema.parse(seed());await set(key,initial);return initial},
- save:data=>set(key,data)
+import { localWorkspace as service } from "./local";
+import { create } from "zustand";
+import { schema, type Data } from "./model";
+
+import { day, now } from "@/lib/dates";
+type State = {
+  data?: Data;
+  error: string;
+  pending: number;
+  toast: string;
+  clock: string;
+};
+export const useStore = create<State>(() => ({
+  error: "",
+  pending: 0,
+  toast: "",
+  clock: "",
+}));
+let loading: Promise<void> | undefined;
+const fail = (e: unknown) =>
+  useStore.setState({
+    error: e instanceof Error ? e.message : "Storage unavailable",
+  });
+export function boot() {
+  return (loading ??= service
+    .load()
+    .then((data) => {
+      useStore.setState({ data, clock: now() });
+    })
+    .catch(fail));
 }
-type State={data?:Data,error:string,pending:number,toast:string,clock:string}
-export const useStore=create<State>(()=>({error:'',pending:0,toast:'',clock:''}))
-let loading:Promise<void>|undefined
-const fail=(e:unknown)=>useStore.setState({error:e instanceof Error?e.message:'Storage unavailable'})
-export function boot(){return loading??=service.load().then(data=>{useStore.setState({data,clock:now()})}).catch(fail)}
-let timeout:ReturnType<typeof setTimeout>
-export function notify(toast:string){clearTimeout(timeout);useStore.setState({toast});timeout=setTimeout(()=>useStore.setState({toast:''}),3800)}
-export function current(){const d=useStore.getState().data;if(!d)throw Error('Workspace has not loaded');return d}
-export function useData(){const data=useStore(s=>s.data);if(!data)throw Error('Workspace unavailable');return data}
-export function useToday(){const tz=useData().settings.tz;return useStore(s=>day(s.clock,tz))}
-let queue=Promise.resolve()
-export function change(edit:(d:Data)=>void,message=''){
- const draft=structuredClone(current())
- try{edit(draft)}catch(e){notify(e instanceof Error?e.message:'Could not apply change');return false}
- const result=schema.safeParse(draft)
- if(!result.success){const issue=result.error.issues[0];notify(issue.path.join(' · ')+' — '+issue.message);return false}
- const data=result.data
- useStore.setState(s=>({data,pending:s.pending+1}))
- queue=queue.then(async()=>{await service.save(data);useStore.setState({error:''});if(message)notify(message)}).catch(fail).finally(()=>useStore.setState(s=>({pending:s.pending-1})))
- return true
+let timeout: ReturnType<typeof setTimeout>;
+export function notify(toast: string) {
+  clearTimeout(timeout);
+  useStore.setState({ toast });
+  timeout = setTimeout(() => useStore.setState({ toast: "" }), 3800);
 }
-export function replace(data:Data){return change(d=>Object.assign(d,data),'Workspace restored')}
-export const flush=()=>queue
+export function current() {
+  const d = useStore.getState().data;
+  if (!d) throw Error("Workspace has not loaded");
+  return d;
+}
+export function useData() {
+  const data = useStore((s) => s.data);
+  if (!data) throw Error("Workspace unavailable");
+  return data;
+}
+export function useToday() {
+  const tz = useData().settings.tz;
+  return useStore((s) => day(s.clock, tz));
+}
+let queue = Promise.resolve();
+export function change(edit: (d: Data) => void, message = "") {
+  const draft = structuredClone(current());
+  try {
+    edit(draft);
+  } catch (e) {
+    notify(e instanceof Error ? e.message : "Could not apply change");
+    return false;
+  }
+  const references = new Set(
+    [...draft.notes, ...draft.captures].flatMap((n) => n.files),
+  );
+  draft.files = draft.files.filter((f) => references.has(f.id));
+  const result = schema.safeParse(draft);
+  if (!result.success) {
+    const issue = result.error.issues[0];
+    notify(issue.path.join(" · ") + " — " + issue.message);
+    return false;
+  }
+  const data = result.data;
+  useStore.setState((s) => ({ data, pending: s.pending + 1 }));
+  queue = queue
+    .then(async () => {
+      await service.save(data);
+      useStore.setState({ error: "" });
+      if (message) notify(message);
+    })
+    .catch(fail)
+    .finally(() => useStore.setState((s) => ({ pending: s.pending - 1 })));
+  return true;
+}
+export function replace(data: Data) {
+  return change((d) => Object.assign(d, data), "Workspace restored");
+}
+export const flush = () => queue;

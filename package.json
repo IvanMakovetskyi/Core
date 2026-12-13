@@ -1,1 +1,41 @@
-{"name":"orbit-workspace","private":true,"scripts":{"dev":"next dev --webpack","build":"next build --webpack","start":"next start","lint":"eslint src tests","typecheck":"tsc --noEmit","test":"playwright test"},"dependencies":{"@fontsource-variable/outfit":"^5.3.1","@hookform/resolvers":"^7.0.15","date-fns":"^4.4.0","date-fns-tz":"^3.2.0","idb-keyval":"^6.3.0","lucide-react":"^1.91.0","next":"^16.5.1","papaparse":"^5.7.1","react":"^19.3.1","react-dom":"^19.3.1","react-hook-form":"^7.93.0","react-markdown":"^10.1.0","zod":"^4.6.7","zustand":"^5.1.0"},"devDependencies":{"@playwright/test":"^1.66.0","@tailwindcss/postcss":"^4.3.5","@types/node":"^26.6.12","@types/papaparse":"^5.5.2","@types/react":"^19.3.3","@types/react-dom":"^19.3.0","eslint":"^9.39.5","eslint-config-next":"^16.5.1","prettier":"^3.10.2","tailwindcss":"^4.3.5","typescript":"^6.0.3"}}
+{
+  "name": "orbit-workspace",
+  "private": true,
+  "scripts": {
+    "dev": "next dev --webpack",
+    "build": "next build --webpack",
+    "start": "next start",
+    "lint": "eslint src tests",
+    "typecheck": "tsc --noEmit",
+    "test": "playwright test"
+  },
+  "dependencies": {
+    "@fontsource-variable/outfit": "^5.3.1",
+    "@hookform/resolvers": "^7.0.15",
+    "date-fns": "^4.4.0",
+    "date-fns-tz": "^3.2.0",
+    "idb-keyval": "^6.3.0",
+    "lucide-react": "^1.91.0",
+    "next": "^16.5.1",
+    "papaparse": "^5.7.1",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "react-hook-form": "^7.93.0",
+    "react-markdown": "^10.1.0",
+    "zod": "^4.6.7",
+    "zustand": "^5.1.0"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.66.0",
+    "@tailwindcss/postcss": "^4.3.5",
+    "@types/node": "^26.6.12",
+    "@types/papaparse": "^5.5.2",
+    "@types/react": "^19.3.3",
+    "@types/react-dom": "^19.3.0",
+    "eslint": "^9.39.5",
+    "eslint-config-next": "^16.5.1",
+    "prettier": "^3.10.2",
+    "tailwindcss": "^4.3.5",
+    "typescript": "^6.0.3"
+  }
+}
