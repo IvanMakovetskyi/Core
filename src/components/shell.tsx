@@ -6,7 +6,8 @@ import {useState,useEffect,type ReactNode} from 'react'
 import {Menu,Search,Bell,Orbit,Database,PanelLeft,ChevronRight} from 'lucide-react'
 import {local,now} from '@/lib/dates'
 import {boot,useStore} from '@/services/workspace'
-import {Feedback,Modal} from './ui'
+import {Command} from './command'
+import {Feedback} from './ui'
 import {routes} from './routes'
 export function Shell({children}:{children:ReactNode}){
  const path=usePathname(),{data:d,error,clock,pending}=useStore(),[nav,setNav]=useState(false),[palette,show]=useState(false)
@@ -25,6 +26,5 @@ export function Shell({children}:{children:ReactNode}){
  <button className="search" onClick={()=>show(true)}><Search/>Search or run a command<kbd>Ctrl K</kbd></button>
  <span className="time">{local(clock,s.tz,'EEE, MMM d')} <strong>{local(clock,s.tz,'HH:mm')}</strong></span>
  <Link className="bell" aria-label="Notifications" href="/reminders"><Bell/>{alerts>0&&<i/>}</Link><Link href="/settings" className="avatar" aria-label="Profile settings">{s.name.slice(0,1).toUpperCase()}</Link></div>
- <div key={path} className="enter">{children}</div></div><Editors/><Feedback/>{palette&&<Modal title="Command" close={()=>show(false)}>{routes.map(r=><Link key={r.path} href={r.path} onClick={()=>show(false)}>{r.name}</Link>)}</Modal>}</div>
+ <div key={path} className="enter">{children}</div></div><Editors/><Feedback/>{palette&&<Command close={()=>show(false)}/>}</div>
 }
-

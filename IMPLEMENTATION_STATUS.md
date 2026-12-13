@@ -5,5 +5,5 @@
 - [x] Daily operations and scheduling
 - [x] Knowledge, graph and recall
 - [x] Finance, review and context
-- [ ] Commands, automations and settings
+- [x] Commands, automations and settings
 - [ ] Integration and browser verification

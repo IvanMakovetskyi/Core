@@ -1,4 +1,5 @@
 'use client'
+import {useSearchParams} from 'next/navigation'
 import {useState} from 'react'
 import {Page,Tabs,Add,Card,Select,Empty} from '@/components/ui'
 import {entity,matches,type Tx} from '@/services/model'
@@ -8,7 +9,7 @@ import {Importer} from '@/features/finance/import'
 import {totals} from '@/features/finance/ledger'
 import {Overview,Transaction,Budgets} from '@/features/finance/overview'
 export default function Finance(){
-const d=useData(),today=useToday(),[month,M]=useState(today.slice(0,7)),[tab,T]=useState('Overview'),[tx,E]=useState<Tx>(),[q,Q]=useState(''),[cat,C]=useState(''),[kind,K]=useState('')
+const requested=useSearchParams().get('month')||'',d=useData(),today=useToday(),[month,M]=useState(/^\d{4}-(0[1-9]|1[0-2])$/.test(requested)?requested:today.slice(0,7)),[tab,T]=useState('Overview'),[tx,E]=useState<Tx>(),[q,Q]=useState(''),[cat,C]=useState(''),[kind,K]=useState('')
 const filter=(month:string)=>d.transactions.filter(t=>t.date.startsWith(month)),rows=filter(month),current=totals(rows),prev=totals(filter(shift(month+'-01',-1,true).slice(0,7)))
 const repeat=tab==='Recurring',list=(repeat?d.transactions.filter(t=>t.repeat!=='None'):rows).filter(t=>matches(t.title,q)&&(!cat||cat===t.category)&&(!kind||kind===(t.amount>0?'Income':'Expenses'))).sort((a,b)=>b.date.localeCompare(a.date))
 return <Page title="Money Flow" meta="USD · Local ledger · Banks disconnected" actions={<><input type="month" aria-label="Month" value={month} onChange={e=>{if(e.target.value)M(e.target.value)}}/><button onClick={()=>T('Import & rules')}>Import CSV</button><Add onClick={()=>E({...entity(''),amount:0,category:'',date:today.startsWith(month)?today:month+'-01',repeat:'None'})}>Transaction</Add></>}>
@@ -20,3 +21,4 @@ return <Page title="Money Flow" meta="USD · Local ledger · Banks disconnected"
 {repeat&&<button onClick={()=>E({...t,...entity(t.title),repeat:'None',date:shift(t.date,t.repeat==='Weekly'?7:t.repeat==='Monthly'?1:12,t.repeat!=='Weekly')})}>Post next</button>}</div>)}{!list.length&&<Empty>No transactions match</Empty>}</Card>}
 {tx&&<Transaction tx={tx} close={()=>E(undefined)}/>}</Page>
 }
+
