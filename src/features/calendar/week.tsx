@@ -187,9 +187,8 @@ export function Week({
               onDragStart={(e) => e.dataTransfer.setData("text/plain", t.id)}
               onClick={() => openEditor("task", t.id)}
             >
-              {t.timePrefix}
-              {t.title}
-              <small>{duration(t.estimate)}</small>
+              <span>{t.title}</span>
+              <small>{t.timePrefix || duration(t.estimate)}</small>
             </button>
           ))}
           {!pending.length && <p>No open tasks to schedule</p>}
@@ -213,8 +212,8 @@ export function Week({
                   openEditor("task", t.id);
                 }}
               >
-                {t.timePrefix}
-                {t.title}
+                <span>{t.title}</span>
+                {t.timePrefix && <small>{t.timePrefix}</small>}
               </button>
             ))}
         </Modal>

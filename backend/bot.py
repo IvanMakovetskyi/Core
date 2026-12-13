@@ -166,23 +166,22 @@ def visible(task, zone):
     return not date or date >= "2026-10-01"
 
 
-def task_line(t):
+def task_line(t, zone):
+    done = t.done
+    if done and done.endswith("Z"):
+        done = datetime.fromisoformat(done).astimezone(zone).date().isoformat()
     dates = " · ".join(
         v
         for v in [
             t.category,
+            t.timePrefix.strip(),
             "⏳ " + t.scheduled if t.scheduled else "",
             "📅 " + t.deadline if t.deadline else "",
-            "✅ " + t.done[:10] if t.done and t.done != "undated" else "",
+            "✅ " + done if done and done != "undated" else "",
         ]
         if v
     )
-    return (
-        ("✓ " if t.done else "○ ")
-        + t.timePrefix
-        + t.title[:350]
-        + ("\n" + dates if dates else "")
-    )
+    return ("✓ " if t.done else "○ ") + t.title[:350] + ("\n" + dates if dates else "")
 
 
 def receive(data, update, admin, state=None):
@@ -257,7 +256,7 @@ def receive(data, update, admin, state=None):
             "Matches"
             if query
             else {"tasks": "Open", "completed": "Completed", "today": "Today"}[command],
-            [task_line(t) for t in rows],
+            [task_line(t, zone) for t in rows],
             "search" if query else command,
             number,
             [[("Open", "tasks"), ("Completed", "completed"), ("Today", "today")]],
@@ -307,7 +306,7 @@ def receive(data, update, admin, state=None):
         )
     if command == "task":
         data.tasks.insert(0, Task(**attrs, title=body))
-        return reply("Task saved · " + body)
+        return reply("Task saved\n" + task_line(data.tasks[0], zone))
     if command == "note":
         data.captures.insert(
             0,
