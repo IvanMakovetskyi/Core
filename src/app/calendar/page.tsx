@@ -1,7 +1,7 @@
 "use client";
 import { useSearchParams } from "next/navigation";
 import { useState } from "react";
-import { ChevronLeft, ChevronRight, Plus } from "lucide-react";
+import { ChevronLeft, ChevronRight, Plus } from "@/components/icons";
 import { Page, Card, Add, Tabs } from "@/components/ui";
 import { Week } from "@/features/calendar/week";
 import { Focus } from "@/features/calendar/focus";

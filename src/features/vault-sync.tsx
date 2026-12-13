@@ -1,6 +1,6 @@
 import { useState, useEffect } from "react";
 import { z } from "zod";
-import { RefreshCw } from "lucide-react";
+import { RefreshCw } from "@/components/icons";
 import { Card } from "@/components/ui";
 import { api } from "@/services/server";
 import { flush, refresh, useStore } from "@/services/workspace";

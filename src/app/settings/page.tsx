@@ -14,6 +14,7 @@ import { schema } from "@/services/model";
 import { seed } from "@/services/seed";
 import { zone } from "@/lib/dates";
 import { setting, Model, Permissions } from "@/features/jarvis/preferences";
+import { Appearance } from "@/features/appearance";
 import { VaultSync } from "@/features/vault-sync";
 import { Telegram } from "@/features/telegram";
 const connections = [
@@ -112,6 +113,7 @@ export default function Settings() {
               Interface motion
             </label>
           </Card>
+          <Appearance />
         </div>
       ) : tab === "Notifications" ? (
         <Card title="In-app reminders" className="stack">

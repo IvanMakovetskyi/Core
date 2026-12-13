@@ -1,5 +1,5 @@
 import { useState, useRef, useEffect } from "react";
-import { Mic, Square, Paperclip } from "lucide-react";
+import { Mic, Square, Paperclip } from "@/components/icons";
 import { entity, type Data } from "@/services/model";
 import { notify } from "@/services/workspace";
 export type FileEntry = Data["files"][number];

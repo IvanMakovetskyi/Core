@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Activity, Moon, CalendarDays } from "lucide-react";
+import { Activity, Moon, CalendarDays } from "@/components/icons";
 import { Card, Empty, Meter, Select } from "@/components/ui";
 import { Period, usePeriod } from "./period";
 import { useData, useToday } from "@/services/workspace";

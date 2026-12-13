@@ -185,6 +185,8 @@ export const schema = z
       }),
       motion: bool,
       theme: str,
+      font: z.enum(["Outfit", "Space Grotesk", "Manrope"]).optional(),
+      icons: z.enum(["Lucide", "Phosphor"]).optional(),
       notify: bool,
       mic: bool,
       model: str,

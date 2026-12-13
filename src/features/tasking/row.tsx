@@ -1,4 +1,4 @@
-import { Check, Clock3 } from "lucide-react";
+import { Check, Clock3 } from "@/components/icons";
 import { taskTimes, type Task } from "@/services/model";
 import { duration, day } from "@/lib/dates";
 import { useData, useToday } from "@/services/workspace";

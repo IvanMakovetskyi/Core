@@ -1,3 +1,4 @@
+import { navigationIcons } from "./navigation-icons";
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { matches } from "@/services/model";
@@ -5,6 +6,8 @@ import { useData } from "@/services/workspace";
 import { openEditor } from "@/features/operations";
 import { parse, run } from "@/features/jarvis/tools";
 import { Modal, Empty } from "./ui";
+import { actions } from "./quick-actions";
+import type { AppIcon } from "./icons";
 import { routes } from "./routes";
 export function Command({ close }: { close: () => void }) {
   const d = useData(),
@@ -14,16 +17,19 @@ export function Command({ close }: { close: () => void }) {
   const go = (path: string) => router.push(path);
   const items: {
     label: string;
+    icon?: AppIcon;
     info: string;
     action: () => void;
     search?: string;
   }[] = [
     ...routes.map((r) => ({
+      icon: navigationIcons[r.icon],
       label: r.name,
       info: "Open",
       action: () => go(r.path),
     })),
-    ...(["task", "capture", "event", "reminder"] as const).map((kind) => ({
+    ...actions.map(({ kind, icon }) => ({
+      icon,
       label: "New " + kind,
       info: "Create",
       action: () => openEditor(kind),
@@ -112,7 +118,10 @@ export function Command({ close }: { close: () => void }) {
             key={i}
             onClick={() => execute(i)}
           >
-            {a.label}
+            <span className="row">
+              {a.icon && <a.icon className="violet" />}
+              {a.label}
+            </span>
             <small>{a.info}</small>
           </button>
         ))}

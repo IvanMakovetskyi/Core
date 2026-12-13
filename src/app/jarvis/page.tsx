@@ -1,7 +1,7 @@
 "use client";
 import { useState } from "react";
 import { useRouter } from "next/navigation";
-import { AudioLines, Terminal, Send } from "lucide-react";
+import { AudioLines, Terminal, Send } from "@/components/icons";
 import { useData, change, notify } from "@/services/workspace";
 import { remove, entity } from "@/services/model";
 import { local } from "@/lib/dates";

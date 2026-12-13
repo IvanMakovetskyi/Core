@@ -1,7 +1,7 @@
 "use client";
 import { useState, useRef } from "react";
 import Link from "next/link";
-import { Minus, Plus, Maximize } from "lucide-react";
+import { Minus, Plus, Maximize } from "@/components/icons";
 import { Card, Page, Tabs, Select, Empty } from "@/components/ui";
 import { useData } from "@/services/workspace";
 import { matches, byId } from "@/services/model";

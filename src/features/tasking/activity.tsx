@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { format, parseISO } from "date-fns";
-import { CalendarDays, ChartColumn, Layers3 } from "lucide-react";
+import { CalendarDays, ChartColumn, Layers3 } from "@/components/icons";
 import { Card, Select, Empty, Meter } from "@/components/ui";
 import { useData, useToday } from "@/services/workspace";
 import { dayLabel, range, shift, week } from "@/lib/dates";

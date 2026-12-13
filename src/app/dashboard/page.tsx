@@ -17,7 +17,11 @@ import {
   Sun,
   Paperclip,
   CornerDownLeft,
-} from "lucide-react";
+  Inbox,
+  BookOpenCheck,
+  Timer,
+  ChartSpline,
+} from "@/components/icons";
 import { useStore, useData, useToday, change } from "@/services/workspace";
 import { day, local, duration, dayLabel } from "@/lib/dates";
 import { Page, Card, Add, Modal, Empty, Meter } from "@/components/ui";
@@ -250,15 +254,21 @@ export default function Dashboard() {
             ],
             ["/calendar?tab=Focus", "Start focus", ""],
             ["/review", "Weekly review", ""],
-          ].map(([url, label, n]) => (
-            <Link className="line" key={url} href={String(url)}>
-              {label}
-              <span className="row muted">
-                {n}
-                <ChevronRight />
-              </span>
-            </Link>
-          ))}
+          ].map(([url, label, n], index) => {
+            const Icon = [Inbox, BookOpenCheck, Timer, ChartSpline][index];
+            return (
+              <Link className="line" key={url} href={String(url)}>
+                <span className="row">
+                  <Icon className="violet" />
+                  {label}
+                </span>
+                <span className="row muted">
+                  {n}
+                  <ChevronRight />
+                </span>
+              </Link>
+            );
+          })}
         </Card>
       </div>
       {area && (

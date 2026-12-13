@@ -1,6 +1,14 @@
 "use client";
 import { useState } from "react";
-import { Archive, Inbox, Paperclip } from "lucide-react";
+import {
+  Archive,
+  Inbox,
+  Paperclip,
+  SquareCheckBig,
+  BellRing,
+  FilePlus,
+  CheckCheck,
+} from "@/components/icons";
 import { Page, Card, Add, Tabs, Select, Empty } from "@/components/ui";
 import {
   newTask,
@@ -72,6 +80,15 @@ export default function InboxPage() {
               title={a === "Reminder" ? "Remind in one hour" : a}
               onClick={() => process(list, a)}
             >
+              {a === "Task" ? (
+                <SquareCheckBig />
+              ) : a === "Reminder" ? (
+                <BellRing />
+              ) : a === "Note" ? (
+                <FilePlus />
+              ) : (
+                <CheckCheck />
+              )}
               {a}
             </button>
           ))

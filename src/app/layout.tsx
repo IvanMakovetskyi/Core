@@ -1,5 +1,8 @@
 import "@fontsource-variable/outfit";
+import "@fontsource-variable/manrope";
+import "@fontsource-variable/space-grotesk";
 import "./globals.css";
+import "./appearance.css";
 import "./knowledge.css";
 import "./operations.css";
 import "./statistics.css";

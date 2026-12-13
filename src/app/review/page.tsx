@@ -1,7 +1,7 @@
 "use client";
 import { useSearchParams } from "next/navigation";
 import { useState } from "react";
-import { ChevronLeft, ChevronRight } from "lucide-react";
+import { ChevronLeft, ChevronRight } from "@/components/icons";
 import { week, shift, day, dayLabel, duration, range } from "@/lib/dates";
 import { useData, useToday, change } from "@/services/workspace";
 import { REVIEW_START, entity, put } from "@/services/model";

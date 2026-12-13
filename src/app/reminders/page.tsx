@@ -1,7 +1,7 @@
 "use client";
 import { Track } from "@/features/schedule/track";
 import { useState } from "react";
-import { BellRing, Check, AlarmClock } from "lucide-react";
+import { BellRing, Check, AlarmClock } from "@/components/icons";
 import { Page, Card, Add, Tabs, Empty } from "@/components/ui";
 import { useData, useStore } from "@/services/workspace";
 import { byId } from "@/services/model";

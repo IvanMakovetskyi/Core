@@ -1,0 +1,26 @@
+import {
+  LayoutDashboard,
+  Inbox,
+  SquareCheckBig,
+  BellRing,
+  CalendarDays,
+  BookOpen,
+  Network,
+  Wallet,
+  ChartNoAxesCombined,
+  AudioLines,
+  Settings2,
+} from "./icons";
+export const navigationIcons = {
+  LayoutDashboard,
+  Inbox,
+  SquareCheckBig,
+  BellRing,
+  CalendarDays,
+  BookOpen,
+  Network,
+  Wallet,
+  ChartNoAxesCombined,
+  AudioLines,
+  Settings2,
+};

@@ -11,6 +11,8 @@ Open [localhost:3000](http://localhost:3000). Only the demonstration seeds examp
 
 ## Everyday use
 
+Choose Outfit, Manrope or Space Grotesk and Phosphor or Lucide in Settings → Appearance. Use the lightning button for quick actions. Interface motion respects reduced motion preferences.
+
 - Open Command with Ctrl/⌘ K or /. Use N to create a task and C to capture. Press Esc to dismiss a dialog.
 - Click a life area in Mission Control to inspect its tasks. Drag tasks between quadrants or columns. In Calendar, drag a task onto an hour or select a slot and choose a task.
 - In Knowledge, type `[[Note title]]` or use Link note. Change the collection field to create a collection. In Edit drawing, select a stroke before choosing its color.
@@ -48,14 +50,15 @@ Use /start in the private admin chat for the button menu. Browse /tasks, /tasks 
 
 ## Review your data
 
+- [Task timeline](http://localhost:3000/tasks?tab=timeline) uses leading time ranges and the scheduled date. A completion date or deadline provides the fallback day. The task editor keeps start and end separate from the title.
 - [Task statistics](http://localhost:3000/tasks?tab=statistics) includes completion streaks, the last seven days, tags, boards and daily drill-down.
-- [Habits](http://localhost:3000/review?tab=habits) shows daily records and month filters. Import habits reads selected front matter in Daily/Diary or Daily/Dairy, including day words and event lists. Blank values are omitted from averages and ratios. Diary prose stays in the vault.
+- [Habits](http://localhost:3000/review?tab=habits) shows daily records and adjustable date ranges from October 1, 2026 onward. Older records remain in backups. Import habits reads selected front matter in Daily/Diary or Daily/Dairy, including day words and event lists. Blank values are omitted from averages and ratios. Diary prose stays in the vault.
 - [Integrations](http://localhost:3000/settings?tab=integrations) shows worker health, reminder delivery and the last result of each sync.
 
 ## Obsidian
 
 Set ORBIT_VAULT in .env to override the desktop vault path. The API reads the configured directory directly. Use Settings → Integrations or Knowledge → Vaults & sync. For desktop commands, copy obsidian/orbit-sync into the vault's .obsidian/plugins and enable ORBIT Sync. Run each sync separately or toggle the corresponding two-minute interval in the command palette. Automatic sync starts off.
 
-- Tasks use Daily/Goals/Kanban/*.md, excluding Template. Choose a board in the task editor. New tasks default to Other. The sync exchanges checkbox, title (including inline tags), column, category, ⏳ schedule, 📅 deadline and ✅ completion. App-only fields such as estimates and dependencies remain in PostgreSQL.
+- Tasks scan the vault for Markdown checkboxes, excluding hidden folders, templates and fenced examples. Daily/Goals/Kanban/*.md provides the board categories. Project checkboxes stay in their original documents. Diary and Notes checkboxes are imported without automatic writeback. Choose a board in the task editor. New tasks default to Other. The sync exchanges checkbox, title (including inline tags), column, category, ⏳ schedule, 📅 deadline and ✅ completion. App-only fields such as estimates and dependencies remain in PostgreSQL.
 - Notes use Notes/**/*.md. The first H1 is the title or the filename supplies it. Edits preserve existing filenames and YAML. New app notes use safe filenames. Attachments, collection changes, structured tags, drawings and review metadata stay in ORBIT. Convert a Quicknote to a note to include it.
 - Sync compares the last matched state. Resolve simultaneous changes by bringing both copies into agreement. Missing items are reported, never deleted automatically. For cards without block IDs, avoid renaming and moving several similar cards between syncs. File writes check the original bytes and keep local pre-edit copies in .local/vault-history. File operations and PostgreSQL cannot share one atomic commit. Inspect both sides after an interrupted sync.

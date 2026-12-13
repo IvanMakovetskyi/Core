@@ -241,6 +241,8 @@ class Settings(Model):
     tz: Annotated[str, AfterValidator(timezone)] = "America/Los_Angeles"
     motion: bool = True
     theme: str = "Orbit"
+    font: Literal["Outfit", "Space Grotesk", "Manrope"] = "Outfit"
+    icons: Literal["Lucide", "Phosphor"] = "Phosphor"
     notify: bool = True
     mic: bool = False
     model: str = "Local commands"

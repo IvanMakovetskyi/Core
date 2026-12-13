@@ -1,4 +1,11 @@
-import { Code2, Brain, HeartPulse, Wallet, House, Users } from "lucide-react";
+import {
+  Code2,
+  Brain,
+  HeartPulse,
+  Wallet,
+  House,
+  Users,
+} from "@/components/icons";
 import { areas } from "@/services/model";
 import { useData } from "@/services/workspace";
 const positions = [

@@ -1,6 +1,6 @@
-import { X, Plus, Trash2, ChevronRight } from "lucide-react";
+import { X, Plus, Trash2, ChevronRight } from "./icons";
 import { useEffect, useRef, type ReactNode } from "react";
-import type { LucideIcon } from "lucide-react";
+import type { AppIcon } from "./icons";
 export function Page({
   title,
   meta,
@@ -33,7 +33,7 @@ export function Card({
   className = "",
 }: {
   title?: ReactNode;
-  icon?: LucideIcon;
+  icon?: AppIcon;
   actions?: ReactNode;
   children: ReactNode;
   className?: string;

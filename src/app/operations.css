@@ -279,7 +279,7 @@
     0 0 0 5px #ffffff08;
   transition: scale 0.18s;
 }
-.node svg.lucide {
+.node svg.orbit-icon {
   width: 20px;
   height: 20px;
 }
@@ -396,7 +396,7 @@
   .node span {
     font-size: 11px;
   }
-  .node svg.lucide {
+  .node svg.orbit-icon {
     width: 16px;
   }
   .dashgrid {

@@ -26,7 +26,7 @@ The demo uses IndexedDB. With DATABASE_URL, the same typed boundary loads Postgr
 
 ## Verification
 
-TypeScript, zero-warning ESLint and the production build passed. All 19 Playwright tests passed, including all 11 routes at 1440 and 390 pixels. Chrome also loaded the PostgreSQL workspace and its charts at both widths. The Python suite checks admin filtering, dates, conflicts, Markdown round trips, diary parsing and validation.
+TypeScript, zero-warning ESLint and the production build passed. All 22 Playwright tests passed, including all 11 routes at 1440 and 390 pixels. Chrome also loaded the PostgreSQL workspace and its charts at both widths. The Python suite checks admin filtering, dates, conflicts, Markdown round trips, diary parsing and validation.
 
 ## Personal backend
 
@@ -36,7 +36,7 @@ Task sync reads Kanban category files and columns, preserves block IDs, imports 
 
 Obsidian desktop commands and the web integration panel run separate task and Markdown note syncs. Automatic intervals are opt-in. Note title and body are synchronized. YAML remains on disk.
 
-Review → Habits shows selectable diary dates and months, self-perception, sleep, recorded habit ratios, day details and historical productivity and Mafia charts. Import habits reads front matter only from Daily/Diary (fallback Daily/Dairy). Missing values remain unknown. The importer never writes diary files.
+Review → Habits shows selectable diary dates and months, self-perception, sleep, recorded habit ratios and day details. Import habits reads front matter only from Daily/Diary (fallback Daily/Dairy). Missing values remain unknown. The importer never writes diary files.
 
 Tasking → Statistics derives all-time streaks, dated completions and active-day averages, week totals and tags, category progress and a selectable annual heatmap from current records. Dated cards are independent of profile time zone. Only timed app completions are converted.
 
@@ -45,3 +45,5 @@ Sync also checks for an already-written app card or identical Markdown after an 
 Vault task import now also covers ordinary Markdown checkboxes, skipping templates, hidden folders and fenced code. Project files retain their paths. Sync patches matching project and root checkboxes in place. Daily and Notes checkboxes are import-only to avoid overwriting diary or note content. Tasking → Timeline displays editable local time ranges from leading HH:mm - HH:mm text, including overnight intervals. Scheduled intervals are stored as UTC. Untimed cards remain untimed.
 
 Connected task history and diary views start October 1, 2026. Older records stay in PostgreSQL and full backups. Period presets, custom date ranges, daily markers and chart averages support review. Habit charts show routine, silence, walking, desire, sleep and self-perception.
+
+The app uses the supplied logo and lets you select Phosphor duotone or Lucide outline icons and Outfit, Space Grotesk or Manrope in Appearance. The lightning button opens task, capture, event and reminder actions. Motion responds to interface preferences and system reduced motion.
