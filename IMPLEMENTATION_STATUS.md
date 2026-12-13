@@ -4,6 +4,6 @@
 - [x] Foundation and storage
 - [x] Daily operations and scheduling
 - [x] Knowledge, graph and recall
-- [ ] Finance, review and context
+- [x] Finance, review and context
 - [ ] Commands, automations and settings
 - [ ] Integration and browser verification
