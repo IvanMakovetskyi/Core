@@ -1,8 +1,9 @@
 import { useState } from "react";
 import { Activity, Moon, CalendarDays } from "lucide-react";
 import { Card, Empty, Meter, Select } from "@/components/ui";
-import { useData } from "@/services/workspace";
-import { dayLabel, shift } from "@/lib/dates";
+import { Period, usePeriod } from "./period";
+import { useData, useToday } from "@/services/workspace";
+import { dayLabel, shift, range } from "@/lib/dates";
 import type { Habit } from "@/services/model";
 
 const labels = {
@@ -10,14 +11,10 @@ const labels = {
   silence: "Silence",
   walking: "Walking",
   desire: "Desire",
-  teeth: "Brushing teeth",
-  shower: "Shower",
 };
 const measures = {
   sleep: "Sleep hours",
   perception: "Self-perception",
-  productivity: "Productivity",
-  mafia: "Mafia",
 };
 type Measure = keyof typeof measures;
 
@@ -43,6 +40,7 @@ function Trend({
   const x = (id: string) =>
     span ? 10 + (480 * (Date.parse(id) - start)) / span : 250;
   const y = (v: number) => 140 - (130 * v) / max;
+  const chosen = points.find((p) => p.id === selected);
   const color = metric === "sleep" ? "var(--blue)" : "var(--accent)";
   return (
     <Card
@@ -59,6 +57,13 @@ function Trend({
             <small>
               average · {Math.min(...points.map((p) => p.y))} to {maxOf(points)}
             </small>
+          </div>
+          <div className="between">
+            <small>{dayLabel(selected, "MMM d")}</small>
+            <strong style={{ color }}>
+              {chosen?.y ?? "—"}
+              {chosen && (metric === "sleep" ? " h" : " / 100")}
+            </strong>
           </div>
           <svg
             className="trend"
@@ -87,6 +92,19 @@ function Trend({
               stroke={color}
               strokeWidth="2.5"
               strokeLinejoin="round"
+            />
+            {chosen && (
+              <path
+                d={"M" + x(selected) + " 8 V142"}
+                stroke="var(--gold)"
+                strokeDasharray="4 4"
+              />
+            )}
+            <path
+              d={"M10 " + y(avg) + " h480"}
+              stroke={color}
+              opacity=".45"
+              strokeDasharray="5 5"
             />
             {points.map((p) => (
               <circle
@@ -119,21 +137,34 @@ function maxOf(points: { y: number }[]) {
 
 export function Habits() {
   const data = useData(),
-    [month, set] = useState(""),
+    period = usePeriod(useToday()),
     [selected, choose] = useState("");
   const all = [...(data.habits || [])].sort((a, b) => a.id.localeCompare(b.id));
-  const rows = all.filter((r) => r.id.startsWith(month));
+  const rows = all.filter((r) => r.id >= period.start && r.id <= period.end);
+  const dates = range(
+    period.start,
+    1 + (Date.parse(period.end) - Date.parse(period.start)) / 86400000,
+  );
+  const lookup = new Map(rows.map((r) => [r.id, r]));
+  const picker = <Period {...period} />;
+
   const active = rows.find((r) => r.id === selected) || rows.at(-1);
   if (!active)
     return (
-      <Card title="Daily habits">
-        <Empty>
-          Import habits from Settings → Integrations to see your diary trends.
-        </Empty>
-      </Card>
+      <>
+        {picker}
+        <Card title="Daily habits">
+          <Empty>
+            {all.length
+              ? "No entries in this period. Choose another date range."
+              : "Import habits from Settings → Integrations to see your diary trends."}
+          </Empty>
+        </Card>
+      </>
     );
   return (
     <>
+      {picker}
       <div className="between">
         <div>
           <h2>{rows.length} diary days</h2>
@@ -144,12 +175,17 @@ export function Habits() {
         </div>
         <Select
           label="Diary period"
-          value={month}
+          value={
+            period.start.slice(0, 7) === period.end.slice(0, 7)
+              ? period.start.slice(0, 7)
+              : ""
+          }
           onChange={(m) => {
-            set(m);
+            if (!m) period.update(all[0].id, period.today);
+            else period.update(m + "-01", shift(shift(m + "-01", 1, true), -1));
             choose("");
           }}
-          placeholder="All months"
+          placeholder="Date range"
           items={[...new Set(all.map((r) => r.id.slice(0, 7)))]
             .reverse()
             .map((id) => ({ id, title: dayLabel(id + "-01", "MMMM yyyy") }))}
@@ -190,6 +226,30 @@ export function Habits() {
                       : "No entries"}
                   </small>
                 </div>
+                <div className="habit-grid">
+                  {dates.map((date) => {
+                    const value = lookup.get(date)?.[key],
+                      hint =
+                        date +
+                        " · " +
+                        labels[key] +
+                        " · " +
+                        (value == null ? "Unrecorded" : value ? "Yes" : "No");
+                    return (
+                      <button
+                        key={date}
+                        disabled={!lookup.has(date)}
+                        title={hint}
+                        aria-label={hint}
+                        aria-pressed={date === active.id}
+                        onClick={() => choose(date)}
+                        data-value={
+                          value == null ? "blank" : value ? "yes" : "no"
+                        }
+                      />
+                    );
+                  })}
+                </div>
                 <Meter
                   value={total ? yes / total : 0}
                   color={key === "desire" ? "var(--gold)" : "var(--mint)"}
@@ -197,6 +257,10 @@ export function Habits() {
               </div>
             );
           })}
+          <small>
+            <span className="mint">Yes</span> · <span className="rose">No</span>{" "}
+            · Gray means unrecorded. Select a day to inspect it.
+          </small>
         </Card>
         <Card
           title="Daily record"
@@ -240,20 +304,6 @@ export function Habits() {
           </div>
           {!!active.events.length && <p>{active.events.join(" · ")}</p>}
         </Card>
-      </div>
-      <div className="cols">
-        {(["productivity", "mafia"] as const).map(
-          (key) =>
-            rows.some((r) => r[key] !== null) && (
-              <Trend
-                key={key}
-                rows={rows}
-                metric={key}
-                selected={active.id}
-                choose={choose}
-              />
-            ),
-        )}
       </div>
     </>
   );

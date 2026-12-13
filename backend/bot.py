@@ -155,6 +155,17 @@ def respond(data, action, key, stamp, zone):
     return reply(detail + " · " + r.title)
 
 
+def visible(task, zone):
+    date = (
+        task.done
+        if task.done and task.done != "undated"
+        else task.scheduled or task.deadline
+    )
+    if date and date.endswith("Z"):
+        date = datetime.fromisoformat(date).astimezone(zone).date().isoformat()
+    return not date or date >= "2026-10-01"
+
+
 def task_line(t):
     dates = " · ".join(
         v
@@ -225,7 +236,9 @@ def receive(data, update, admin, state=None):
             state["search"] = body[:120]
         query = state.get("search", "").casefold()
         rows = [
-            t for t in data.tasks if query in (t.category + " " + t.title).casefold()
+            t
+            for t in data.tasks
+            if query in (t.category + " " + t.title).casefold() and visible(t, zone)
         ]
         if command == "today":
             rows = [

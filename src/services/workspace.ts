@@ -2,7 +2,7 @@ import { localWorkspace, type WorkspaceService } from "./local";
 import { ServerWorkspace } from "./server";
 let service: WorkspaceService = localWorkspace;
 import { create } from "zustand";
-import { schema, type Data } from "./model";
+import { REVIEW_START, schema, type Data } from "./model";
 
 import { day, now } from "@/lib/dates";
 type State = {
@@ -61,10 +61,31 @@ export function current() {
   if (!d) throw Error("Workspace has not loaded");
   return d;
 }
+// Filter only the presentation copy. Saves and exports always use the complete snapshot.
+const views = new WeakMap<Data, Data>();
+export function reviewView(data: Data) {
+  const saved = views.get(data);
+  if (saved) return saved;
+  const view = {
+    ...data,
+    habits: data.habits?.filter((h) => h.id >= REVIEW_START),
+    tasks: data.tasks.filter((t) => {
+      const date =
+        t.done && t.done !== "undated"
+          ? t.done.endsWith("Z")
+            ? day(t.done, data.settings.tz)
+            : t.done
+          : t.scheduled || t.deadline;
+      return !date || date >= REVIEW_START;
+    }),
+  };
+  views.set(data, view);
+  return view;
+}
 export function useData() {
   const data = useStore((s) => s.data);
   if (!data) throw Error("Workspace unavailable");
-  return data;
+  return reviewView(data);
 }
 export function useToday() {
   const tz = useData().settings.tz;

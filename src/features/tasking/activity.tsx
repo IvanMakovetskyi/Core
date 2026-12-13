@@ -1,41 +1,45 @@
 import { useState } from "react";
-import { format, parseISO, getDaysInYear } from "date-fns";
+import { format, parseISO } from "date-fns";
 import { CalendarDays, ChartColumn, Layers3 } from "lucide-react";
 import { Card, Select, Empty, Meter } from "@/components/ui";
 import { useData, useToday } from "@/services/workspace";
 import { dayLabel, range, shift, week } from "@/lib/dates";
-import { statistics } from "./statistics";
+import { Period, usePeriod } from "../review/period";
+import { REVIEW_START, taskDay } from "@/services/model";
+import { statistics, completionDay } from "./statistics";
 import { TaskRow } from "./row";
 
 export function TaskActivity() {
-  const { tasks, settings } = useData(),
-    today = useToday();
+  const { tasks: all, settings } = useData(),
+    period = usePeriod(useToday()),
+    today = period.end;
   const [category, filter] = useState(""),
-    [year, setYear] = useState(today.slice(0, 4)),
-    [selected, select] = useState(today);
+    [picked, select] = useState(today);
+  const selected = picked < period.start || picked > today ? today : picked;
+  const tasks = all.filter((t) => {
+    const date = completionDay(t, settings.tz) || taskDay(t, settings.tz);
+    return date
+      ? date >= period.start && date <= today
+      : period.start === REVIEW_START && today === period.today;
+  });
   const visible = tasks.filter(
     (t) => !category || (t.category || "Uncategorized") === category,
   );
   const s = statistics(visible, today, settings.tz);
   const categories = [
-    ...new Set(tasks.map((t) => t.category || "Uncategorized")),
+    ...new Set(all.map((t) => t.category || "Uncategorized")),
   ].sort();
-  const years = [
-    ...new Set([today, ...s.dated.keys(), year].map((d) => d.slice(0, 4))),
-  ]
-    .sort()
-    .reverse();
-  const start = year + "-01-01",
-    days = range(start, getDaysInYear(parseISO(start)));
+  const start = period.start,
+    days = range(start, 1 + (Date.parse(today) - Date.parse(start)) / 86400000);
   const offset = week(start).indexOf(start);
   const max = Math.max(1, ...s.week.map(s.count));
   const last = shift(today, -1, true);
   function pick(date: string) {
     select(date);
-    setYear(date.slice(0, 4));
   }
   return (
     <>
+      <Period {...period} />
       <div className="between">
         <div>
           <h2>Task activity</h2>
@@ -78,36 +82,50 @@ export function TaskActivity() {
       </div>
       <div className="cols">
         <Card
-          title="Last 7 days"
+          title={"Last " + Math.min(days.length, 7) + " days"}
           icon={ChartColumn}
           actions={
             <small>
-              {s.recent} closed · {(s.recent / 7).toFixed(1)} per day
+              {s.recent} closed ·{" "}
+              {(s.recent / Math.min(days.length, 7)).toFixed(1)} per day
             </small>
           }
         >
-          <div className="weekbars">
-            {s.week.map((date) => (
-              <button
-                key={date}
-                className="flat"
-                title={date}
-                onClick={() => pick(date)}
-                aria-pressed={selected === date}
-              >
-                <strong>{s.count(date)}</strong>
-                <i
-                  style={{ height: Math.max(3, (s.count(date) / max) * 100) }}
-                />
-                <small>{dayLabel(date, "EEE")}</small>
-              </button>
-            ))}
+          <div
+            className="weekbars"
+            style={{
+              gridTemplateColumns:
+                "repeat(" + Math.min(7, days.length) + ", minmax(0,1fr))",
+            }}
+          >
+            {s.week
+              .filter((a) => a >= start)
+              .map((date) => (
+                <button
+                  key={date}
+                  className="flat"
+                  title={date}
+                  onClick={() => pick(date)}
+                  aria-pressed={selected === date}
+                >
+                  <strong>{s.count(date)}</strong>
+                  <i
+                    style={{ height: Math.max(3, (s.count(date) / max) * 100) }}
+                  />
+                  <small>{dayLabel(date, "EEE")}</small>
+                </button>
+              ))}
           </div>
           <div className="between">
-            <small>Today · {s.count(today)}</small>
             <small>
-              {dayLabel(last)} · {s.count(last)} a month ago
+              {today === period.today ? "Today" : dayLabel(today)} ·{" "}
+              {s.count(today)}
             </small>
+            {last >= start && (
+              <small>
+                {dayLabel(last)} · {s.count(last)} a month ago
+              </small>
+            )}
           </div>
           <div className="row mt-4">
             {s.tags.length ? (
@@ -140,7 +158,10 @@ export function TaskActivity() {
                   onClick={() => filter(category === c ? "" : c)}
                 >
                   <span>{c}</span>
-                  <Meter value={done / rows.length} color="var(--mint)" />
+                  <Meter
+                    value={rows.length ? done / rows.length : 0}
+                    color="var(--mint)"
+                  />
                   <small>
                     {done} / {rows.length}
                   </small>
@@ -154,20 +175,20 @@ export function TaskActivity() {
         title="Completion calendar"
         icon={CalendarDays}
         actions={
-          <Select
-            label="Calendar year"
-            items={years}
-            value={year}
-            onChange={(y) =>
-              pick(y === today.slice(0, 4) ? today : y + "-01-01")
-            }
-          />
+          <small>
+            {dayLabel(start, "MMM d, yyyy")} – {dayLabel(today, "MMM d, yyyy")}
+          </small>
         }
       >
         <div className="calendar-scroll">
           <div
             className="activity-year"
             style={{
+              minWidth: Math.ceil((days.length + offset) / 7) * 16,
+              maxWidth: Math.max(
+                100,
+                Math.ceil((days.length + offset) / 7) * 36,
+              ),
               gridTemplateColumns:
                 "repeat(" +
                 Math.ceil((days.length + offset) / 7) +
@@ -180,9 +201,13 @@ export function TaskActivity() {
                 count = s.count(date);
               return (
                 <div key={date} className="contents">
-                  {date.endsWith("-01") && (
+                  {(i === 0 || (date.endsWith("-01") && i >= 12)) && (
                     <small
-                      style={{ gridColumn: col + " / span 3", gridRow: 1 }}
+                      style={{
+                        whiteSpace: "nowrap",
+                        gridColumn: col,
+                        gridRow: 1,
+                      }}
                     >
                       {format(parseISO(date), "MMM")}
                     </small>

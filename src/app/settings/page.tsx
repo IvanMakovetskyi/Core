@@ -4,6 +4,7 @@ import { useState } from "react";
 import { Card, Field, Page, Select, Tabs, download } from "@/components/ui";
 import {
   change,
+  current,
   notify,
   replace,
   useData,
@@ -172,7 +173,9 @@ export default function Settings() {
             </p>
             <button
               className="primary"
-              onClick={() => download("orbit-backup.json", JSON.stringify(d))}
+              onClick={() =>
+                download("orbit-backup.json", JSON.stringify(current()))
+              }
             >
               Export backup
             </button>

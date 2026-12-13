@@ -12,6 +12,7 @@ const base = z.object({
   updated: time,
   title: str.trim().min(1),
 });
+export const REVIEW_START = "2026-10-01";
 export const areas = [
   "Craft",
   "Mind",

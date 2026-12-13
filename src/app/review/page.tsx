@@ -4,7 +4,7 @@ import { useState } from "react";
 import { ChevronLeft, ChevronRight } from "lucide-react";
 import { week, shift, day, dayLabel, duration, range } from "@/lib/dates";
 import { useData, useToday, change } from "@/services/workspace";
-import { entity, put } from "@/services/model";
+import { REVIEW_START, entity, put } from "@/services/model";
 import { Page, Tabs, Card, Field, Empty } from "@/components/ui";
 import { focused, minutes, planned, openEditor } from "@/features/operations";
 import { completionDay } from "@/features/tasking/statistics";
@@ -22,7 +22,9 @@ export default function Review() {
       useSearchParams().get("tab") === "habits" ? "Habits" : "Weekly",
     ),
     [date, D] = useState(today),
-    days = tab === "Weekly" ? week(date) : [date],
+    days = (tab === "Weekly" ? week(date) : [date]).filter(
+      (a) => a >= REVIEW_START,
+    ),
     next = range(today, 8);
   const due = d.tasks
     .filter(
@@ -42,7 +44,11 @@ export default function Review() {
     };
   }
   const s = stats(days),
-    prev = stats(days.map((a) => shift(a, -days.length))),
+    prev = stats(
+      days
+        .map((a) => shift(a, tab === "Weekly" ? -7 : -1))
+        .filter((a) => a >= REVIEW_START),
+    ),
     id = tab + " " + days[0],
     record = d.reviews.find((r) => r.title === id),
     max = Math.max(
@@ -78,20 +84,36 @@ export default function Review() {
           <div className="row">
             <button
               aria-label="Previous period"
-              onClick={() => D(shift(date, -days.length))}
+              disabled={days[0] === REVIEW_START}
+              onClick={() =>
+                D(
+                  shift(date, tab === "Weekly" ? -7 : -1) < REVIEW_START
+                    ? REVIEW_START
+                    : shift(date, tab === "Weekly" ? -7 : -1),
+                )
+              }
             >
               <ChevronLeft />
             </button>
             <h2>
               {dayLabel(days[0])}
-              {days.length > 1 ? " – " + dayLabel(days[6]) : ""}
+              {days.length > 1 ? " – " + dayLabel(days.at(-1)!) : ""}
             </h2>
             <button
               aria-label="Next period"
-              onClick={() => D(shift(date, days.length))}
+              onClick={() => D(shift(date, tab === "Weekly" ? 7 : 1))}
             >
               <ChevronRight />
             </button>
+            <input
+              type="date"
+              aria-label="Review date"
+              min={REVIEW_START}
+              value={date}
+              onChange={(e) => {
+                if (e.target.value >= REVIEW_START) D(e.target.value);
+              }}
+            />
             <button onClick={() => D(today)}>Today</button>
           </div>
           <div className="trio">
