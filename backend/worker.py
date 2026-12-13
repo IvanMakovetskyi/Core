@@ -1,63 +1,17 @@
 """Run one worker per bot. Never log HTTP URLs, message bodies or DB parameters."""
 
 import logging
-import re
 import time
-from datetime import UTC, datetime, timedelta
+from datetime import UTC, datetime
 
 import httpx
 from sqlalchemy import text
 
 from . import db
-from .models import Capture, Reminder, Task, now
+from .bot import COMMANDS, receive, ring_buttons
+from .models import now
 
 logging.getLogger("httpx").setLevel(logging.WARNING)
-
-
-def receive(data, update, admin):
-    msg = update.get("message", {})
-    chat = msg.get("chat", {})
-    if (
-        chat.get("type") != "private"
-        or chat.get("id") != admin
-        or msg.get("from", {}).get("id") != admin
-    ):
-        return
-    body = (msg.get("text") or msg.get("caption") or "").strip()
-    if not body or body == "/start":
-        return
-    key = f"telegram_{update['update_id']}"
-    if any(row.id == key for row in data.tasks + data.captures + data.reminders):
-        return
-    stamp = datetime.fromtimestamp(msg["date"], UTC)
-    attrs = dict(id=key, created=stamp.isoformat().replace("+00:00", "Z"))
-    reminder = re.fullmatch(r"/remind\s+([1-9]\d{0,4})([mhd])\s+(.+)", body, re.S)
-    if reminder:
-        amount, unit, title = reminder.groups()
-        at = (
-            (
-                stamp
-                + timedelta(minutes=int(amount) * {"m": 1, "h": 60, "d": 1440}[unit])
-            )
-            .isoformat(timespec="milliseconds")
-            .replace("+00:00", "Z")
-        )
-        data.reminders.insert(
-            0, Reminder(**attrs, title=title.strip(), at=at, anchor=at)
-        )
-    elif body.startswith("/task "):
-        data.tasks.insert(0, Task(**attrs, title=body[6:].strip()))
-    else:
-        title = body.removeprefix("/note ").strip()
-        data.captures.insert(
-            0,
-            Capture(
-                **attrs,
-                title=title,
-                source="Telegram",
-                kind="Link" if title.startswith(("https://", "http://")) else "Text",
-            ),
-        )
 
 
 def telegram(client, config, method, **args):
@@ -73,6 +27,23 @@ def telegram(client, config, method, **args):
     return result["result"]
 
 
+def register(client, config):
+    telegram(
+        client,
+        config,
+        "setMyCommands",
+        scope={"type": "chat", "chat_id": config.admin_telegram_id},
+        commands=[{"command": k, "description": v} for k, v in COMMANDS.items()],
+    )
+    telegram(
+        client,
+        config,
+        "setChatMenuButton",
+        chat_id=config.admin_telegram_id,
+        menu_button={"type": "commands"},
+    )
+
+
 def poll(client, config):
     with db.engine().connect() as conn:
         cursor = db.state(conn, "telegram").get("offset", 0)
@@ -81,18 +52,48 @@ def poll(client, config):
         config,
         "getUpdates",
         offset=cursor,
-        timeout=10,
-        allowed_updates=["message"],
+        timeout=3,
+        allowed_updates=["message", "callback_query"],
     )
+    for update in updates:
+        if callback := update.get("callback_query"):
+            try:
+                telegram(
+                    client,
+                    config,
+                    "answerCallbackQuery",
+                    callback_query_id=callback["id"],
+                )
+            except (RuntimeError, httpx.HTTPError):
+                logging.warning("Telegram button expired")
     with db.engine().begin() as conn:
         state = db.state(conn, "telegram")
         if updates:
             revision, data = db.read(conn, lock=True)
+            before = data.model_dump()
             for update in updates:
-                receive(data, update, config.admin_telegram_id)
-            db.write(conn, revision, data)
-            state["offset"] = updates[-1]["update_id"] + 1
+                if update["update_id"] < state.get("offset", 0):
+                    continue
+                result = receive(data, update, config.admin_telegram_id, state)
+                if result:
+                    state.setdefault("replies", []).append(result)
+                state["offset"] = update["update_id"] + 1
+            if data.model_dump() != before:
+                db.write(conn, revision, data)
         db.remember(conn, "telegram", {**state, "lastPoll": now()})
+        size = len(state.get("replies", []))
+    for _ in range(min(size, 10)):
+        with db.engine().begin() as conn:
+            state = db.state(conn, "telegram")
+            answer = state["replies"].pop(0)
+            telegram(
+                client,
+                config,
+                "sendMessage",
+                chat_id=config.admin_telegram_id,
+                **answer,
+            )
+            db.remember(conn, "telegram", state)
 
 
 def due(data, sent):
@@ -120,12 +121,14 @@ def deliver(client, config):
                 config,
                 "sendMessage",
                 chat_id=config.admin_telegram_id,
-                text=("ORBIT · " + r.title)[:4000],
+                text=("🔔 ORBIT · " + r.title)[:3900],
+                reply_markup={"inline_keyboard": ring_buttons(r)},
             )
             sent[r.id] = r.at
             db.remember(conn, "telegram", state)
             # Commit each successful occurrence before attempting another.
-            break
+            return True
+    return False
 
 
 def main():
@@ -134,6 +137,7 @@ def main():
         raise SystemExit("Telegram is not configured")
     db.initialize()
     with httpx.Client() as client:
+        registered = False
         while True:
             try:
                 # Session locks survive a pooled client's disconnect. Keep the
@@ -143,8 +147,19 @@ def main():
                         text("select pg_try_advisory_xact_lock(84712910)")
                     ):
                         raise SystemExit("Worker already running")
+                    if not registered:
+                        try:
+                            register(client, config)
+                            registered = True
+                        except (RuntimeError, httpx.HTTPError):
+                            logging.warning("Could not register bot menu")
+                    try:
+                        for _ in range(5):
+                            if not deliver(client, config):
+                                break
+                    except (RuntimeError, httpx.HTTPError):
+                        logging.warning("Ring delivery failed. Will retry.")
                     poll(client, config)
-                    deliver(client, config)
             except Exception as exc:
                 logging.warning("Telegram paused (%s), retrying", type(exc).__name__)
                 time.sleep(15)

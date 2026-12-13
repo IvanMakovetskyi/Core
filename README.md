@@ -44,7 +44,7 @@ uv run python -m backend.worker
 uv run python -m pytest backend
 ```
 
-Private admin messages become Quicknotes. Send /task Title or /remind 30m Title (m, h or d) for tasks and one-time reminders. Captions are supported, media downloads are not. Outgoing reminders default to off. Delivery retries after failures and may repeat if a send succeeds just before a crash. Acknowledge in Rings to advance recurring reminders.
+Use /start in the private admin chat for the button menu. Browse /tasks, /tasks followed by a category or search text, /today, /notes and /rings from any device while the worker is running. Use /cancel to exit a prompt. Reminders also accept a local clock time or YYYY-MM-DD HH:mm. Acknowledge or snooze directly on the Telegram alert. Private admin messages become Quicknotes. Send /task Title or /remind 30m Title (m, h or d) for tasks and one-time reminders. Captions are supported, media downloads are not. Outgoing reminders default to off. Delivery retries after failures and may repeat if a send succeeds just before a crash. Acknowledge in Rings to advance recurring reminders.
 
 ## Review your data
 

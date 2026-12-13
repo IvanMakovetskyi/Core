@@ -30,3 +30,60 @@ def test_boundary():
         Workspace(tasks=[{"title": "x", "scheduled": "2026-02-30"}])
     with pytest.raises(ValidationError):
         Workspace(settings={"tz": "missing"})
+
+
+def test_menu_prompt_paging_and_bad_commands():
+    from backend.models import Task
+
+    data = Workspace(tasks=[Task(title=f"Read {i}") for i in range(9)])
+    state = {}
+
+    def send(body):
+        msg = {
+            "chat": {"id": 10, "type": "private"},
+            "from": {"id": 10},
+            "date": 1767308400,
+            "text": body,
+        }
+        return receive(
+            data,
+            {"message": msg, "update_id": len(data.reminders) + len(data.tasks)},
+            10,
+            state,
+        )
+
+    assert send("/start")["reply_markup"]["inline_keyboard"]
+    assert "Open" in send("/tasks")["text"]
+    assert "Read 8" in send("/tasks Read 8")["text"]
+    assert "Unknown" in send("/oops")["text"]
+    send("/task@Orbit_bot")
+    send("Write")
+    assert data.tasks[0].title == "Write"
+    send("/remind bad")
+    send("2027-01-01 12:30 Read")
+    assert data.reminders[0].at == "2027-01-01T20:30:00.000Z"
+    assert not data.captures
+
+
+def test_notification_buttons_check_admin_and_occurrence():
+    from backend.bot import occurrence
+    from backend.models import Reminder
+
+    r = Reminder(
+        title="Stand", at="2026-01-09T12:00:00Z", anchor="2026-01-09T12:00:00Z"
+    )
+    d = Workspace(reminders=[r])
+    key = occurrence(r)
+    callback = {
+        "callback_query": {
+            "from": {"id": 10},
+            "message": {"chat": {"id": 10, "type": "private"}},
+            "data": "snooze:" + key,
+        }
+    }
+    assert receive(d, callback, 11) is None
+    assert "Snoozed" in receive(d, callback, 10)["text"]
+    assert "changed" in receive(d, callback, 10)["text"]
+    callback["callback_query"]["data"] = "ack:" + occurrence(r)
+    receive(d, callback, 10)
+    assert r.done and len(d.history) == 2

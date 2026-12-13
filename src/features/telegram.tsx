@@ -30,8 +30,9 @@ export function Telegram() {
               : "Checking worker…"}
       </span>
       <p>
-        Send a private message for Quicknote, <code>/task Title</code> for
-        Tasking or <code>/remind 15m Title</code> for Rings.
+        Open <code>/start</code> for the menu. Browse <code>/tasks</code> from
+        any device, send text for Quicknote or use{" "}
+        <code>/remind 15m Stretch</code>.
       </p>
       <label className="row">
         <input
