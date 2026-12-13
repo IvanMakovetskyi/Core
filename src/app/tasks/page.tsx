@@ -20,6 +20,7 @@ export default function Tasks() {
     [tab, set] = useState(
       useSearchParams().get("tab") === "goals" ? "Goals & context" : "Matrix",
     ),
+    [category, Category] = useState(""),
     [area, A] = useState(""),
     [project, P] = useState(""),
     [q, Q] = useState(""),
@@ -28,6 +29,7 @@ export default function Tasks() {
   const list = d.tasks
     .filter(
       (t) =>
+        (!category || t.category === category) &&
         (!area || t.area === area) &&
         (!project || t.project === project) &&
         matches(t.title + " " + t.details, q) &&
@@ -110,6 +112,17 @@ export default function Tasks() {
               placeholder="Search tasks"
               value={q}
               onChange={(e) => Q(e.target.value)}
+            />
+            <Select
+              label="Kanban category"
+              placeholder="All categories"
+              value={category}
+              onChange={Category}
+              items={[
+                ...new Set(
+                  d.tasks.flatMap((t) => (t.category ? [t.category] : [])),
+                ),
+              ].sort()}
             />
             <Select
               label="Area"

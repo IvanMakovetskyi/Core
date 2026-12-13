@@ -52,7 +52,9 @@ export const taskSchema = base.extend({
   details: str,
   waiting: str,
   subtasks: z.array(z.object({ title: str, done: bool })),
-  done: time.nullable(),
+  done: z.union([time, date, z.literal("undated")]).nullable(),
+  category: str.optional(),
+  column: str.optional(),
 });
 export const noteSchema = base.extend({
   collection: str,

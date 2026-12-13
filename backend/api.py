@@ -1,4 +1,5 @@
 from contextlib import asynccontextmanager
+from typing import Literal
 
 from fastapi import FastAPI, HTTPException, Request, Response
 from fastapi.exceptions import RequestValidationError
@@ -8,7 +9,7 @@ from sqlalchemy import select
 from starlette.concurrency import run_in_threadpool
 from starlette.middleware.trustedhost import TrustedHostMiddleware
 
-from . import db
+from . import db, vault
 from .models import Model, Workspace
 
 
@@ -102,3 +103,11 @@ def configure_delivery(body: Delivery):
     with db.engine().begin() as conn:
         db.remember(conn, "delivery", body.model_dump())
     return body
+
+
+@app.post("/sync/{kind}")
+def synchronize(kind: Literal["tasks"]):
+    try:
+        return vault.run(kind)
+    except (OSError, ValueError) as exc:
+        raise HTTPException(422, "Check vault location, files and permissions") from exc

@@ -68,7 +68,11 @@ class Task(Entity):
     details: str = ""
     waiting: str = ""
     subtasks: list[Subtask] = []
-    done: Stamp | None = None
+    done: Stamp | Annotated[Day, Field(min_length=10)] | Literal["undated"] | None = (
+        None
+    )
+    category: str = ""
+    column: str = ""
 
 
 class Stroke(Model):

@@ -30,7 +30,11 @@ export default function Review() {
   function stats(dates: string[]) {
     const inside = (s: string) => dates.includes(day(s, tz));
     return {
-      tasks: d.tasks.filter((t) => t.done && inside(t.done)),
+      tasks: d.tasks.filter(
+        (t) =>
+          t.done &&
+          (t.done.endsWith("Z") ? inside(t.done) : dates.includes(t.done)),
+      ),
       notes: d.notes.filter((n) => inside(n.updated)),
       minutes: dates.reduce((s, a) => s + focused(d, a), 0),
       plan: dates.reduce((s, a) => s + minutes(planned(d, a)), 0),

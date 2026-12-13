@@ -69,6 +69,20 @@ export function TaskEditor({ task: t }: { task: Task }) {
               ))}
             </select>
           </Field>
+          <Field label="Kanban category">
+            <select {...register("category")}>
+              <option value="">Default · Other</option>
+              {[
+                ...new Set(
+                  data.tasks.flatMap((t) => (t.category ? [t.category] : [])),
+                ),
+              ]
+                .sort()
+                .map((c) => (
+                  <option key={c}>{c}</option>
+                ))}
+            </select>
+          </Field>
           <Field label="Project">
             <select {...register("project")}>
               <option value="">No project</option>

@@ -31,3 +31,5 @@ TypeScript, zero-warning ESLint and the production build passed. All 17 Playwrig
 ## Personal backend
 
 FastAPI validates the workspace with Pydantic. SQLAlchemy and Alembic persist one revisioned JSONB snapshot in PostgreSQL plus private worker state. The Telegram worker accepts private admin text and captions, /note, /task and /remind 15m messages. Outbound reminder delivery is opt-in. This is a loopback service for one trusted OS user. It has no public authentication or tenant isolation.
+
+Task sync reads Kanban category files and columns, preserves block IDs, imports completion dates as calendar dates and tracks checked cards without dates separately. Matching uses block IDs, card content, unique titles and finally board position. Concurrent edits and missing counterparts are reported. No automatic deletion. The sync service keeps pre-edit copies under ignored .local/vault-history.

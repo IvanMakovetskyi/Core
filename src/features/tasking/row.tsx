@@ -1,6 +1,6 @@
 import { Check, Clock3 } from "lucide-react";
 import { type Task } from "@/services/model";
-import { duration } from "@/lib/dates";
+import { duration, day } from "@/lib/dates";
 import { useData, useToday } from "@/services/workspace";
 import { blocked, openEditor, quadrant, toggle } from "../operations";
 export function TaskRow({
@@ -34,10 +34,18 @@ export function TaskRow({
           {t.title}
           <small>
             {blocked(d, t) ? "Blocked · " : ""}
-            {t.area}
+            {t.category || t.area}
+            {t.scheduled && " · Scheduled " + t.scheduled}
+            {t.done &&
+              " · Completed " +
+                (t.done === "undated"
+                  ? "(date unknown)"
+                  : t.done.endsWith("Z")
+                    ? day(t.done, d.settings.tz)
+                    : t.done)}
             {t.deadline
               ? " · " +
-                (t.deadline < today
+                (!t.done && t.deadline < today
                   ? "Overdue"
                   : t.deadline === today
                     ? "Due today"
