@@ -183,6 +183,11 @@ def boards(files, data, state):
     cards = [c for p, lines in docs.items() for c in parse(p, lines)]
     matches, missing = match_cards(cards, previous)
     records = {t.id: t for t in data.tasks}
+    # A file may have been written just before a lost database connection.
+    # Recover only app-created block IDs belonging to unpublished records.
+    unpublished = {
+        "orbit-" + key.replace("_", "-"): key for key in records if key not in previous
+    }
     tz = data.settings.tz
     additions = []
     for key in missing:
@@ -195,6 +200,22 @@ def boards(files, data, state):
     for i, card in enumerate(cards):
         key = matches.get(i)
         fields = card.fields
+        if not key and card.block in unpublished:
+            key = unpublished.pop(card.block)
+            task = records[key]
+            expected = project(task, tz)
+            if all(
+                fields[k] == expected[k]
+                for k in ("title", "category", "scheduled", "done", "deadline")
+            ):
+                task.column = fields["column"]
+                task.category = fields["category"]
+                fields["status"] = task.status
+                previous[key] = {**fields, "block": card.block, "index": card.index}
+                report.unchanged += 1
+            else:
+                report.conflicts.append("Unmatched app card · " + fields["title"])
+            continue
         if not key:
             task = Task(**fields, area=AREAS.get(fields["category"], "Craft"))
             data.tasks.append(task)
@@ -207,6 +228,14 @@ def boards(files, data, state):
                 continue
             old = previous[key]
             current = project(task, tz)
+            # Next and Inbox can both carry a schedule. Do not let a
+            # derived status overwrite an explicit choice on the next poll.
+            if (
+                fields["column"] == old["column"]
+                and fields["scheduled"] == old["scheduled"]
+                and fields["done"] == old["done"]
+            ):
+                fields["status"] = old["status"]
             old_fields = {k: old[k] for k in current}
             local_changed = current != old_fields
             remote_changed = fields != old_fields
@@ -216,8 +245,11 @@ def boards(files, data, state):
                 report.conflicts.append("Both edited · " + fields["title"])
                 continue
             elif remote_changed:
+                applied = fields.copy()
+                if fields["done"] == current["done"]:
+                    applied["done"] = task.done
                 updated = Task.model_validate(
-                    {**task.model_dump(), **fields, "updated": now()}
+                    {**task.model_dump(), **applied, "updated": now()}
                 )
                 data.tasks[data.tasks.index(task)] = updated
                 report.pulled += 1
@@ -255,7 +287,7 @@ def boards(files, data, state):
                 report.pushed += 1
         previous[key] = {**fields, "block": card.block, "index": card.index}
     for task in records.values():
-        if task.id in previous:
+        if task.id in previous or task.id not in unpublished.values():
             continue
         fields = project(task, tz)
         target = paths.get(fields["category"])

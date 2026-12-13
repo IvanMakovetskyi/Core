@@ -48,6 +48,21 @@ def notes(files, data, state):
                 key = by_path[candidates[0]]
                 missing.remove(candidates[0])
         if not key:
+            # Reconcile identical copies on first contact or after an
+            # interrupted file commit without creating a second copy.
+            candidates = [
+                n.id
+                for n in records.values()
+                if n.id not in previous and (n.title, n.body) == (title, body)
+            ]
+            if len(candidates) == 1:
+                previous[candidates[0]] = {
+                    "path": name,
+                    "content": disk,
+                    "raw": digest(raw),
+                }
+                report.unchanged += 1
+                continue
             note = Note(
                 title=title, body=body, source="Obsidian", collection=path.parent.name
             )

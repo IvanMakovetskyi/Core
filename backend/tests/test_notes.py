@@ -35,3 +35,14 @@ def test_markdown(tmp_path):
     path.write_bytes(prefix + b"conflicting edit")
     assert len(run().conflicts) == 1
     assert path.read_bytes() == prefix + b"conflicting edit"
+
+
+def test_identical_first_contact(tmp_path):
+    data = Workspace(notes=[Note(title="One", body="Two")])
+    state = {}
+    files = Files(tmp_path)
+    assert notes(files, data, state).pushed == 1
+    files.commit()
+    files = Files(tmp_path)
+    assert notes(files, data, {}).unchanged == 1
+    assert not files.pending and len(data.notes) == 1

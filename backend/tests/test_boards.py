@@ -56,3 +56,20 @@ def test_concurrent_edit(tmp_path):
     with pytest.raises(ValueError):
         files.commit()
     assert path.read_text(encoding="utf-8") == "user"
+
+
+def test_interrupted_export_and_scheduled_inbox(tmp_path):
+    root = tmp_path / "Daily/Goals/Kanban"
+    root.mkdir(parents=True)
+    path = root / "Other.md"
+    path.write_text("## Inbox\n")
+    task = Task(title="A", scheduled="2026-01-02")
+    data = Workspace(tasks=[task])
+    files = Files(tmp_path)
+    files.backup = tmp_path / "history"
+    assert boards(files, data, {}).pushed == 1
+    files.commit()
+    state = {}
+    assert boards(Files(tmp_path), data, state).unchanged == 1
+    assert boards(Files(tmp_path), data, state).unchanged == 1
+    assert len(data.tasks) == 1 and data.tasks[0].status == "Inbox"
