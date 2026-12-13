@@ -1,4 +1,5 @@
 'use client'
+import {useSearchParams} from 'next/navigation'
 import {useState} from 'react'
 import {ChevronLeft,ChevronRight,Plus} from 'lucide-react'
 import {Page,Card,Add,Tabs} from '@/components/ui'
@@ -7,7 +8,7 @@ import {available,focused,minutes,planned,openEditor} from '@/features/operation
 import {day,dayLabel,duration,local,range,shift,week} from '@/lib/dates'
 import {useData,useToday} from '@/services/workspace'
 export default function Calendar(){
-const d=useData(),tz=d.settings.tz,today=useToday(),[date,D]=useState(today),[tab,T]=useState('Week'),month=tab==='Month',one=tab==='Day'
+const d=useData(),tz=d.settings.tz,today=useToday(),[date,D]=useState(today),[tab,T]=useState(useSearchParams().get('tab')==='Focus'?'Focus':'Week'),month=tab==='Month',one=tab==='Day'
 const days=one?[date]:month?range(week(date.slice(0,7)+'-01')[0],42):week(date)
 function move(n:number){D(shift(date,n*(tab==='Week'?7:1),month))}
 return <Page title="Calendar & Focus" meta={tz+' · Google Calendar disconnected'} actions={<Add onClick={()=>openEditor('event',undefined,date)}>New event</Add>}>
@@ -22,3 +23,4 @@ return <div key={a} className={(a===today?'today ':'')+(month?'month':'')}><butt
 <button className="flat w-full" aria-label={'Schedule on '+a} onClick={()=>openEditor('event',undefined,a)}><Plus/></button></div>})}</div></div>
 <Card title="Workload distribution" actions={<small>Availability from 08:00 to 22:00</small>}><div className="between">{week(date).map(a=><div key={a} className="grow"><small>{dayLabel(a,'EEE')}</small>{duration(minutes(planned(d,a)))} planned<div className="bar" style={{width:Math.min(100,minutes(planned(d,a))/5)+'%'}}/><small>{duration(focused(d,a))} focused</small></div>)}</div></Card></>}</Page>
 }
+
