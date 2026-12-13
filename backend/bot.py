@@ -166,7 +166,12 @@ def task_line(t):
         ]
         if v
     )
-    return ("✓ " if t.done else "○ ") + t.title[:350] + ("\n" + dates if dates else "")
+    return (
+        ("✓ " if t.done else "○ ")
+        + t.timePrefix
+        + t.title[:350]
+        + ("\n" + dates if dates else "")
+    )
 
 
 def receive(data, update, admin, state=None):

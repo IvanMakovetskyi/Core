@@ -84,7 +84,7 @@ def project(task, tz):
     if done and done.endswith("Z"):
         done = datetime.fromisoformat(done).astimezone(ZoneInfo(tz)).date().isoformat()
     return {
-        "title": task.title,
+        "title": task.timePrefix + task.title,
         "category": task.category or "Other",
         "column": task.column,
         "done": done,
@@ -182,7 +182,7 @@ def boards(files, data, state):
     paths = {p.stem: p for p in docs}
     cards = [c for p, lines in docs.items() for c in parse(p, lines)]
     matches, missing = match_cards(cards, previous)
-    records = {t.id: t for t in data.tasks}
+    records = {t.id: t for t in data.tasks if not t.sourcePath}
     # A file may have been written just before a lost database connection.
     # Recover only app-created block IDs belonging to unpublished records.
     unpublished = {
@@ -249,7 +249,7 @@ def boards(files, data, state):
                 if fields["done"] == current["done"]:
                     applied["done"] = task.done
                 updated = Task.model_validate(
-                    {**task.model_dump(), **applied, "updated": now()}
+                    {**task.model_dump(), **applied, "timePrefix": "", "updated": now()}
                 )
                 data.tasks[data.tasks.index(task)] = updated
                 report.pulled += 1

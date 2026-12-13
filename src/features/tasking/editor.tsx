@@ -1,11 +1,22 @@
+import { useState } from "react";
 import { useForm, useFieldArray, useWatch } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 
-import { taskSchema, states, areas, remove, type Task } from "@/services/model";
+import {
+  taskSchema,
+  taskTimes,
+  states,
+  areas,
+  remove,
+  type Task,
+} from "@/services/model";
 import { useData, change } from "@/services/workspace";
 import { closeEditor, saveTask } from "../operations";
 import { Modal, Field, Delete } from "@/components/ui";
 export function TaskEditor({ task: t }: { task: Task }) {
+  const [start, end] = taskTimes(t);
+  const [from, setFrom] = useState(start || ""),
+    [to, setTo] = useState(end || "");
   const data = useData(),
     exists = data.tasks.some((a) => a.id === t.id);
   const {
@@ -22,6 +33,12 @@ export function TaskEditor({ task: t }: { task: Task }) {
   } = useFieldArray({ control, name: "subtasks" });
   const status = useWatch({ control, name: "status" });
   const submit = handleSubmit((task) => {
+    if (!!from !== !!to) {
+      setError("root", { message: "Set both start and end, or clear both." });
+      return;
+    }
+    if (from !== (start || "") || to !== (end || ""))
+      task.timePrefix = from ? from + " - " + to + " " : "";
     const seen = new Set<string>();
     function cycle(id: string): boolean {
       if (id === t.id) return true;
@@ -69,20 +86,26 @@ export function TaskEditor({ task: t }: { task: Task }) {
               ))}
             </select>
           </Field>
-          <Field label="Kanban category">
-            <select {...register("category")}>
-              <option value="">Default · Other</option>
-              {[
-                ...new Set(
-                  data.tasks.flatMap((t) => (t.category ? [t.category] : [])),
-                ),
-              ]
-                .sort()
-                .map((c) => (
-                  <option key={c}>{c}</option>
-                ))}
-            </select>
-          </Field>
+          {t.sourcePath ? (
+            <small className="break-all">{t.sourcePath}</small>
+          ) : (
+            <Field label="Kanban category">
+              <select {...register("category")}>
+                <option value="">Default · Other</option>
+                {[
+                  ...new Set(
+                    data.tasks.flatMap((t) =>
+                      t.category && !t.sourcePath ? [t.category] : [],
+                    ),
+                  ),
+                ]
+                  .sort()
+                  .map((c) => (
+                    <option key={c}>{c}</option>
+                  ))}
+              </select>
+            </Field>
+          )}
           <Field label="Project">
             <select {...register("project")}>
               <option value="">No project</option>
@@ -93,15 +116,31 @@ export function TaskEditor({ task: t }: { task: Task }) {
               ))}
             </select>
           </Field>
-          <Field label="Estimate (minutes)">
+          <Field label="Starts at">
             <input
-              type="number"
-              min={1}
-              max={1440}
-              required
-              {...register("estimate", { valueAsNumber: true })}
+              type="time"
+              value={from}
+              onChange={(e) => setFrom(e.target.value)}
             />
           </Field>
+          <Field label={to && to <= from ? "Ends next day" : "Ends at"}>
+            <input
+              type="time"
+              value={to}
+              onChange={(e) => setTo(e.target.value)}
+            />
+          </Field>
+          {!from && (
+            <Field label="Estimate (minutes)">
+              <input
+                type="number"
+                min={1}
+                max={1440}
+                required
+                {...register("estimate", { valueAsNumber: true })}
+              />
+            </Field>
+          )}
           <Field label="Scheduled">
             <input type="date" {...register("scheduled")} />
           </Field>

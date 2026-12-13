@@ -67,6 +67,7 @@ def run(kind):
     from .boards import boards
     from .diary import diary
     from .notes import notes
+    from .vault_tasks import documents
 
     handlers = {"tasks": boards, "notes": notes, "habits": diary}
     config = db.Config()
@@ -76,6 +77,9 @@ def run(kind):
         before = data.model_dump()
         state = db.state(conn, kind)
         report = handlers[kind](files, data, state)
+        if kind == "tasks":
+            documents(files, data, state, report)
+            data.place_tasks()
         if before != data.model_dump():
             db.write(conn, revision, data)
         state.update(lastSync=now(), report=report.model_dump())

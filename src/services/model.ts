@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { now } from "@/lib/dates";
+import { now, day, shift, utc } from "@/lib/dates";
 const str = z.string(),
   num = z.number(),
   bool = z.boolean(),
@@ -38,6 +38,10 @@ export const states = [
   "Later",
   "Completed",
 ] as const;
+const clockPart = "(?:[01]?\\d|2[0-3]):[0-5]\\d";
+const prefix = new RegExp(
+  "^(" + clockPart + ")[ \\t]*[-–—][ \\t]*(" + clockPart + ")[ \\t]+",
+);
 export const taskSchema = base.extend({
   area: z.enum(areas),
   status: z.enum(states),
@@ -55,6 +59,10 @@ export const taskSchema = base.extend({
   done: z.union([time, date, z.literal("undated")]).nullable(),
   category: str.optional(),
   column: str.optional(),
+  sourcePath: str.optional(),
+  timePrefix: str.refine((s) => !s || s.match(prefix)?.[0] === s).optional(),
+  startsAt: time.nullable().optional(),
+  endsAt: time.nullable().optional(),
 });
 export const noteSchema = base.extend({
   collection: str,
@@ -107,86 +115,136 @@ const habitSchema = z.object({
   events: ids,
 });
 export type Habit = z.infer<typeof habitSchema>;
-export const schema = z.object({
-  habits: habitSchema.array().optional(),
-  version: z.literal(1),
-  tasks: taskSchema.array(),
-  notes: noteSchema.array(),
-  transactions: txSchema.array(),
-  projects: base.extend({ goal: str }).array(),
-  goals: base
-    .extend({ target: z.union([date, z.literal("")]), why: str })
-    .array(),
-  captures: base
-    .extend({
-      kind: str,
-      source: str,
-      state: z.enum(["Unprocessed", "Processed", "Archived"]),
-      files: ids,
-      result: str,
-    })
-    .array(),
-  files: attachment.array(),
-  reminders: reminder.array(),
-  history: log.array(),
-  events: base
-    .extend({ start: time, end: time, block: bool, task: str })
-    .refine((e) => e.end > e.start)
-    .array(),
-  sessions: base
-    .extend({ start: time, minutes: num, planned: num, task: str })
-    .array(),
-  timer: z
-    .object({
-      start: time,
-      run: time.nullable(),
-      elapsed: num,
-      minutes: num.positive(),
-      task: str,
-    })
-    .nullable(),
-  budgets: base.extend({ amount: z.int().positive() }).array(),
-  rules: base.extend({ category: str }).array(),
-  decisions: base
-    .extend({ reason: str, alternatives: str, outcome: str })
-    .array(),
-  reviews: base.extend({ text: str, planned: num }).array(),
-  messages: log.array(),
-  memory: log.array(),
-  activity: log.array(),
-  pending: log.array(),
-  automations: base
-    .extend({
-      trigger: z.enum(["Task completed", "New capture", "Focus finished"]),
-      condition: str,
-      action: z.enum(["Create task", "Create reminder", "Log only"]),
-      enabled: bool,
-    })
-    .array(),
-  settings: z.object({
-    name: str.min(1),
-    tz: str.refine((v) => {
-      try {
-        new Intl.DateTimeFormat("en", { timeZone: v });
-        return true;
-      } catch {
-        return false;
-      }
+export const schema = z
+  .object({
+    habits: habitSchema.array().optional(),
+    version: z.literal(1),
+    tasks: taskSchema.array(),
+    notes: noteSchema.array(),
+    transactions: txSchema.array(),
+    projects: base.extend({ goal: str }).array(),
+    goals: base
+      .extend({ target: z.union([date, z.literal("")]), why: str })
+      .array(),
+    captures: base
+      .extend({
+        kind: str,
+        source: str,
+        state: z.enum(["Unprocessed", "Processed", "Archived"]),
+        files: ids,
+        result: str,
+      })
+      .array(),
+    files: attachment.array(),
+    reminders: reminder.array(),
+    history: log.array(),
+    events: base
+      .extend({ start: time, end: time, block: bool, task: str })
+      .refine((e) => e.end > e.start)
+      .array(),
+    sessions: base
+      .extend({ start: time, minutes: num, planned: num, task: str })
+      .array(),
+    timer: z
+      .object({
+        start: time,
+        run: time.nullable(),
+        elapsed: num,
+        minutes: num.positive(),
+        task: str,
+      })
+      .nullable(),
+    budgets: base.extend({ amount: z.int().positive() }).array(),
+    rules: base.extend({ category: str }).array(),
+    decisions: base
+      .extend({ reason: str, alternatives: str, outcome: str })
+      .array(),
+    reviews: base.extend({ text: str, planned: num }).array(),
+    messages: log.array(),
+    memory: log.array(),
+    activity: log.array(),
+    pending: log.array(),
+    automations: base
+      .extend({
+        trigger: z.enum(["Task completed", "New capture", "Focus finished"]),
+        condition: str,
+        action: z.enum(["Create task", "Create reminder", "Log only"]),
+        enabled: bool,
+      })
+      .array(),
+    settings: z.object({
+      name: str.min(1),
+      tz: str.refine((v) => {
+        try {
+          new Intl.DateTimeFormat("en", { timeZone: v });
+          return true;
+        } catch {
+          return false;
+        }
+      }),
+      motion: bool,
+      theme: str,
+      notify: bool,
+      mic: bool,
+      model: str,
+      vault: str,
+      calendar: str,
+      telegram: str,
+      write: z.enum(["Ask", "Allow", "Deny"]),
+      read: bool,
     }),
-    motion: bool,
-    theme: str,
-    notify: bool,
-    mic: bool,
-    model: str,
-    vault: str,
-    calendar: str,
-    telegram: str,
-    write: z.enum(["Ask", "Allow", "Deny"]),
-    read: bool,
-  }),
-});
+  })
+  .transform((data) => {
+    for (const t of data.tasks) placeTask(t, data.settings.tz);
+    return data;
+  });
 export type Data = z.infer<typeof schema>;
-export type Task = Data["tasks"][number];
+export type Task = z.infer<typeof taskSchema>;
+export function taskTimes(t: Task) {
+  const m = t.timePrefix?.match(prefix);
+  return m ? [m[1].padStart(5, "0"), m[2].padStart(5, "0")] : [];
+}
+export function taskDay(t: Task, tz: string) {
+  return (
+    t.scheduled ||
+    (t.done && t.done !== "undated"
+      ? t.done.endsWith("Z")
+        ? day(t.done, tz)
+        : t.done
+      : "") ||
+    t.deadline
+  );
+}
+const intervalCache = new Map<string, [string, string]>();
+export function placeTask(t: Task, tz: string) {
+  const match = t.title.match(prefix);
+  if (match && t.title.slice(match[0].length).trim()) {
+    t.timePrefix = match[0];
+    t.title = t.title.slice(match[0].length).trim();
+  }
+  const [start, end] = taskTimes(t);
+  if (!start) {
+    if (t.startsAt || t.endsAt) t.startsAt = t.endsAt = null;
+    return;
+  }
+  const minutes = (v: string) =>
+    Number(v.slice(0, 2)) * 60 + Number(v.slice(3));
+  const overnight = end <= start;
+  t.estimate = minutes(end) - minutes(start) + (overnight ? 1440 : 0);
+  const date = taskDay(t, tz);
+  if (!date) {
+    t.startsAt = t.endsAt = null;
+    return;
+  }
+  const key = [tz, date, start, end].join("/");
+  if (intervalCache.size > 4000) intervalCache.clear();
+  if (!intervalCache.has(key))
+    intervalCache.set(key, [
+      utc(date + "T" + start, tz),
+      utc((overnight ? shift(date, 1) : date) + "T" + end, tz),
+    ]);
+  [t.startsAt, t.endsAt] = intervalCache.get(key)!;
+}
 export type Note = Data["notes"][number];
 export type Ring = Data["reminders"][number];
 export type Tx = Data["transactions"][number];

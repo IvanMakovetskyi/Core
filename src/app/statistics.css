@@ -71,3 +71,33 @@
     flex-wrap: wrap;
   }
 }
+.day-rail {
+  padding: 8px 0 14px;
+}
+.intervals {
+  position: relative;
+  background-image: linear-gradient(
+    to right,
+    var(--border) 1px,
+    transparent 1px
+  );
+  background-color: var(--raised);
+  border-radius: 6px;
+  margin-top: 6px;
+}
+.intervals button {
+  position: absolute;
+  min-height: 0;
+  height: 20px;
+  margin: 2px 0;
+  min-width: 3px;
+  padding: 0;
+  border-radius: 5px;
+  border: 1px solid var(--surface);
+  opacity: 0.82;
+}
+.intervals button:hover,
+.intervals button:focus-visible {
+  opacity: 1;
+  transform: scaleY(1.12);
+}

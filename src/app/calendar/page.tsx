@@ -135,6 +135,7 @@ export default function Calendar() {
                           }
                           onClick={() => openEditor("task", t.id)}
                         >
+                          {t.timePrefix}
                           {t.title} · {duration(t.estimate)}
                         </button>
                       ))}

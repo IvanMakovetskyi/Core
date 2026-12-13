@@ -1,6 +1,7 @@
 """Validation at the PostgreSQL boundary. Keep wire fields aligned with services/model.ts."""
 
-from datetime import UTC, date, datetime
+import re
+from datetime import UTC, date, datetime, timedelta
 from typing import Annotated, Literal
 from uuid import uuid4
 from zoneinfo import ZoneInfo, ZoneInfoNotFoundError
@@ -52,6 +53,10 @@ class Subtask(Model):
     done: bool
 
 
+CLOCK = r"(?:[01]?\d|2[0-3]):[0-5]\d"
+PREFIX = re.compile(rf"^({CLOCK})[ \t]*[-–—][ \t]*({CLOCK})[ \t]+")
+
+
 class Task(Entity):
     area: Literal["Craft", "Mind", "Body", "Money", "Home", "People"] = "Craft"
     status: Literal["Inbox", "Next", "Scheduled", "Waiting", "Later", "Completed"] = (
@@ -73,6 +78,48 @@ class Task(Entity):
     )
     category: str = ""
     column: str = ""
+    sourcePath: str = ""
+    timePrefix: str = ""
+    startsAt: Stamp | None = None
+    endsAt: Stamp | None = None
+
+    @model_validator(mode="after")
+    def separate_time(self):
+        if m := PREFIX.match(self.title):
+            if self.title[m.end() :].strip():
+                self.timePrefix = m[0]
+                self.title = self.title[m.end() :].strip()
+        if self.timePrefix and not PREFIX.fullmatch(self.timePrefix):
+            raise ValueError("Invalid task interval")
+        return self
+
+    def place(self, zone):
+        self.startsAt = self.endsAt = None
+        if not (m := PREFIX.fullmatch(self.timePrefix)):
+            return
+        anchor = (
+            self.scheduled
+            or (self.done if self.done != "undated" else None)
+            or self.deadline
+        )
+        if anchor and anchor.endswith("Z"):
+            anchor = datetime.fromisoformat(anchor).astimezone(zone).date().isoformat()
+        start, end = (
+            datetime.strptime(
+                (anchor or "2000-01-01") + " " + s, "%Y-%m-%d %H:%M"
+            ).replace(tzinfo=zone)
+            for s in m.groups()
+        )
+        if end <= start:
+            end += timedelta(days=1)
+        self.estimate = int((end - start).total_seconds() / 60)
+        if anchor:
+            self.startsAt, self.endsAt = (
+                v.astimezone(UTC)
+                .isoformat(timespec="milliseconds")
+                .replace("+00:00", "Z")
+                for v in (start, end)
+            )
 
 
 class Stroke(Model):
@@ -248,8 +295,14 @@ class Workspace(Model):
     automations: list[Automation] = []
     settings: Settings = Field(default_factory=Settings)
 
+    def place_tasks(self):
+        zone = ZoneInfo(self.settings.tz)
+        for task in self.tasks:
+            task.place(zone)
+
     @model_validator(mode="after")
     def unique(self):
+        self.place_tasks()
         for key, rows in self:
             if isinstance(rows, list) and len({r.id for r in rows}) != len(rows):
                 raise ValueError(f"Duplicate ID in {key}")

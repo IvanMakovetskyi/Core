@@ -74,6 +74,7 @@ def read(conn, lock=False):
 
 
 def write(conn, revision, data):
+    data.place_tasks()
     return conn.scalar(
         update(workspace)
         .where(workspace.c.id == 1, workspace.c.revision == revision)

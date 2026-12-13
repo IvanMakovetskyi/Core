@@ -1,5 +1,5 @@
 import { Check, Clock3 } from "lucide-react";
-import { type Task } from "@/services/model";
+import { taskTimes, type Task } from "@/services/model";
 import { duration, day } from "@/lib/dates";
 import { useData, useToday } from "@/services/workspace";
 import { blocked, openEditor, quadrant, toggle } from "../operations";
@@ -11,6 +11,7 @@ export function TaskRow({
   compact?: boolean;
 }) {
   const d = useData(),
+    [start, end] = taskTimes(t),
     today = useToday(),
     q = quadrant(t, today);
   return (
@@ -33,6 +34,12 @@ export function TaskRow({
         <span className={t.done ? "line-through muted" : ""}>
           {t.title}
           <small>
+            {start && (
+              <strong className="blue">
+                {start}–{end}
+                {end <= start ? " +1" : ""} ·{" "}
+              </strong>
+            )}
             {blocked(d, t) ? "Blocked · " : ""}
             {t.category || t.area}
             {t.scheduled && " · Scheduled " + t.scheduled}

@@ -187,6 +187,7 @@ export function Week({
               onDragStart={(e) => e.dataTransfer.setData("text/plain", t.id)}
               onClick={() => openEditor("task", t.id)}
             >
+              {t.timePrefix}
               {t.title}
               <small>{duration(t.estimate)}</small>
             </button>
@@ -212,6 +213,7 @@ export function Week({
                   openEditor("task", t.id);
                 }}
               >
+                {t.timePrefix}
                 {t.title}
               </button>
             ))}

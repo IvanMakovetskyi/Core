@@ -3,7 +3,7 @@ import { useSearchParams } from "next/navigation";
 import { useState } from "react";
 import { Page, Card, Tabs, Select, Add, Empty } from "@/components/ui";
 import { useData, useToday, change } from "@/services/workspace";
-import { states, areas, byId, matches } from "@/services/model";
+import { states, areas, byId, matches, taskDay } from "@/services/model";
 import { dayLabel, duration, range } from "@/lib/dates";
 import {
   minutes,
@@ -13,6 +13,7 @@ import {
   saveTask,
 } from "@/features/operations";
 import { Context } from "@/features/tasking/context";
+import { TimeRail } from "@/features/tasking/time-rail";
 import { TaskActivity } from "@/features/tasking/activity";
 import { TaskRow } from "@/features/tasking/row";
 export default function Tasks() {
@@ -20,11 +21,13 @@ export default function Tasks() {
     today = useToday(),
     initial = useSearchParams().get("tab"),
     [tab, set] = useState(
-      initial === "statistics"
-        ? "Statistics"
-        : initial === "goals"
-          ? "Goals & context"
-          : "Matrix",
+      initial === "timeline"
+        ? "Timeline"
+        : initial === "statistics"
+          ? "Statistics"
+          : initial === "goals"
+            ? "Goals & context"
+            : "Matrix",
     ),
     [category, Category] = useState(""),
     [area, A] = useState(""),
@@ -53,12 +56,20 @@ export default function Tasks() {
   const matrix = tab === "Matrix",
     board = tab === "Kanban",
     timeline = tab === "Timeline";
+  const dateOf = (t: (typeof list)[number]) =>
+    taskDay(t, d.settings.tz) || "Unscheduled";
   const groups = matrix
     ? ["Do now", "Schedule", "Batch quickly", "Reconsider"]
     : board
       ? states
       : timeline
-        ? [...new Set(list.map((t) => t.scheduled || "Unscheduled"))].sort()
+        ? [...new Set(list.map(dateOf))].sort((a, b) =>
+            a === "Unscheduled"
+              ? 1
+              : b === "Unscheduled"
+                ? -1
+                : b.localeCompare(a),
+          )
         : ["Tasks"];
   return (
     <Page
@@ -178,9 +189,13 @@ export default function Tasks() {
                   : board
                     ? t.status === g
                     : timeline
-                      ? (t.scheduled || "Unscheduled") === g
+                      ? dateOf(t) === g
                       : true,
               );
+              if (timeline)
+                rows.sort((a, b) =>
+                  (a.startsAt || "z").localeCompare(b.startsAt || "z"),
+                );
               return (
                 <div
                   key={g}
@@ -248,6 +263,7 @@ export default function Tasks() {
                         {i % 2 ? "Not urgent" : "Urgent"}
                       </small>
                     )}
+                    {timeline && <TimeRail rows={rows} />}
                     {rows.map((t) => (
                       <TaskRow key={t.id} task={t} compact={board || matrix} />
                     ))}

@@ -41,3 +41,5 @@ Review → Habits shows selectable diary dates and months, self-perception, slee
 Tasking → Statistics derives all-time streaks, dated completions and active-day averages, week totals and tags, category progress and a selectable annual heatmap from current records. Dated cards are independent of profile time zone. Only timed app completions are converted.
 
 Sync also checks for an already-written app card or identical Markdown after an interrupted export. Explicit task statuses survive round trips through scheduled Kanban columns.
+
+Vault task import now also covers ordinary Markdown checkboxes, skipping templates, hidden folders and fenced code. Project files retain their paths. Sync patches matching project and root checkboxes in place. Daily and Notes checkboxes are import-only to avoid overwriting diary or note content. Tasking → Timeline displays editable local time ranges from leading HH:mm - HH:mm text, including overnight intervals. Scheduled intervals are stored as UTC. Untimed cards remain untimed.
