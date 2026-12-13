@@ -1,0 +1,14 @@
+.trend {
+  width: 100%;
+  height: auto;
+  margin-block: 12px 4px;
+}
+.trend circle {
+  cursor: pointer;
+  stroke: transparent;
+  stroke-width: 4px;
+}
+.trend circle:hover {
+  fill: var(--gold);
+  stroke: var(--soft);
+}

@@ -1,6 +1,10 @@
 const { Plugin, Notice, requestUrl } = require("obsidian");
 
-const commands = { tasks: "Sync tasks", notes: "Sync notes" };
+const commands = {
+  tasks: "Sync tasks",
+  notes: "Sync notes",
+  habits: "Import habits",
+};
 const endpoint = "http://127.0.0.1:8741/sync";
 
 module.exports = class OrbitSync extends Plugin {

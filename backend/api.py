@@ -118,13 +118,13 @@ def sync_status():
                     for k, v in db.state(conn, key).items()
                     if k in ("lastSync", "report")
                 }
-                for key in ["tasks", "notes"]
+                for key in ["tasks", "notes", "habits"]
             },
         }
 
 
 @app.post("/sync/{kind}")
-def synchronize(kind: Literal["tasks", "notes"]):
+def synchronize(kind: Literal["tasks", "notes", "habits"]):
     try:
         return vault.run(kind)
     except (OSError, ValueError) as exc:

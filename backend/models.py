@@ -204,7 +204,26 @@ class Settings(Model):
     read: bool = True
 
 
+class Habit(Model):
+    id: Day = Field(min_length=10)
+    morning: bool | None
+    silence: bool | None
+    walking: bool | None
+    desire: bool | None
+    teeth: bool | None
+    shower: bool | None
+    sleep: float | None
+    perception: float | None
+    productivity: float | None
+    mafia: float | None
+    wake: str
+    bedtime: str
+    word: str
+    events: list[str]
+
+
 class Workspace(Model):
+    habits: list[Habit] = []
     version: Literal[1] = 1
     tasks: list[Task] = []
     notes: list[Note] = []

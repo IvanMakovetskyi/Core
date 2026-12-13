@@ -89,7 +89,26 @@ const reminder = base.extend({
   notified: bool,
 });
 const log = base.extend({ detail: str });
+const habitSchema = z.object({
+  id: date,
+  morning: bool.nullable(),
+  silence: bool.nullable(),
+  walking: bool.nullable(),
+  desire: bool.nullable(),
+  teeth: bool.nullable(),
+  shower: bool.nullable(),
+  sleep: num.nullable(),
+  perception: num.nullable(),
+  productivity: num.nullable(),
+  mafia: num.nullable(),
+  wake: str,
+  bedtime: str,
+  word: str,
+  events: ids,
+});
+export type Habit = z.infer<typeof habitSchema>;
 export const schema = z.object({
+  habits: habitSchema.array().optional(),
   version: z.literal(1),
   tasks: taskSchema.array(),
   notes: noteSchema.array(),

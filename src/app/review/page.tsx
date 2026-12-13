@@ -8,6 +8,7 @@ import { Page, Tabs, Card, Field, Empty } from "@/components/ui";
 import { focused, minutes, planned, openEditor } from "@/features/operations";
 import { TaskRow } from "@/features/tasking/row";
 import { Context } from "@/features/tasking/context";
+import { Habits } from "@/features/review/habits";
 import { Radar } from "@/features/review/radar";
 import { Decisions } from "@/features/review/decisions";
 import { Briefing } from "@/features/dashboard/metrics";
@@ -51,11 +52,20 @@ export default function Review() {
   return (
     <Page title="Review & Radar" meta="Progress, reflection and planning">
       <Tabs
-        items={["Daily", "Weekly", "Goals & context", "Decisions", "Briefing"]}
+        items={[
+          "Daily",
+          "Weekly",
+          "Habits",
+          "Goals & context",
+          "Decisions",
+          "Briefing",
+        ]}
         value={tab}
         onChange={T}
       />
-      {tab === "Decisions" ? (
+      {tab === "Habits" ? (
+        <Habits />
+      ) : tab === "Decisions" ? (
         <Decisions />
       ) : tab === "Briefing" ? (
         <Card title="Daily briefing">

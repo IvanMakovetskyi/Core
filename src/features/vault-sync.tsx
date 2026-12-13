@@ -20,7 +20,11 @@ const status = z.object({
     z.object({ lastSync: z.string().optional(), report: report.optional() }),
   ),
 });
-const commands = { tasks: "Sync tasks", notes: "Sync notes" };
+const commands = {
+  tasks: "Sync tasks",
+  notes: "Sync notes",
+  habits: "Import habits",
+};
 
 export function VaultSync() {
   const connected = useStore((s) => s.connected),

@@ -2,6 +2,7 @@ import "@fontsource-variable/outfit";
 import "./globals.css";
 import "./knowledge.css";
 import "./operations.css";
+import "./statistics.css";
 import { connection } from "next/server";
 import { Shell } from "@/components/shell";
 export const metadata = {

@@ -35,3 +35,5 @@ FastAPI validates the workspace with Pydantic. SQLAlchemy and Alembic persist on
 Task sync reads Kanban category files and columns, preserves block IDs, imports completion dates as calendar dates and tracks checked cards without dates separately. Matching uses block IDs, card content, unique titles and finally board position. Concurrent edits and missing counterparts are reported. No automatic deletion. The sync service keeps pre-edit copies under ignored .local/vault-history.
 
 Obsidian desktop commands and the web integration panel run separate task and Markdown note syncs. Automatic intervals are opt-in. Note title and body are synchronized. YAML remains on disk.
+
+Review → Habits shows selectable diary dates and months, self-perception, sleep, recorded habit ratios, day details and historical productivity and Mafia charts. Import habits reads front matter only from Daily/Diary (fallback Daily/Dairy). Missing values remain unknown. The importer never writes diary files.
