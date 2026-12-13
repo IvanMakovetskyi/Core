@@ -65,8 +65,9 @@ class Files:
 
 def run(kind):
     from .boards import boards
+    from .notes import notes
 
-    handlers = {"tasks": boards}
+    handlers = {"tasks": boards, "notes": notes}
     config = db.Config()
     files = Files(config.orbit_vault)
     with db.engine().begin() as conn:

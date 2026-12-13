@@ -12,6 +12,7 @@ import { schema } from "@/services/model";
 import { seed } from "@/services/seed";
 import { zone } from "@/lib/dates";
 import { setting, Model, Permissions } from "@/features/jarvis/preferences";
+import { VaultSync } from "@/features/vault-sync";
 import { Telegram } from "@/features/telegram";
 const connections = [
   ["Telegram", "telegram", "Chat label"],
@@ -127,9 +128,14 @@ export default function Settings() {
         <>
           <p>Save labels only. Keep credentials in the server environment.</p>
           <div className="trio">
-            {connected && <Telegram />}
+            {connected && (
+              <>
+                <VaultSync />
+                <Telegram />
+              </>
+            )}
             {connections
-              .filter(([name]) => !connected || name !== "Telegram")
+              .filter(([name]) => !connected || name === "Google Calendar")
               .map(([name, key, label]) => (
                 <Card key={name} title={name} className="stack">
                   <span className="gold">Disconnected</span>

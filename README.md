@@ -45,3 +45,11 @@ uv run python -m pytest backend
 ```
 
 Private admin messages become Quicknotes. Send /task Title or /remind 30m Title (m, h or d) for tasks and one-time reminders. Captions are supported, media downloads are not. Outgoing reminders default to off. Delivery retries after failures and may repeat if a send succeeds just before a crash. Acknowledge in Rings to advance recurring reminders.
+
+## Obsidian
+
+Set ORBIT_VAULT in .env to override the desktop vault path. The API reads the configured directory directly. Use Settings → Integrations or Knowledge → Vaults & sync. For desktop commands, copy obsidian/orbit-sync into the vault's .obsidian/plugins and enable ORBIT Sync. Run each sync separately or toggle the corresponding two-minute interval in the command palette. Automatic sync starts off.
+
+- Tasks use Daily/Goals/Kanban/*.md, excluding Template. Choose a board in the task editor. New tasks default to Other. The sync exchanges checkbox, title (including inline tags), column, category, ⏳ schedule, 📅 deadline and ✅ completion. App-only fields such as estimates and dependencies remain in PostgreSQL.
+- Notes use Notes/**/*.md. The first H1 is the title or the filename supplies it. Edits preserve existing filenames and YAML. New app notes use safe filenames. Attachments, collection changes, structured tags, drawings and review metadata stay in ORBIT. Convert a Quicknote to a note to include it.
+- Sync compares the last matched state. Resolve simultaneous changes by bringing both copies into agreement. Missing items are reported, never deleted automatically. For cards without block IDs, avoid renaming and moving several similar cards between syncs. File writes check the original bytes and keep local pre-edit copies in .local/vault-history. File operations and PostgreSQL cannot share one atomic commit. Inspect both sides after an interrupted sync.

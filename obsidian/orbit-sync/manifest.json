@@ -1,0 +1,9 @@
+{
+  "id": "orbit-sync",
+  "name": "ORBIT Sync",
+  "version": "1.0.0",
+  "minAppVersion": "1.5.0",
+  "description": "Sync Kanban tasks and Markdown notes separately with the local ORBIT server.",
+  "author": "ORBIT",
+  "isDesktopOnly": true
+}

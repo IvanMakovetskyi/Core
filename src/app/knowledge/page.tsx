@@ -1,7 +1,7 @@
 "use client";
 import { useSearchParams } from "next/navigation";
 import { useState } from "react";
-import Link from "next/link";
+import { VaultSync } from "@/features/vault-sync";
 import { Add, Page, Tabs, Card, Empty, Modal, Field } from "@/components/ui";
 import { useData, change, useToday, notify } from "@/services/workspace";
 import {
@@ -203,15 +203,7 @@ export default function Knowledge() {
           <Empty>Reviews complete for today</Empty>
         )
       ) : (
-        <Card title="Obsidian · Disconnected">
-          <p>
-            Local Markdown import and export are available. Vault
-            synchronization requires a connector.
-          </p>
-          <Link href="/settings" className="violet">
-            Integration settings
-          </Link>
-        </Card>
+        <VaultSync />
       )}
       {adding && (
         <Modal title="New note" close={() => A(false)}>

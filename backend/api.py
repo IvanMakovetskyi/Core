@@ -105,8 +105,26 @@ def configure_delivery(body: Delivery):
     return body
 
 
+@app.get("/sync")
+def sync_status():
+    root = db.Config().orbit_vault
+    with db.engine().connect() as conn:
+        return {
+            "name": root.name,
+            "available": root.is_dir(),
+            "runs": {
+                key: {
+                    k: v
+                    for k, v in db.state(conn, key).items()
+                    if k in ("lastSync", "report")
+                }
+                for key in ["tasks", "notes"]
+            },
+        }
+
+
 @app.post("/sync/{kind}")
-def synchronize(kind: Literal["tasks"]):
+def synchronize(kind: Literal["tasks", "notes"]):
     try:
         return vault.run(kind)
     except (OSError, ValueError) as exc:
