@@ -1,16 +1,20 @@
-import { localWorkspace as service } from "./local";
+import { localWorkspace, type WorkspaceService } from "./local";
+import { ServerWorkspace } from "./server";
+let service: WorkspaceService = localWorkspace;
 import { create } from "zustand";
 import { schema, type Data } from "./model";
 
 import { day, now } from "@/lib/dates";
 type State = {
   data?: Data;
+  connected: boolean;
   error: string;
   pending: number;
   toast: string;
   clock: string;
 };
 export const useStore = create<State>(() => ({
+  connected: false,
   error: "",
   pending: 0,
   toast: "",
@@ -21,13 +25,30 @@ const fail = (e: unknown) =>
   useStore.setState({
     error: e instanceof Error ? e.message : "Storage unavailable",
   });
-export function boot() {
+export function boot(connected = false) {
+  if (!loading && connected) {
+    service = new ServerWorkspace();
+    useStore.setState({ connected: true });
+  }
   return (loading ??= service
     .load()
     .then((data) => {
       useStore.setState({ data, clock: now() });
     })
     .catch(fail));
+}
+export async function refresh() {
+  const idle = () => {
+    const s = useStore.getState();
+    return !!s.data && !s.pending && !s.error;
+  };
+  if (!(service instanceof ServerWorkspace) || !idle()) return;
+  try {
+    const data = await service.refresh(idle);
+    if (data) useStore.setState({ data });
+  } catch {
+    notify("Could not refresh PostgreSQL. Retrying…");
+  }
 }
 let timeout: ReturnType<typeof setTimeout>;
 export function notify(toast: string) {
@@ -72,6 +93,8 @@ export function change(edit: (d: Data) => void, message = "") {
   useStore.setState((s) => ({ data, pending: s.pending + 1 }));
   queue = queue
     .then(async () => {
+      // Coalesce intermediate keystrokes while a previous snapshot is in flight.
+      if (service instanceof ServerWorkspace && data !== current()) return;
       await service.save(data);
       useStore.setState({ error: "" });
       if (message) notify(message);

@@ -14,17 +14,32 @@ import {
   ChevronRight,
 } from "lucide-react";
 import { local, now } from "@/lib/dates";
-import { boot, useStore } from "@/services/workspace";
+import { boot, refresh, useStore } from "@/services/workspace";
 import { Command } from "./command";
 import { Feedback } from "./ui";
 import { routes } from "./routes";
-export function Shell({ children }: { children: ReactNode }) {
+export function Shell({
+  children,
+  connected,
+}: {
+  children: ReactNode;
+  connected: boolean;
+}) {
   const path = usePathname(),
     { data: d, error, clock, pending } = useStore(),
     [nav, setNav] = useState(false),
     [palette, show] = useState(false);
   useEffect(() => {
-    boot();
+    boot(connected);
+    const poll = setInterval(() => {
+      if (
+        !document.hidden &&
+        !document.querySelector(
+          '[role="dialog"],input:focus,textarea:focus,select:focus',
+        )
+      )
+        void refresh();
+    }, 12000);
     const timer = setInterval(() => useStore.setState({ clock: now() }), 1000);
     function key(e: KeyboardEvent) {
       if (
@@ -40,13 +55,14 @@ export function Shell({ children }: { children: ReactNode }) {
     window.addEventListener("keydown", key);
     return () => {
       clearInterval(timer);
+      clearInterval(poll);
       window.removeEventListener("keydown", key);
     };
-  }, []);
+  }, [connected]);
   if (!d)
     return (
       <div className="min-h-screen grid place-content-center">
-        {error ? "Failed to open local data. " + error : "Opening ORBIT…"}
+        {error ? "Failed to open workspace. " + error : "Opening ORBIT…"}
       </div>
     );
   const active = routes.find((r) => r.path === path) || routes[0],
@@ -89,7 +105,13 @@ export function Shell({ children }: { children: ReactNode }) {
         </nav>
         <Link className="local" href="/settings" onClick={() => setNav(false)}>
           <Database />
-          {error ? "Storage error" : pending ? "Saving…" : "Local workspace"}
+          {error
+            ? "Storage error"
+            : pending
+              ? "Saving…"
+              : connected
+                ? "PostgreSQL"
+                : "Local workspace"}
           <i />
         </Link>
       </aside>

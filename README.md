@@ -1,13 +1,13 @@
 # ORBIT
 
-Personal workspace built with Next.js App Router, strict TypeScript, Tailwind, Outfit and IndexedDB. No API credentials or backend are required. Start with a current Node.js LTS release and npm.
+Next.js App Router, strict TypeScript, Tailwind and Outfit. With DATABASE_URL configured, start the personal backend below before opening the app on port 3000. Without DATABASE_URL (or with ORBIT_DEMO=1) the app runs a separate IndexedDB demonstration. Existing browser data stays at its original origin and is never uploaded automatically.
 
 ```sh
 npm ci
 npm run dev
 ```
 
-Open [localhost:3000](http://localhost:3000). The first visit seeds a personal workspace with example data. Change Alex and the time zone under Settings → Appearance. The default palette layers violet orbital graphics on blue-black surfaces. Amber marks reminders, blue marks events and rose marks high priority or overdue work. Alternate palettes are available in Settings.
+Open [localhost:3000](http://localhost:3000). Only the demonstration seeds example records. Change the profile and the time zone under Settings → Appearance. The default palette layers violet orbital graphics on blue-black surfaces. Amber marks reminders, blue marks events and rose marks high priority or overdue work. Alternate palettes are available in Settings.
 
 ## Everyday use
 

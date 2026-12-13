@@ -9,7 +9,8 @@ export default defineConfig({
   },
   webServer: {
     command: "npm run start -- -p 3147",
+    env: { ORBIT_DEMO: "1" },
     url: "http://localhost:3147",
-    reuseExistingServer: true,
+    reuseExistingServer: false,
   },
 });

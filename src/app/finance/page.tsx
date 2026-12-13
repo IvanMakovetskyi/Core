@@ -53,7 +53,7 @@ export default function Finance() {
   return (
     <Page
       title="Money Flow"
-      meta="USD · Local ledger · Banks disconnected"
+      meta="USD · Personal ledger · Banks disconnected"
       actions={
         <>
           <input

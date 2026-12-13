@@ -90,7 +90,7 @@ export default function InboxPage() {
   return (
     <Page
       title="Quicknote"
-      meta="Universal inbox · Telegram entries are examples"
+      meta="Universal inbox · Capture and organize quick notes"
       actions={<Add onClick={() => openEditor("capture")}>Capture</Add>}
     >
       <Tabs
@@ -106,7 +106,7 @@ export default function InboxPage() {
         />
         <Select
           label="Source"
-          items={["Local", "Telegram demo"]}
+          items={[...new Set(d.captures.map((c) => c.source))]}
           value={src}
           placeholder="All sources"
           onChange={S}

@@ -138,7 +138,7 @@ export function ScheduleEditor({
           {tz} ·{" "}
           {event
             ? "Google Calendar disconnected"
-            : "In-app only while open. Telegram and external triggers disconnected."}
+            : "In-app alerts require an open tab. Check Integrations for Telegram delivery."}
         </small>
         {error && <span className="rose">{error}</span>}
         <div className="row">

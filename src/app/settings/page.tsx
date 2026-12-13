@@ -1,22 +1,37 @@
 "use client";
 import { useState } from "react";
 import { Card, Field, Page, Select, Tabs, download } from "@/components/ui";
-import { change, notify, replace, useData } from "@/services/workspace";
+import {
+  change,
+  notify,
+  replace,
+  useData,
+  useStore,
+} from "@/services/workspace";
 import { schema } from "@/services/model";
 import { seed } from "@/services/seed";
 import { zone } from "@/lib/dates";
 import { setting, Model, Permissions } from "@/features/jarvis/preferences";
+import { Telegram } from "@/features/telegram";
 const connections = [
   ["Telegram", "telegram", "Chat label"],
   ["Obsidian", "vault", "Vault name"],
   ["Google Calendar", "calendar", "Calendar name"],
 ] as const;
 export default function Settings() {
-  const d = useData(),
+  const connected = useStore((s) => s.connected),
+    d = useData(),
     s = d.settings,
     [tab, T] = useState("Appearance");
   return (
-    <Page title="Settings" meta="Personal workspace · Stored in this browser">
+    <Page
+      title="Settings"
+      meta={
+        connected
+          ? "Personal workspace · PostgreSQL"
+          : "Personal workspace · Stored in this browser"
+      }
+    >
       <Tabs
         items={[
           "Appearance",
@@ -102,28 +117,30 @@ export default function Settings() {
             Show reminder and focus alerts
           </label>
           <p>
-            Keep ORBIT open for alerts. Delivery while closed requires a
-            background worker. Muted reminders still appear in Rings.
+            Keep ORBIT open for in-app alerts. Muted reminders still appear in
+            Rings.{" "}
+            {connected &&
+              "Telegram delivery is managed separately under Integrations."}
           </p>
         </Card>
       ) : tab === "Integrations" ? (
         <>
-          <p>
-            Save non-secret preferences only. Credentials and synchronization
-            require a backend.
-          </p>
+          <p>Save labels only. Keep credentials in the server environment.</p>
           <div className="trio">
-            {connections.map(([name, key, label]) => (
-              <Card key={name} title={name} className="stack">
-                <span className="gold">Disconnected</span>
-                <Field label={label}>
-                  <input
-                    value={s[key]}
-                    onChange={(e) => setting(key, e.target.value)}
-                  />
-                </Field>
-              </Card>
-            ))}
+            {connected && <Telegram />}
+            {connections
+              .filter(([name]) => !connected || name !== "Telegram")
+              .map(([name, key, label]) => (
+                <Card key={name} title={name} className="stack">
+                  <span className="gold">Disconnected</span>
+                  <Field label={label}>
+                    <input
+                      value={s[key]}
+                      onChange={(e) => setting(key, e.target.value)}
+                    />
+                  </Field>
+                </Card>
+              ))}
           </div>
           <Card title="Bank accounts">
             <p>Disconnected · Import CSV files from Money Flow.</p>
@@ -139,7 +156,7 @@ export default function Settings() {
         <div className="cols">
           <Card className="stack" title="Backup & restore">
             <p>
-              Exports contain your entire local workspace, including files and
+              Exports contain your entire workspace, including files and
               recordings. Store the unencrypted JSON privately.
             </p>
             <button
@@ -171,25 +188,27 @@ export default function Settings() {
               />
             </Field>
           </Card>
-          <Card title="Reset workspace">
-            <p className="mb-4">
-              Replace local data, files and preferences with fresh demonstration
-              records.
-            </p>
-            <button
-              className="rose"
-              onClick={() => {
-                if (
-                  confirm(
-                    "Permanently replace all workspace data with demonstration data?",
+          {!connected && (
+            <Card title="Reset workspace">
+              <p className="mb-4">
+                Replace local data, files and preferences with fresh
+                demonstration records.
+              </p>
+              <button
+                className="rose"
+                onClick={() => {
+                  if (
+                    confirm(
+                      "Permanently replace all workspace data with demonstration data?",
+                    )
                   )
-                )
-                  change((d) => Object.assign(d, seed()), "Demo data reset");
-              }}
-            >
-              Reset demonstration data
-            </button>
-          </Card>
+                    change((d) => Object.assign(d, seed()), "Demo data reset");
+                }}
+              >
+                Reset demonstration data
+              </button>
+            </Card>
+          )}
         </div>
       )}
     </Page>

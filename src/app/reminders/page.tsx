@@ -25,7 +25,7 @@ export default function Rings() {
   return (
     <Page
       title="Rings"
-      meta="In-app reminders while ORBIT is open · Telegram and background delivery disconnected"
+      meta="In-app alerts while ORBIT is open · Manage delivery in Settings"
       actions={<Add onClick={() => openEditor("reminder")}>New reminder</Add>}
     >
       <Tabs
