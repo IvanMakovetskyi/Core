@@ -1,0 +1,24 @@
+'use client'
+import {useState} from 'react'
+import {Page,Card,Tabs,Select,Add,Empty} from '@/components/ui'
+import {useData,useToday,change} from '@/services/workspace'
+import {states,areas,byId,matches} from '@/services/model'
+import {dayLabel,duration,range} from '@/lib/dates'
+import {minutes,planned,openEditor,quadrant,saveTask} from '@/features/operations'
+import {TaskRow} from '@/features/tasking/row'
+export default function Tasks(){
+const d=useData(),today=useToday(),[tab,set]=useState('Matrix'),[area,A]=useState(''),[project,P]=useState(''),[q,Q]=useState(''),[status,S]=useState(''),[sort,F]=useState('Priority')
+const list=d.tasks.filter(t=>(!area||t.area===area)&&(!project||t.project===project)&&matches(t.title+' '+t.details,q)&&(!status||status===t.status)).sort((a,b)=>sort==='Duration'?b.estimate-a.estimate:sort==='Name'?a.title.localeCompare(b.title):(sort==='Priority'?quadrant(a,today)-quadrant(b,today):0)||(a.deadline||'z').localeCompare(b.deadline||'z'))
+const matrix=tab==='Matrix',board=tab==='Kanban',timeline=tab==='Timeline'
+const groups=matrix?['Do now','Schedule','Batch quickly','Reconsider']:board?states:timeline?[...new Set(list.map(t=>t.scheduled||'Unscheduled'))].sort():['Tasks']
+return <Page title="Tasking" meta={d.tasks.filter(t=>!t.done).length+' open · '+d.tasks.filter(t=>!t.done&&t.deadline&&t.deadline<today).length+' overdue'} actions={<Add onClick={()=>openEditor('task',undefined,undefined,area)}>New task</Add>}>
+<Tabs items={['List','Kanban','Matrix','Timeline']} value={tab} onChange={v=>{set(v);S('')}}/>
+<Card><div className="between"><h2>Weekly workload</h2>{range(today,7).map(date=>{const m=minutes(planned(d,date).filter(t=>!t.done));return <button key={date} className="flat flex-col grow" onClick={()=>openEditor('task',undefined,date)} title="Schedule a task"><small>{date===today?'Today':dayLabel(date,'EEE d')}</small><div className="bar" style={{width:Math.min(100,m/4)+'%'}}/>{duration(m)}</button>})}</div></Card>
+<div className="row"><input placeholder="Search tasks" value={q} onChange={e=>Q(e.target.value)}/><Select label="Area" placeholder="All areas" value={area} items={areas} onChange={A}/><Select label="Project" placeholder="All projects" items={d.projects} value={project} onChange={P}/>{!board&&<Select label="Status" placeholder="All statuses" items={matrix?states.slice(0,5):states} value={status} onChange={S}/>}<Select label="Sort by" items={['Priority','Deadline','Duration','Name']} value={sort} onChange={F}/></div>
+<div className={matrix?'cols':board?'trio':'stack'}>{groups.map((g,i)=>{
+const rows=list.filter(t=>matrix?!t.done&&quadrant(t,today)===i:board?t.status===g:timeline?(t.scheduled||'Unscheduled')===g:true)
+return <div key={g} data-group={g} onDragOver={e=>e.preventDefault()} onDrop={e=>{e.preventDefault();const t=byId(d.tasks,e.dataTransfer.getData('text/plain'));if(t&&tab!=='List')change(x=>saveTask(x,matrix?{...t,important:i<2,urgency:i%2?'Normal':'Urgent'}:board?{...t,status:states[i],scheduled:i===2?t.scheduled||today:t.scheduled}:{...t,scheduled:g==='Unscheduled'?'':g}),'Task moved')}}><Card className="h-full" title={<><span className={matrix?['rose','gold','blue','mint'][i]:''}>{g}</span><small>{rows.length} · {duration(minutes(rows))}</small></>}>
+{matrix&&<small>{i<2?'Important':'Less important'} · {i%2?'Not urgent':'Urgent'}</small>}
+{rows.map(t=><TaskRow key={t.id} task={t} compact={board||matrix}/>)}{!rows.length&&<Empty>{tab==='List'?'No matches':'Drop a task here'}</Empty>}</Card></div>
+})}</div></Page>
+}
