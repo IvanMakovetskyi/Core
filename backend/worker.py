@@ -133,14 +133,18 @@ def main():
     if not config.telegram_bot_token or not config.admin_telegram_id:
         raise SystemExit("Telegram is not configured")
     db.initialize()
-    with db.engine().connect() as guard, httpx.Client() as client:
-        if not guard.scalar(text("select pg_try_advisory_lock(84712910)")):
-            raise SystemExit("Worker already running")
-        guard.commit()
+    with httpx.Client() as client:
         while True:
             try:
-                poll(client, config)
-                deliver(client, config)
+                # Session locks survive a pooled client's disconnect. Keep the
+                # guard for one poll cycle and release it on commit or rollback.
+                with db.engine().begin() as guard:
+                    if not guard.scalar(
+                        text("select pg_try_advisory_xact_lock(84712910)")
+                    ):
+                        raise SystemExit("Worker already running")
+                    poll(client, config)
+                    deliver(client, config)
             except Exception as exc:
                 logging.warning("Telegram paused (%s), retrying", type(exc).__name__)
                 time.sleep(15)
