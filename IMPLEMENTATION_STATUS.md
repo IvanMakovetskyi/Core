@@ -29,3 +29,7 @@ IndexedDB stores a versioned workspace and attachments. Writes are serialized wi
 ## Verification
 
 TypeScript, zero-warning ESLint and the production build passed. All 17 Playwright tests passed, including all 11 routes at 1440 and 390 pixels. Chrome also loaded the development dashboard with Outfit.
+
+## Personal backend
+
+FastAPI validates the workspace with Pydantic. SQLAlchemy and Alembic persist one revisioned JSONB snapshot in PostgreSQL plus private worker state. The Telegram worker accepts private admin text and captions, /note, /task and /remind 15m messages. Outbound reminder delivery is opt-in. This is a loopback service for one trusted OS user. It has no public authentication or tenant isolation.

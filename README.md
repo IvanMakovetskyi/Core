@@ -30,3 +30,18 @@ npm test
 Tests launch the production build on port 3147 using installed Chrome. For Playwright Chromium run `npx playwright install chromium` and set `ORBIT_BROWSER=chromium`. Screenshots are generated under `test-results/views/`. Use `npm start` to serve the production build.
 
 See [implementation status](IMPLEMENTATION_STATUS.md) for boundaries and integration work.
+
+## Personal backend
+
+Use Python 3.12+ with uv. Set DATABASE_URL in the root .env and optionally TELEGRAM_BOT_TOKEN and ADMIN_TELEGRAM_ID. Keep the API on loopback on a trusted single-user computer. Never expose it through a proxy or tunnel. Browser origin checks do not authenticate local processes.
+
+```sh
+uv sync
+uv run alembic upgrade head
+uv run uvicorn backend.api:app --host 127.0.0.1 --port 8741
+# Separate terminal, one Telegram poller per bot
+uv run python -m backend.worker
+uv run python -m pytest backend
+```
+
+Private admin messages become Quicknotes. Send /task Title or /remind 30m Title (m, h or d) for tasks and one-time reminders. Captions are supported, media downloads are not. Outgoing reminders default to off. Delivery retries after failures and may repeat if a send succeeds just before a crash. Acknowledge in Rings to advance recurring reminders.
