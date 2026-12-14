@@ -233,6 +233,9 @@ def boards(files, data, state):
                 report.conflicts.append("Removed in ORBIT · " + fields["title"])
                 continue
             old = previous[key]
+            if not task.column and old["block"] == "orbit-" + task.id.replace("_", "-"):
+                task.column = old["column"]
+                task.category = task.category or old["category"]
             current = project(task, tz)
             # Next and Inbox can both carry a schedule. Do not let a
             # derived status overwrite an explicit choice on the next poll.

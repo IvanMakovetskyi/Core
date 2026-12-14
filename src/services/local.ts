@@ -5,7 +5,7 @@ import { seed } from "./seed";
 // One snapshot is a transaction boundary for commands that touch multiple modules.
 export interface WorkspaceService {
   load(): Promise<Data>;
-  save(snapshot: Data): Promise<void>;
+  save(snapshot: Data, syncTask?: string): Promise<void | "synced" | "pending">;
 }
 const key = "orbit.workspace.v1";
 const filePrefix = key + ".attachment.";

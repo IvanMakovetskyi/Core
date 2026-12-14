@@ -92,7 +92,11 @@ export function useToday() {
   return useStore((s) => day(s.clock, tz));
 }
 let queue = Promise.resolve();
-export function change(edit: (d: Data) => void, message = "") {
+export function change(
+  edit: (d: Data) => void,
+  message = "",
+  syncTask?: string,
+) {
   const draft = structuredClone(current());
   try {
     edit(draft);
@@ -115,10 +119,17 @@ export function change(edit: (d: Data) => void, message = "") {
   queue = queue
     .then(async () => {
       // Coalesce intermediate keystrokes while a previous snapshot is in flight.
-      if (service instanceof ServerWorkspace && data !== current()) return;
-      await service.save(data);
+      if (!syncTask && service instanceof ServerWorkspace && data !== current())
+        return;
+      const sync = await service.save(data, syncTask);
       useStore.setState({ error: "" });
-      if (message) notify(message);
+      if (sync === "pending")
+        notify(
+          "Saved in PostgreSQL. Check the Obsidian card and retry Sync tasks in Settings.",
+        );
+      else if (sync === "synced")
+        notify("Task time saved · Synced to Obsidian");
+      else if (message) notify(message);
     })
     .catch(fail)
     .finally(() => useStore.setState((s) => ({ pending: s.pending - 1 })));

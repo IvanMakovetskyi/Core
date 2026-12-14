@@ -40,12 +40,19 @@ export class ServerWorkspace implements WorkspaceService {
     this.revision = value.revision;
     return value.data;
   }
-  async save(data: Data) {
-    const result = await api("/workspace", version, "PUT", {
-      revision: this.revision,
-      data,
-    });
+  async save(data: Data, syncTask?: string) {
+    const result = await api(
+      "/workspace",
+      version.extend({ sync: z.enum(["synced", "pending"]).optional() }),
+      "PUT",
+      {
+        syncTask,
+        revision: this.revision,
+        data,
+      },
+    );
     this.revision = result.revision;
+    return result.sync;
   }
   async refresh(accept: () => boolean) {
     const from = this.revision;

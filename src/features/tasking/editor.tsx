@@ -5,18 +5,20 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import {
   taskSchema,
   taskTimes,
+  placeTask,
   states,
   areas,
   remove,
   type Task,
 } from "@/services/model";
-import { useData, change } from "@/services/workspace";
+import { useData, change, useToday } from "@/services/workspace";
 import { closeEditor, saveTask } from "../operations";
 import { Modal, Field, Delete } from "@/components/ui";
 export function TaskEditor({ task: t }: { task: Task }) {
   const [start, end] = taskTimes(t);
   const [from, setFrom] = useState(start || ""),
     [to, setTo] = useState(end || "");
+  const today = useToday();
   const data = useData(),
     exists = data.tasks.some((a) => a.id === t.id);
   const {
@@ -50,14 +52,24 @@ export function TaskEditor({ task: t }: { task: Task }) {
       setError("root", { message: "Circular dependency" });
       return;
     }
+    placeTask(task, data.settings.tz);
+    if (task.timePrefix && !task.scheduled && !task.deadline && !task.done)
+      task.scheduled = today;
+    const changedTime =
+      (task.timePrefix || "") !== (t.timePrefix || "") ||
+      (task.timePrefix && (task.scheduled !== t.scheduled || !exists));
     if (task.status === "Scheduled" && !task.scheduled) {
       setError("root", { message: "Choose a scheduled date" });
       return;
     }
     if (
-      change((d) => {
-        saveTask(d, task);
-      }, "Task saved")
+      change(
+        (d) => {
+          saveTask(d, task);
+        },
+        "Task saved",
+        changedTime && task.status !== "Completed" ? task.id : undefined,
+      )
     )
       closeEditor();
   });

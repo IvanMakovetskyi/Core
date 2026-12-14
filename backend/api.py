@@ -9,7 +9,7 @@ from sqlalchemy import select
 from starlette.concurrency import run_in_threadpool
 from starlette.middleware.trustedhost import TrustedHostMiddleware
 
-from . import db, vault
+from . import calendar_sync, db, vault
 from .models import Model, Workspace
 
 
@@ -74,12 +74,22 @@ def load(after: int = 0):
         return Snapshot(revision=revision, data=data)
 
 
+class Edit(Snapshot):
+    syncTask: str | None = None
+
+
 @app.put("/workspace")
-def save(body: Snapshot):
+def save(body: Edit):
     with db.engine().begin() as conn:
         revision = db.write(conn, body.revision, body.data)
         if revision is None:
             raise HTTPException(409, "Workspace changed. Reload before editing.")
+        if body.syncTask:
+            task = next((t for t in body.data.tasks if t.id == body.syncTask), None)
+            if task is None:
+                raise HTTPException(422, "Unknown task")
+            sync = calendar_sync.push_time(conn, task, body.data.settings.tz)
+            return {"revision": revision, "sync": sync}
         return {"revision": revision}
 
 
