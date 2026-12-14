@@ -8,6 +8,7 @@ from pathlib import Path
 from zoneinfo import ZoneInfo
 
 from .models import Task, now
+from .project_filter import excluded
 from .vault import Report
 
 CARD = re.compile(r"^([ \t]*[-*+] \[)([ xX])(\]\s*)(.*)$")
@@ -180,7 +181,12 @@ def boards(files, data, state):
         endings[path] = "\r\n" if "\r\n" in raw else "\n"
         docs[path] = raw.split(endings[path])
     paths = {p.stem: p for p in docs}
-    cards = [c for p, lines in docs.items() for c in parse(p, lines)]
+    cards = [
+        c
+        for p, lines in docs.items()
+        for c in parse(p, lines)
+        if not excluded(state, title=c.fields["title"])
+    ]
     matches, missing = match_cards(cards, previous)
     records = {t.id: t for t in data.tasks if not t.sourcePath}
     # A file may have been written just before a lost database connection.

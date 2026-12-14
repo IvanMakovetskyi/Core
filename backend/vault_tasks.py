@@ -4,6 +4,7 @@ import re
 
 from .boards import DATE, line_for, match_cards, parse, project
 from .models import Task, now
+from .project_filter import excluded
 
 EXCLUDED = {"template", "templates", "tamplates", "kanban"}
 
@@ -22,6 +23,8 @@ def documents(files, data, state, report):
         if path.stem.lower() == "template" or path.is_symlink():
             continue
         name = relative.as_posix()
+        if excluded(state, path=name):
+            continue
         scanned.add(name)
         raw = files.read(path)
         if name not in registry and not re.search(
