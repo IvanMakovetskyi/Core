@@ -16,6 +16,13 @@ def test_midnight_interval_and_prefix():
     assert project(task, "UTC")["title"] == "23:20 - 00:20 New"
 
 
+def test_start_without_end_uses_estimate():
+    task = Task(title="23:50 Read", scheduled="2026-12-13", estimate=25)
+    Workspace(tasks=[task], settings={"tz": "UTC"})
+    assert task.endsAt == "2026-12-14T00:15:00.000Z"
+    assert project(task, "UTC")["title"] == "23:50 Read"
+
+
 def test_regular_markdown(tmp_path):
     folder = tmp_path / "Projects/Build"
     folder.mkdir(parents=True)

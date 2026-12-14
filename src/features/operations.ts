@@ -10,6 +10,7 @@ import {
   type Ring,
 } from "@/services/model";
 import { change } from "@/services/workspace";
+import { timedTasks } from "./calendar/planner";
 import { create } from "zustand";
 type Editor = {
   kind: "task" | "event" | "reminder" | "capture";
@@ -46,7 +47,7 @@ export function available(d: Data, date: string) {
     end = start + 840 * 60000;
   let cursor = start,
     busy = 0;
-  for (const e of [...d.events].sort((a, b) =>
+  for (const e of [...d.events, ...timedTasks(d)].sort((a, b) =>
     a.start.localeCompare(b.start),
   )) {
     const a = Math.max(cursor, Date.parse(e.start)),

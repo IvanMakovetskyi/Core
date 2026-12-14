@@ -37,6 +37,7 @@ import {
   available,
 } from "@/features/operations";
 import { Briefing, Gauge, Heatmap } from "@/features/dashboard/metrics";
+import { timedTasks } from "@/features/calendar/planner";
 import { OrbitMap } from "@/features/dashboard/orbit";
 export default function Dashboard() {
   const d = useData(),
@@ -59,7 +60,14 @@ export default function Dashboard() {
       .filter((r) => eligible(d, r))
       .map((r) => ({ ...r, kind: "reminder" as const, start: r.at }));
   const eventCount = events.filter((e) => day(e.start, tz) === today).length;
-  const agenda = [...events, ...rings]
+  const blocks = timedTasks(d).filter(
+    (t) =>
+      t.end > clock &&
+      !events.some(
+        (e) => e.task === t.id && e.start === t.start && e.end === t.end,
+      ),
+  );
+  const agenda = [...events, ...rings, ...blocks]
     .sort((a, b) => a.start.localeCompare(b.start))
     .slice(0, 5);
   const areaTasks = d.tasks.filter((t) => t.area === area && !t.done);
@@ -187,12 +195,26 @@ export default function Dashboard() {
         >
           {agenda.map((e) => (
             <button
-              key={e.id}
+              key={e.kind + e.id}
               className="agenda flat"
               onClick={() => openEditor(e.kind, e.id)}
             >
-              <span className={e.kind === "event" ? "blue" : "gold"}>
-                {e.kind === "event" ? <CalendarDays /> : <Bell />}
+              <span
+                className={
+                  e.kind === "task"
+                    ? "mint"
+                    : e.kind === "event"
+                      ? "blue"
+                      : "gold"
+                }
+              >
+                {e.kind === "task" ? (
+                  <CheckCheck />
+                ) : e.kind === "event" ? (
+                  <CalendarDays />
+                ) : (
+                  <Bell />
+                )}
               </span>
               <span className="grow text-left">
                 {e.title}
@@ -200,7 +222,12 @@ export default function Dashboard() {
                   {day(e.start, tz) === today
                     ? "Today"
                     : dayLabel(day(e.start, tz))}{" "}
-                  · {e.kind === "event" ? "Event" : "Reminder"}
+                  ·{" "}
+                  {e.kind === "task"
+                    ? "Task"
+                    : e.kind === "event"
+                      ? "Event"
+                      : "Reminder"}
                 </small>
               </span>
               <span className={e.start < clock ? "rose" : "muted"}>

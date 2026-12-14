@@ -2,7 +2,16 @@ import { useEffect, useRef, useState } from "react";
 import { day, dayLabel, duration, local, offset, utc } from "@/lib/dates";
 import { useData, useToday, change } from "@/services/workspace";
 import { byId, entity, put } from "@/services/model";
-import { available, openEditor, planned } from "../operations";
+import { available, openEditor } from "../operations";
+import {
+  schedule,
+  forDate,
+  label,
+  layout,
+  unslotted,
+  wallMinutes,
+} from "./planner";
+import { NowLine } from "./now-line";
 import { Card, Modal } from "@/components/ui";
 export function Week({
   days,
@@ -16,27 +25,48 @@ export function Week({
     tz = d.settings.tz,
     viewport = useRef<HTMLDivElement>(null);
   const first = days[0],
+    count = days.length,
     [taskDay, show] = useState("");
+  const all = schedule(d);
+  const placed = days.flatMap((date) => forDate(all, date, tz));
   useEffect(() => {
     const el = viewport.current;
-    if (el) {
-      el.scrollTop = 7 * 52;
-      const active = el.querySelector<HTMLElement>(".active-day");
-      if (active) el.scrollLeft = active.offsetLeft - el.clientWidth / 2;
-    }
-  }, [today, first]);
-  const time = (iso: string) =>
-    Number(local(iso, tz, "H")) + Number(local(iso, tz, "m")) / 60;
+    if (!el) return;
+    const active = el.querySelector<HTMLElement>(".active-day");
+    const target =
+      active?.querySelector<HTMLElement>(".calendar-now") ??
+      el.querySelector<HTMLElement>(".hours .slot");
+    el.scrollTop = target ? target.offsetTop - el.clientHeight * 0.32 : 7 * 52;
+    if (active)
+      el.scrollLeft =
+        active.offsetLeft + (active.clientWidth - el.clientWidth - 54) / 2;
+  }, [today, first, count, tz]);
   const pending = d.tasks.filter(
     (t) =>
       !t.done &&
-      !d.events.some((e) => e.task === t.id && days.includes(day(e.start, tz))),
+      !placed.some((i) =>
+        i.kind === "task"
+          ? i.id === t.id
+          : i.kind === "event" && i.task === t.id,
+      ),
   );
   function drop(id: string, start: string) {
     const t = byId(pending, id);
     if (!t) return;
     change((x) => {
-      put(x.tasks, { ...t, scheduled: day(start, tz), status: "Scheduled" });
+      const timePrefix = t.timePrefix
+        ? local(start, tz, "HH:mm") +
+          " - " +
+          local(offset(start, t.estimate), tz, "HH:mm") +
+          " "
+        : "";
+      put(x.tasks, {
+        ...t,
+        timePrefix,
+        scheduled: day(start, tz),
+        status: "Scheduled",
+      });
+      if (timePrefix) return;
       x.events.push({
         ...entity(t.title),
         task: t.id,
@@ -51,8 +81,9 @@ export function Week({
       <div className="agenda-grid" ref={viewport}>
         <div
           style={{
+            minWidth: `calc(54px + ${days.length} * var(--day-width))`,
             gridTemplateColumns:
-              "54px repeat(" + days.length + ",minmax(114px,1fr))",
+              "54px repeat(" + days.length + ",minmax(var(--day-width),1fr))",
           }}
         >
           <div className="axis">
@@ -62,33 +93,8 @@ export function Week({
             ))}
           </div>
           {days.map((date) => {
-            const items = [
-              ...d.events
-                .filter(
-                  (e) =>
-                    day(e.start, tz) <= date &&
-                    day(offset(e.end, -1), tz) >= date,
-                )
-                .map((e) => ({
-                  ...e,
-                  color: e.block ? "violet" : "blue",
-                  kind: "event" as const,
-                })),
-              ...d.reminders
-                .filter((r) => !r.done && day(r.at, tz) === date)
-                .map((r) => ({
-                  ...r,
-                  start: r.at,
-                  end: offset(r.at, 30),
-                  kind: "reminder" as const,
-                  color: "gold",
-                })),
-            ].sort((a, b) => a.start.localeCompare(b.start));
-            const linked = planned(d, date).filter(
-              (t) =>
-                !t.done &&
-                !items.some((e) => e.kind === "event" && e.task === t.id),
-            );
+            const items = forDate(all, date, tz);
+            const linked = unslotted(d, date, items);
             return (
               <div key={date} className={today === date ? "active-day" : ""}>
                 <div className="day-head">
@@ -102,7 +108,7 @@ export function Week({
                       onClick={() => show(date)}
                       title={linked.map((t) => t.title).join(", ")}
                     >
-                      {linked.length} tasks
+                      {linked.length} untimed
                     </button>
                   )}
                 </div>
@@ -127,31 +133,41 @@ export function Week({
                       />
                     );
                   })}
-                  {items.map((e) => {
-                    const start = day(e.start, tz) === date ? time(e.start) : 0,
-                      end = day(e.end, tz) === date ? time(e.end) : 24;
-                    const overlaps = items.filter(
-                      (b) => b.start < e.end && b.end > e.start,
-                    );
-                    return (
-                      <button
-                        key={e.id}
-                        title={e.title}
-                        className={"slot " + e.color}
-                        onClick={() => openEditor(e.kind, e.id)}
-                        style={{
-                          position: "absolute",
-                          top: start * 52,
-                          left:
-                            (100 * overlaps.indexOf(e)) / overlaps.length + "%",
-                          width: 100 / overlaps.length + "%",
-                          height: Math.max(27, (end - start) * 52 - 2),
-                        }}
-                      >
-                        {local(e.start, tz, "HH:mm")} · {e.title}
-                      </button>
-                    );
-                  })}
+                  {layout(items, date, tz).map(
+                    ({ item: e, top, end, lane, group }) => {
+                      const time = label(e, date, tz);
+                      return (
+                        <button
+                          key={e.kind + e.id}
+                          title={time + " · " + e.title}
+                          className={
+                            "slot " +
+                            e.color +
+                            (e.kind === "task" ? " task-slot" : "") +
+                            (end - top < 45 ? " short-slot" : "")
+                          }
+                          onClick={() => openEditor(e.kind, e.id)}
+                          style={{
+                            position: "absolute",
+                            top: (100 * top) / 1440 + "%",
+                            left: (100 * lane) / group.count + "%",
+                            width: 100 / group.count + "%",
+                            height: Math.max(22, ((end - top) * 52) / 60 - 2),
+                          }}
+                        >
+                          {e.kind === "task" ? (
+                            <>
+                              <time>{time}</time>
+                              <span>{e.title}</span>
+                            </>
+                          ) : (
+                            time + " · " + e.title
+                          )}
+                        </button>
+                      );
+                    },
+                  )}
+                  {date === today && <NowLine />}
                   {d.sessions
                     .filter((s) => day(s.start, tz) === date)
                     .map((s) => (
@@ -159,7 +175,7 @@ export function Week({
                         key={s.id}
                         title={s.title + " · " + duration(s.minutes)}
                         style={{
-                          top: time(s.start) * 52,
+                          top: (wallMinutes(s.start, tz) * 52) / 60,
                           height: Math.max(2, (s.minutes * 52) / 60),
                         }}
                       />
@@ -196,26 +212,18 @@ export function Week({
       </Card>
       {taskDay && (
         <Modal title={"Tasks · " + dayLabel(taskDay)} close={() => show("")}>
-          {planned(d, taskDay)
-            .filter(
-              (t) =>
-                !t.done &&
-                !d.events.some(
-                  (e) => e.task === t.id && day(e.start, tz) === taskDay,
-                ),
-            )
-            .map((t) => (
-              <button
-                key={t.id}
-                onClick={() => {
-                  show("");
-                  openEditor("task", t.id);
-                }}
-              >
-                <span>{t.title}</span>
-                {t.timePrefix && <small>{t.timePrefix}</small>}
-              </button>
-            ))}
+          {unslotted(d, taskDay, forDate(all, taskDay, tz)).map((t) => (
+            <button
+              key={t.id}
+              onClick={() => {
+                show("");
+                openEditor("task", t.id);
+              }}
+            >
+              <span>{t.title}</span>
+              {t.timePrefix && <small>{t.timePrefix}</small>}
+            </button>
+          ))}
         </Modal>
       )}
     </>

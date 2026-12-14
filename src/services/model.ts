@@ -41,7 +41,7 @@ export const states = [
 ] as const;
 const clockPart = "(?:[01]?\\d|2[0-3]):[0-5]\\d";
 const prefix = new RegExp(
-  "^(" + clockPart + ")[ \\t]*[-–—][ \\t]*(" + clockPart + ")[ \\t]+",
+  "^(" + clockPart + ")(?:[ \\t]*[-–—][ \\t]*(" + clockPart + "))?[ \\t]+",
 );
 export const taskSchema = base.extend({
   area: z.enum(areas),
@@ -205,7 +205,18 @@ export type Data = z.infer<typeof schema>;
 export type Task = z.infer<typeof taskSchema>;
 export function taskTimes(t: Task) {
   const m = t.timePrefix?.match(prefix);
-  return m ? [m[1].padStart(5, "0"), m[2].padStart(5, "0")] : [];
+  if (!m) return [];
+  const start = m[1].padStart(5, "0");
+  if (m[2]) return [start, m[2].padStart(5, "0")];
+  const end =
+    (Number(start.slice(0, 2)) * 60 + Number(start.slice(3)) + t.estimate) %
+    1440;
+  return [
+    start,
+    String(Math.floor(end / 60)).padStart(2, "0") +
+      ":" +
+      String(end % 60).padStart(2, "0"),
+  ];
 }
 export function taskDay(t: Task, tz: string) {
   return (

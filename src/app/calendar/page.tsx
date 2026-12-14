@@ -6,27 +6,26 @@ import { Page, Card, Add, Tabs } from "@/components/ui";
 import { Week } from "@/features/calendar/week";
 import { Focus } from "@/features/calendar/focus";
 import { focused, minutes, planned, openEditor } from "@/features/operations";
+import { dayLabel, duration, range, shift, week } from "@/lib/dates";
 import {
-  day,
-  dayLabel,
-  duration,
-  local,
-  offset,
-  range,
-  shift,
-  week,
-} from "@/lib/dates";
+  forDate,
+  label,
+  schedule,
+  unslotted,
+} from "@/features/calendar/planner";
 import { useData, useToday } from "@/services/workspace";
 export default function Calendar() {
   const d = useData(),
     tz = d.settings.tz,
     today = useToday(),
     [date, D] = useState(today),
+    [jump, setJump] = useState(0),
     [tab, T] = useState(
       useSearchParams().get("tab") === "Focus" ? "Focus" : "Week",
     ),
     month = tab === "Month",
     one = tab === "Day";
+  const all = schedule(d);
   const days = one
     ? [date]
     : month
@@ -57,7 +56,14 @@ export default function Calendar() {
             <button onClick={() => move(-1)} aria-label="Previous">
               <ChevronLeft />
             </button>
-            <button onClick={() => D(today)}>Today</button>
+            <button
+              onClick={() => {
+                D(today);
+                setJump((n) => n + 1);
+              }}
+            >
+              Today
+            </button>
             <button onClick={() => move(1)} aria-label="Next">
               <ChevronRight />
             </button>
@@ -72,33 +78,8 @@ export default function Calendar() {
             <div className="calwrap">
               <div className={"calendar " + "month-grid"}>
                 {days.map((a) => {
-                  const tasks = planned(d, a),
-                    items = [
-                      ...d.events
-                        .filter(
-                          (e) =>
-                            day(e.start, tz) <= a &&
-                            day(offset(e.end, -1), tz) >= a,
-                        )
-                        .map((e) => ({
-                          id: e.id,
-                          title: e.title,
-                          time: e.start,
-                          color: e.block ? "violet" : "blue",
-                          kind: "event" as const,
-                          end: e.end,
-                        })),
-                      ...d.reminders
-                        .filter((r) => !r.done && day(r.at, tz) === a)
-                        .map((r) => ({
-                          id: r.id,
-                          title: r.title,
-                          time: r.at,
-                          color: "gold",
-                          kind: "reminder" as const,
-                          end: "",
-                        })),
-                    ].sort((a, b) => a.time.localeCompare(b.time));
+                  const items = forDate(all, a, tz),
+                    tasks = unslotted(d, a, items);
                   return (
                     <div
                       key={a}
@@ -118,11 +99,11 @@ export default function Calendar() {
 
                       {items.map((i) => (
                         <button
-                          key={i.id}
+                          key={i.kind + i.id}
                           onClick={() => openEditor(i.kind, i.id)}
                           className={"slot " + i.color}
                         >
-                          {local(i.time, tz, "HH:mm")}
+                          {label(i, a, tz)}
                           <br />
                           {i.title}
                         </button>
@@ -130,9 +111,7 @@ export default function Calendar() {
                       {tasks.map((t) => (
                         <button
                           key={t.id}
-                          className={
-                            "slot mint " + (t.done ? "line-through" : "")
-                          }
+                          className="slot mint"
                           onClick={() => openEditor("task", t.id)}
                         >
                           <span>{t.title}</span>
@@ -153,6 +132,7 @@ export default function Calendar() {
             </div>
           ) : (
             <Week
+              key={jump}
               days={days}
               pick={(a) => {
                 D(a);

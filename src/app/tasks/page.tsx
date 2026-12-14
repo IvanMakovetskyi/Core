@@ -283,7 +283,7 @@ export default function Tasks() {
                         {i % 2 ? "Not urgent" : "Urgent"}
                       </small>
                     )}
-                    {timeline && <TimeRail rows={rows} />}
+                    {timeline && <TimeRail rows={rows} today={g === today} />}
                     {rows.map((t) => (
                       <TaskRow key={t.id} task={t} compact={board || matrix} />
                     ))}

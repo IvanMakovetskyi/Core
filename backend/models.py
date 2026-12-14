@@ -54,7 +54,7 @@ class Subtask(Model):
 
 
 CLOCK = r"(?:[01]?\d|2[0-3]):[0-5]\d"
-PREFIX = re.compile(rf"^({CLOCK})[ \t]*[-–—][ \t]*({CLOCK})[ \t]+")
+PREFIX = re.compile(rf"^({CLOCK})(?:[ \t]*[-–—][ \t]*({CLOCK}))?[ \t]+")
 
 
 class Task(Entity):
@@ -104,12 +104,14 @@ class Task(Entity):
         )
         if anchor and anchor.endswith("Z"):
             anchor = datetime.fromisoformat(anchor).astimezone(zone).date().isoformat()
-        start, end = (
-            datetime.strptime(
-                (anchor or "2000-01-01") + " " + s, "%Y-%m-%d %H:%M"
+
+        def on_day(value):
+            return datetime.strptime(
+                (anchor or "2000-01-01") + " " + value, "%Y-%m-%d %H:%M"
             ).replace(tzinfo=zone)
-            for s in m.groups()
-        )
+
+        start = on_day(m[1])
+        end = on_day(m[2]) if m[2] else start + timedelta(minutes=self.estimate)
         if end <= start:
             end += timedelta(days=1)
         self.estimate = int((end - start).total_seconds() / 60)

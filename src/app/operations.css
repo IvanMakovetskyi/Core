@@ -419,6 +419,7 @@
   }
 }
 .agenda-grid {
+  --day-width: 150px;
   position: relative;
   height: 590px;
   overflow: auto;
@@ -438,6 +439,13 @@
   z-index: 2;
   text-align: center;
   border-bottom: 1px solid var(--border);
+}
+.agenda-grid .axis {
+  position: sticky;
+  left: 0;
+  z-index: 3;
+  background: var(--surface);
+  border-right: 1px solid var(--border);
 }
 .axis small {
   display: block;
@@ -487,6 +495,107 @@
   z-index: 1;
   min-height: 72px;
 }
+
+.calendar-now,
+.rail-now {
+  position: absolute;
+  pointer-events: none;
+  z-index: 1;
+  color: var(--rose);
+  font-size: 11px;
+  font-variant-numeric: tabular-nums;
+  font-weight: 600;
+}
+.calendar-now {
+  left: 0;
+  right: 0;
+  border-top: 1px solid;
+}
+.calendar-now::before,
+.rail-now::before {
+  content: "";
+  position: absolute;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: currentColor;
+  box-shadow: 0 0 0 3px color-mix(in srgb, currentColor 17%, transparent);
+  top: -5px;
+  left: -4px;
+}
+.calendar-now span,
+.rail-now span {
+  position: absolute;
+  padding: 1px 5px;
+  background: var(--rose);
+  color: var(--bg);
+  border-radius: 5px;
+}
+.calendar-now span {
+  right: 0;
+  top: -10px;
+}
+.rail-now {
+  top: -3px;
+  bottom: -4px;
+  border-left: 2px solid;
+}
+.rail-now span {
+  top: 100%;
+  left: -1px;
+  transform: translateX(-50%);
+}
+.day-rail:has(.rail-now) {
+  padding-bottom: 28px;
+}
+.hours .task-slot {
+  display: flex;
+  align-items: flex-start;
+  justify-content: flex-start;
+  flex-wrap: wrap;
+  align-content: flex-start;
+  gap: 2px 6px;
+  padding: 3px 6px;
+  border-radius: 5px;
+  line-height: 1.2;
+  min-height: 0;
+}
+.hours .short-slot {
+  flex-wrap: nowrap;
+}
+.hours .short-slot span {
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+.hours .short-slot:is(:hover, :focus-visible) {
+  flex-wrap: wrap;
+}
+.hours .short-slot:is(:hover, :focus-visible) span {
+  white-space: normal;
+}
+.task-slot time,
+.task-slot span {
+  text-shadow:
+    0 0 3px var(--surface),
+    0 0 2px var(--surface);
+  position: relative;
+  z-index: 1;
+}
+.task-slot time {
+  flex-shrink: 0;
+  font-variant-numeric: tabular-nums;
+  font-weight: 600;
+}
+.task-slot span {
+  color: var(--text);
+}
+.hours .task-slot:hover,
+.hours .task-slot:focus-visible {
+  min-height: 74px;
+  z-index: 2;
+}
+
 .timepoint {
   position: absolute;
   translate: -50% -50%;
@@ -501,6 +610,7 @@
     padding: 4px;
   }
   .agenda-grid {
+    --day-width: 183px;
     height: 505px;
   }
   .timepoint {

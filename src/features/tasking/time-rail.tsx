@@ -1,7 +1,8 @@
 import { type Task, taskTimes } from "@/services/model";
+import { NowLine } from "../calendar/now-line";
 import { openEditor } from "../operations";
 
-export function TimeRail({ rows }: { rows: Task[] }) {
+export function TimeRail({ rows, today }: { rows: Task[]; today: boolean }) {
   const lanes: number[] = [];
   const entries = rows
     .flatMap((t) => {
@@ -53,6 +54,7 @@ export function TimeRail({ rows }: { rows: Task[] }) {
         }}
       >
         {bars}
+        {today && <NowLine scale={scale} />}
       </div>
     </div>
   );
