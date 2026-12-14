@@ -8,7 +8,7 @@ import httpx
 from sqlalchemy import text
 
 from . import db
-from .bot import COMMANDS, receive, ring_buttons
+from .bot import COMMANDS, receive, reply, ring_buttons
 from .models import now
 
 logging.getLogger("httpx").setLevel(logging.WARNING)
@@ -116,15 +116,21 @@ def deliver(client, config):
         _, data = db.read(conn)
         sent = state.setdefault("sent", {})
         for r in due(data, sent):
-            telegram(
+            message = telegram(
                 client,
                 config,
                 "sendMessage",
                 chat_id=config.admin_telegram_id,
-                text=("🔔 ORBIT · " + r.title)[:3900],
-                reply_markup={"inline_keyboard": ring_buttons(r)},
+                **reply("🔔 ORBIT · " + r.title, ring_buttons(r)),
             )
             sent[r.id] = r.at
+            state["lastReceipt"] = {
+                "id": r.id,
+                "at": r.at,
+                "messageId": message["message_id"],
+                "acceptedAt": now(),
+                "adminChat": message["chat"]["id"] == config.admin_telegram_id,
+            }
             db.remember(conn, "telegram", state)
             # Commit each successful occurrence before attempting another.
             return True

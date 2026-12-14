@@ -5,6 +5,7 @@ from types import SimpleNamespace
 import pytest
 
 from backend import worker
+from backend.bot import occurrence
 from backend.models import Reminder, Workspace
 
 
@@ -19,6 +20,7 @@ def test_failed_send_retries_and_delivers_once(monkeypatch):
         calls.append((method, kwargs))
         if len(calls) == 1:
             raise RuntimeError("offline")
+        return {"message_id": len(calls), "chat": {"id": 10}}
 
     monkeypatch.setattr(worker, "telegram", transport)
     monkeypatch.setattr(worker.db, "engine", lambda: SimpleNamespace(begin=nullcontext))
@@ -37,7 +39,20 @@ def test_failed_send_retries_and_delivers_once(monkeypatch):
     method, params = calls[-1]
     assert method == "sendMessage" and params["chat_id"] == 10
     assert params["text"].endswith("Stretch")
-    assert len(params["reply_markup"]["inline_keyboard"][0]) == 2
+    key = occurrence(ring)
+    assert params["reply_markup"] == {
+        "inline_keyboard": [
+            [
+                {"text": "Acknowledge", "callback_data": "ack:" + key},
+                {"text": "Snooze 10 min", "callback_data": "snooze:" + key},
+            ],
+            [{"text": "All Rings", "callback_data": "rings"}],
+        ]
+    }
+    receipt = store["telegram"]["lastReceipt"]
+    assert receipt["id"] == ring.id and receipt["at"] == stamp
+    assert receipt["messageId"] == 2 and receipt["adminChat"]
+    assert receipt["acceptedAt"]
     ring.at = "2026-01-01T00:10:00Z"
     assert worker.deliver(None, config)
     store["delivery"]["enabled"] = False
