@@ -19,13 +19,14 @@ export default function Calendar() {
     tz = d.settings.tz,
     today = useToday(),
     [date, D] = useState(today),
+    [history, showHistory] = useState(true),
     [jump, setJump] = useState(0),
     [tab, T] = useState(
       useSearchParams().get("tab") === "Focus" ? "Focus" : "Week",
     ),
     month = tab === "Month",
     one = tab === "Day";
-  const all = schedule(d);
+  const all = schedule(d, history);
   const days = one
     ? [date]
     : month
@@ -39,9 +40,14 @@ export default function Calendar() {
       title="Calendar & Focus"
       meta={tz + " · Google Calendar disconnected"}
       actions={
-        <Add onClick={() => openEditor("event", undefined, date)}>
-          New event
-        </Add>
+        <>
+          <Add onClick={() => openEditor("task", undefined, date)}>
+            New task
+          </Add>
+          <Add onClick={() => openEditor("event", undefined, date)}>
+            New event
+          </Add>
+        </>
       }
     >
       <div className="between">
@@ -52,6 +58,14 @@ export default function Calendar() {
         />
         {tab !== "Focus" && (
           <div className="row">
+            <label className="row muted">
+              <input
+                type="checkbox"
+                checked={history}
+                onChange={(e) => showHistory(e.target.checked)}
+              />{" "}
+              Show completed
+            </label>
             <h2>{dayLabel(date, "MMMM yyyy")}</h2>
             <button onClick={() => move(-1)} aria-label="Previous">
               <ChevronLeft />
@@ -101,7 +115,13 @@ export default function Calendar() {
                         <button
                           key={i.kind + i.id}
                           onClick={() => openEditor(i.kind, i.id)}
-                          className={"slot " + i.color}
+                          className={
+                            "slot " +
+                            i.color +
+                            (i.kind === "task" && i.archived
+                              ? " archived-slot"
+                              : "")
+                          }
                         >
                           {label(i, a, tz)}
                           <br />
@@ -134,6 +154,7 @@ export default function Calendar() {
             <Week
               key={jump}
               days={days}
+              all={all}
               pick={(a) => {
                 D(a);
                 T("Day");

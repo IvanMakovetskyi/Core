@@ -418,6 +418,38 @@
     font-size: 30px;
   }
 }
+.planner-jump {
+  flex-wrap: nowrap;
+  overflow-x: auto;
+  padding: 3px 0;
+  scrollbar-width: thin;
+}
+.planner-jump > * {
+  flex: none;
+}
+.planner-jump button,
+.planner-jump select,
+.day-head button.mint {
+  display: block;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  max-width: min(245px, 100%);
+  font-size: 12px;
+}
+.day-head button.mint {
+  margin: auto;
+}
+.archived-slot {
+  opacity: 0.75;
+  border-left-style: dashed;
+}
+.hours .archived-slot span {
+  color: var(--muted);
+}
+.hours .task-slot:focus-visible {
+  outline: 2px solid var(--mint);
+}
 .agenda-grid {
   --day-width: 150px;
   position: relative;

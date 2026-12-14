@@ -41,6 +41,9 @@ test("overnight ranges share lanes with overlapping tasks, skip archived rows an
   ];
   const items = schedule(data);
   expect(items).toHaveLength(2);
+  expect(
+    schedule(data, true).filter((i) => i.kind === "task" && i.archived),
+  ).toHaveLength(1);
   const slots = layout(forDate(items, "2026-12-12", tz), "2026-12-12", tz);
   expect(slots.map((s) => [s.top, s.end, s.group.count, s.lane])).toEqual([
     [1410, 1440, 2, 0],

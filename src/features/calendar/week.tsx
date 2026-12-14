@@ -4,7 +4,7 @@ import { useData, useToday, change } from "@/services/workspace";
 import { byId, entity, put } from "@/services/model";
 import { available, openEditor } from "../operations";
 import {
-  schedule,
+  type Slot,
   forDate,
   label,
   layout,
@@ -15,9 +15,11 @@ import { NowLine } from "./now-line";
 import { Card, Modal } from "@/components/ui";
 export function Week({
   days,
+  all,
   pick,
 }: {
   days: string[];
+  all: Slot[];
   pick: (day: string) => void;
 }) {
   const d = useData(),
@@ -27,7 +29,6 @@ export function Week({
   const first = days[0],
     count = days.length,
     [taskDay, show] = useState("");
-  const all = schedule(d);
   const placed = days.flatMap((date) => forDate(all, date, tz));
   useEffect(() => {
     const el = viewport.current;
@@ -76,8 +77,51 @@ export function Week({
       });
     }, "Task scheduled");
   }
+  const timed = placed.filter((i) => i.kind === "task");
+  function jumpTo(id: string) {
+    const el = viewport.current;
+    const slot = el?.querySelector<HTMLElement>('[data-slot="' + id + '"]');
+    if (!el || !slot) return;
+    el.scrollTop = slot.offsetTop - el.clientHeight * 0.35;
+    el.scrollLeft =
+      (slot.closest<HTMLElement>("[data-day]")?.offsetLeft || 0) - 54;
+    slot.focus({ preventScroll: true });
+  }
   return (
     <>
+      <div className="row planner-jump">
+        <strong>{new Set(timed.map((t) => t.id)).size} timed tasks</strong>
+        {timed.length > 0 && (
+          <select
+            aria-label="Find timed task"
+            value=""
+            onChange={(e) => jumpTo(e.target.value)}
+          >
+            <option value="" disabled>
+              Jump to a task…
+            </option>
+            {[...new Map(timed.map((t) => [t.id, t])).values()].map((t) => (
+              <option key={t.id} value={t.id}>
+                {t.archived ? "✓ " : ""}
+                {local(t.start, tz, "EEE HH:mm")} · {t.title}
+              </option>
+            ))}
+          </select>
+        )}
+        {placed
+          .filter((i) => i.kind === "task" && !i.archived)
+          .slice(0, 5)
+          .map((i, index) => (
+            <button
+              className="mint"
+              key={i.id + index}
+              onClick={() => jumpTo(i.id)}
+            >
+              {local(i.start, tz, days.length > 1 ? "EEE HH:mm" : "HH:mm")} ·{" "}
+              {i.title}
+            </button>
+          ))}
+      </div>
       <div className="agenda-grid" ref={viewport}>
         <div
           style={{
@@ -96,7 +140,11 @@ export function Week({
             const items = forDate(all, date, tz);
             const linked = unslotted(d, date, items);
             return (
-              <div key={date} className={today === date ? "active-day" : ""}>
+              <div
+                key={date}
+                data-day={date}
+                className={today === date ? "active-day" : ""}
+              >
                 <div className="day-head">
                   <button className="flat" onClick={() => pick(date)}>
                     {dayLabel(date, "EEE d")}
@@ -108,7 +156,9 @@ export function Week({
                       onClick={() => show(date)}
                       title={linked.map((t) => t.title).join(", ")}
                     >
-                      {linked.length} untimed
+                      {linked.length === 1
+                        ? linked[0].title
+                        : linked.length + " untimed"}
                     </button>
                   )}
                 </div>
@@ -139,12 +189,16 @@ export function Week({
                       return (
                         <button
                           key={e.kind + e.id}
+                          data-slot={e.kind === "task" ? e.id : undefined}
                           title={time + " · " + e.title}
                           className={
                             "slot " +
                             e.color +
                             (e.kind === "task" ? " task-slot" : "") +
-                            (end - top < 45 ? " short-slot" : "")
+                            (end - top < 45 ? " short-slot" : "") +
+                            (e.kind === "task" && e.archived
+                              ? " archived-slot"
+                              : "")
                           }
                           onClick={() => openEditor(e.kind, e.id)}
                           style={{
@@ -158,7 +212,10 @@ export function Week({
                           {e.kind === "task" ? (
                             <>
                               <time>{time}</time>
-                              <span>{e.title}</span>
+                              <span>
+                                {e.archived ? "✓ " : ""}
+                                {e.title}
+                              </span>
                             </>
                           ) : (
                             time + " · " + e.title

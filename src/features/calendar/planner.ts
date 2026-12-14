@@ -1,9 +1,9 @@
 import { day, local, offset, utc, shift } from "@/lib/dates";
 import type { Data } from "@/services/model";
 
-export function timedTasks(d: Data) {
+export function timedTasks(d: Data, history = false) {
   return d.tasks.flatMap((t) => {
-    if (t.done || !t.startsAt || !t.endsAt) return [];
+    if ((!history && t.done) || !t.startsAt || !t.endsAt) return [];
     return [
       {
         id: t.id,
@@ -11,14 +11,15 @@ export function timedTasks(d: Data) {
         start: t.startsAt,
         end: t.endsAt,
         kind: "task" as const,
-        color: "mint",
+        color: t.done ? "muted" : "mint",
+        archived: !!t.done,
       },
     ];
   });
 }
 
-export function schedule(d: Data) {
-  const tasks = timedTasks(d);
+export function schedule(d: Data, history = false) {
+  const tasks = timedTasks(d, history);
   const events = d.events
     .filter(
       (e) =>
@@ -61,7 +62,7 @@ export function unslotted(d: Data, date: string, items: Slot[]) {
     ),
   );
   return d.tasks.filter(
-    (t) => !t.done && t.scheduled === date && !placed.has(t.id),
+    (t) => !t.done && (t.scheduled || t.deadline) === date && !placed.has(t.id),
   );
 }
 
