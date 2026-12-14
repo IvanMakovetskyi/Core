@@ -2,7 +2,7 @@ import pytest
 from pydantic import ValidationError
 
 from backend.models import Workspace
-from backend.worker import due, receive
+from backend.worker import receive
 
 
 def test_admin_only_and_dedup():
@@ -17,10 +17,6 @@ def test_admin_only_and_dedup():
     assert len(d.tasks) == len(d.captures) == len(d.reminders) == 1
     r = d.reminders[0]
     assert r.at == "1970-01-01T00:06:40.000Z"
-    assert list(due(d, {})) == [r]
-    assert not list(due(d, {r.id: r.at}))
-    r.condition = "missing"
-    assert not list(due(d, {}))
 
 
 def test_boundary():

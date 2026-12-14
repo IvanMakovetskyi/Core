@@ -96,26 +96,15 @@ def poll(client, config):
             db.remember(conn, "telegram", state)
 
 
-def due(data, sent):
-    open_tasks = {t.id for t in data.tasks if not t.done}
-    for r in data.reminders:
-        if (
-            not r.done
-            and datetime.fromisoformat(r.at) <= datetime.now(UTC)
-            and (not r.condition or r.condition in open_tasks)
-            and sent.get(r.id) != r.at
-        ):
-            yield r
-
-
 def deliver(client, config):
     with db.engine().begin() as conn:
         state = db.state(conn, "telegram")
         if not db.state(conn, "delivery").get("enabled"):
             return
-        _, data = db.read(conn)
         sent = state.setdefault("sent", {})
-        for r in due(data, sent):
+        for r in db.due_reminders(conn, datetime.now(UTC)):
+            if sent.get(r.id) == r.at:
+                continue
             message = telegram(
                 client,
                 config,

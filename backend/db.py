@@ -16,7 +16,8 @@ from sqlalchemy import (
 from sqlalchemy.dialects.postgresql import JSONB, insert
 from sqlalchemy.engine import make_url
 
-from .models import Workspace
+from . import records_v2 as records
+from .models import Reminder, Workspace
 
 
 class Config(BaseSettings):
@@ -43,6 +44,10 @@ def engine():
 
 
 metadata = MetaData()
+for table in records.metadata.sorted_tables:
+    table.to_metadata(metadata)
+
+COLLECTIONS = {"tasks", "reminders"}
 workspace = Table(
     "orbit_workspace",
     metadata,
@@ -62,25 +67,54 @@ def initialize():
     with engine().begin() as conn:
         conn.execute(
             insert(workspace)
-            .values(id=1, revision=1, data=Workspace().model_dump())
+            .values(id=1, revision=1, data=Workspace().model_dump(exclude=COLLECTIONS))
             .on_conflict_do_nothing()
         )
 
 
 def read(conn, lock=False):
     q = select(workspace.c.revision, workspace.c.data).where(workspace.c.id == 1)
-    revision, data = conn.execute(q.with_for_update() if lock else q).one()
-    return revision, Workspace.model_validate(data)
+    # Writers always lock the revision first. Hold a shared lock across all
+    # collection reads so a concurrent commit cannot mix revisions.
+    revision, data = conn.execute(q.with_for_update(read=not lock)).one()
+    return revision, Workspace.model_validate(
+        {**data, **records.decode(records.fetch(conn))}
+    )
 
 
 def write(conn, revision, data):
     data.place_tasks()
-    return conn.scalar(
+    next_revision = conn.scalar(
         update(workspace)
         .where(workspace.c.id == 1, workspace.c.revision == revision)
-        .values(revision=revision + 1, data=data.model_dump())
+        .values(revision=revision + 1, data=data.model_dump(exclude=COLLECTIONS))
         .returning(workspace.c.revision)
     )
+    if next_revision is not None:
+        records.store(conn, data.model_dump(include=COLLECTIONS))
+    return next_revision
+
+
+def due_reminders(conn, instant):
+    """Avoid holding a workspace lock during a Telegram network request."""
+    r, t = records.reminders, records.tasks
+    open_task = (
+        select(t.c.id)
+        .where(
+            t.c.id == r.c.condition,
+            t.c.completed_at.is_(None),
+            t.c.completed_on.is_(None),
+            ~t.c.completed_undated,
+        )
+        .exists()
+    )
+    query = (
+        select(r)
+        .where(~r.c.done, r.c.at <= instant, (r.c.condition == "") | open_task)
+        .order_by(r.c.at, r.c.position)
+    )
+    rows = {r: conn.execute(query).mappings().all(), t: [], records.subtasks: []}
+    return [Reminder.model_validate(item) for item in records.decode(rows)["reminders"]]
 
 
 def state(conn, name):

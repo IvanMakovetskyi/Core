@@ -6,13 +6,12 @@ import pytest
 
 from backend import worker
 from backend.bot import occurrence
-from backend.models import Reminder, Workspace
+from backend.models import Reminder
 
 
 def test_failed_send_retries_and_delivers_once(monkeypatch):
     stamp = "2026-01-01T00:00:00Z"
     ring = Reminder(title="Stretch", at=stamp, anchor=stamp, notified=True)
-    data = Workspace(reminders=[ring])
     store = {"delivery": {"enabled": True}, "telegram": {}}
     calls = []
 
@@ -28,7 +27,7 @@ def test_failed_send_retries_and_delivers_once(monkeypatch):
     monkeypatch.setattr(
         worker.db, "remember", lambda _, key, val: store.update({key: val})
     )
-    monkeypatch.setattr(worker.db, "read", lambda _: (1, data))
+    monkeypatch.setattr(worker.db, "due_reminders", lambda *_: [ring])
     config = SimpleNamespace(admin_telegram_id=10)
     with pytest.raises(RuntimeError):
         worker.deliver(None, config)
