@@ -1,8 +1,10 @@
 import { type Task, taskTimes } from "@/services/model";
+import { useTaskDrag, rangeText } from "../calendar/use-task-drag";
 import { NowLine } from "../calendar/now-line";
 import { openEditor } from "../operations";
 
 export function TimeRail({ rows, today }: { rows: Task[]; today: boolean }) {
+  const { preview, bind } = useTaskDrag();
   const lanes: number[] = [];
   const entries = rows
     .flatMap((t) => {
@@ -25,6 +27,8 @@ export function TimeRail({ rows, today }: { rows: Task[]; today: boolean }) {
     return (
       <button
         key={t.id}
+        {...bind(t.id, scale)}
+        data-dragging={preview?.id === t.id || undefined}
         title={label}
         aria-label={label}
         onClick={() => openEditor("task", t.id)}
@@ -34,7 +38,14 @@ export function TimeRail({ rows, today }: { rows: Task[]; today: boolean }) {
           top: lane * 24,
           background: t.done ? "var(--mint)" : "var(--accent)",
         }}
-      />
+      >
+        {t.startsAt && (
+          <>
+            <b data-edge="start" title="Resize start" />
+            <b data-edge="end" title="Resize end" />
+          </>
+        )}
+      </button>
     );
   });
   return (
@@ -54,6 +65,17 @@ export function TimeRail({ rows, today }: { rows: Task[]; today: boolean }) {
         }}
       >
         {bars}
+        {preview && (
+          <div
+            className="rail-ghost"
+            style={{
+              left: (100 * preview.start) / scale + "%",
+              width: (100 * preview.minutes) / scale + "%",
+            }}
+          >
+            <strong>{rangeText(preview)}</strong>
+          </div>
+        )}
         {today && <NowLine scale={scale} />}
       </div>
     </div>

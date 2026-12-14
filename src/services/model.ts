@@ -259,6 +259,61 @@ export function placeTask(t: Task, tz: string) {
     ]);
   [t.startsAt, t.endsAt] = intervalCache.get(key)!;
 }
+// Planner edits operate on floating local minutes, then resolve UTC at the boundary.
+export type Placement = { date: string; start: number; minutes: number };
+export function minuteLabel(minutes: number) {
+  const m = ((minutes % 1440) + 1440) % 1440;
+  return (
+    String(Math.floor(m / 60)).padStart(2, "0") +
+    ":" +
+    String(m % 60).padStart(2, "0")
+  );
+}
+export function rescheduleTask(
+  data: Data,
+  id: string,
+  { date, start, minutes }: Placement,
+) {
+  const task = byId(data.tasks, id);
+  if (!task || task.done) throw Error("This task is no longer open.");
+  if (
+    !Number.isInteger(start) ||
+    start < 0 ||
+    start >= 1440 ||
+    !Number.isInteger(minutes) ||
+    minutes < 1 ||
+    minutes > 1440 ||
+    !date
+  )
+    throw Error("Choose a valid task interval.");
+  const updated = {
+    ...task,
+    scheduled: date,
+    status: "Scheduled" as const,
+    timePrefix: minuteLabel(start) + " - " + minuteLabel(start + minutes) + " ",
+  };
+  placeTask(updated, data.settings.tz);
+  if (
+    !updated.startsAt ||
+    !updated.endsAt ||
+    updated.endsAt <= updated.startsAt
+  )
+    throw Error("This interval doesn't exist in the selected time zone.");
+  for (const event of data.events) {
+    if (
+      event.task === task.id &&
+      event.start === task.startsAt &&
+      event.end === task.endsAt
+    )
+      put(data.events, {
+        ...event,
+        start: updated.startsAt,
+        end: updated.endsAt,
+      });
+  }
+  put(data.tasks, updated);
+}
+
 export type Note = Data["notes"][number];
 export type Ring = Data["reminders"][number];
 export type Tx = Data["transactions"][number];

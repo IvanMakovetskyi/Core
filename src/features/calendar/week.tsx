@@ -1,7 +1,13 @@
 import { useEffect, useRef, useState } from "react";
-import { day, dayLabel, duration, local, offset, utc } from "@/lib/dates";
-import { useData, useToday, change } from "@/services/workspace";
-import { byId, entity, put } from "@/services/model";
+import { day, dayLabel, duration, local, shift } from "@/lib/dates";
+import { useData, useToday } from "@/services/workspace";
+import {
+  useTaskDrag,
+  savePlacement,
+  rangeText,
+  type Preview,
+} from "./use-task-drag";
+import { byId } from "@/services/model";
 import { available, openEditor } from "../operations";
 import {
   type Slot,
@@ -22,6 +28,7 @@ export function Week({
   all: Slot[];
   pick: (day: string) => void;
 }) {
+  const { bind, preview } = useTaskDrag();
   const d = useData(),
     today = useToday(),
     tz = d.settings.tz,
@@ -51,31 +58,9 @@ export function Week({
           : i.kind === "event" && i.task === t.id,
       ),
   );
-  function drop(id: string, start: string) {
-    const t = byId(pending, id);
-    if (!t) return;
-    change((x) => {
-      const timePrefix = t.timePrefix
-        ? local(start, tz, "HH:mm") +
-          " - " +
-          local(offset(start, t.estimate), tz, "HH:mm") +
-          " "
-        : "";
-      put(x.tasks, {
-        ...t,
-        timePrefix,
-        scheduled: day(start, tz),
-        status: "Scheduled",
-      });
-      if (timePrefix) return;
-      x.events.push({
-        ...entity(t.title),
-        task: t.id,
-        start,
-        end: offset(start, t.estimate),
-        block: true,
-      });
-    }, "Task scheduled");
+  function drop(id: string, date: string, start: number) {
+    const task = byId(pending, id);
+    if (task) savePlacement(id, { date, start, minutes: task.estimate });
   }
   const timed = placed.filter((i) => i.kind === "task");
   function jumpTo(id: string) {
@@ -153,6 +138,10 @@ export function Week({
                   {linked.length > 0 && (
                     <button
                       className="flat mint"
+                      draggable={linked.length === 1}
+                      onDragStart={(e) =>
+                        e.dataTransfer.setData("text/plain", linked[0].id)
+                      }
                       onClick={() => show(date)}
                       title={linked.map((t) => t.title).join(", ")}
                     >
@@ -177,7 +166,8 @@ export function Week({
                           e.preventDefault();
                           drop(
                             e.dataTransfer.getData("text/plain"),
-                            utc(dateTime, tz),
+                            date,
+                            i * 60,
                           );
                         }}
                       />
@@ -189,6 +179,8 @@ export function Week({
                       return (
                         <button
                           key={e.kind + e.id}
+                          {...(e.kind === "task" ? bind(e.id) : {})}
+                          data-dragging={preview?.id === e.id || undefined}
                           data-slot={e.kind === "task" ? e.id : undefined}
                           title={time + " · " + e.title}
                           className={
@@ -211,11 +203,21 @@ export function Week({
                         >
                           {e.kind === "task" ? (
                             <>
+                              {!e.archived && day(e.start, tz) === date && (
+                                <b data-edge="start" title="Resize start" />
+                              )}
                               <time>{time}</time>
                               <span>
                                 {e.archived ? "✓ " : ""}
                                 {e.title}
                               </span>
+                              {!e.archived &&
+                                day(
+                                  new Date(Date.parse(e.end) - 1).toISOString(),
+                                  tz,
+                                ) === date && (
+                                  <b data-edge="end" title="Resize end" />
+                                )}
                             </>
                           ) : (
                             time + " · " + e.title
@@ -224,6 +226,7 @@ export function Week({
                       );
                     },
                   )}
+                  {preview && <Ghost date={date} p={preview} />}
                   {date === today && <NowLine />}
                   {d.sessions
                     .filter((s) => day(s.start, tz) === date)
@@ -247,8 +250,8 @@ export function Week({
         title="Time blocking"
         actions={
           <small>
-            Drag an open task to an hour or select a slot ·{" "}
-            <span className="mint">Mint marks show focus sessions</span>
+            Drag a task to move it. Pull either edge to resize in 5-minute
+            steps. <span className="mint">Mint marks show focus sessions</span>
           </small>
         }
       >
@@ -284,5 +287,27 @@ export function Week({
         </Modal>
       )}
     </>
+  );
+}
+
+function Ghost({ date, p }: { date: string; p: Preview }) {
+  const split = date !== p.date;
+  if (split && date !== shift(p.date, 1)) return null;
+  const top = split ? 0 : p.start;
+  const duration = split
+    ? p.start + p.minutes - 1440
+    : Math.min(p.minutes, 1440 - p.start);
+  if (duration <= 0) return null;
+  return (
+    <div
+      className="time-ghost"
+      style={{
+        top: (100 * top) / 1440 + "%",
+        height: (100 * duration) / 1440 + "%",
+      }}
+    >
+      <strong>{rangeText(p)}</strong>
+      {p.title}
+    </div>
   );
 }

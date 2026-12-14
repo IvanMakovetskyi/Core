@@ -628,6 +628,110 @@
   z-index: 2;
 }
 
+.hours .task-slot:not(.archived-slot),
+.intervals button:has([data-edge]) {
+  cursor: grab;
+  touch-action: none;
+  user-select: none;
+}
+.hours .task-slot:not(.archived-slot):is(:hover, :focus-visible) {
+  min-height: 0;
+  z-index: 1;
+  box-shadow: 0 0 0 1px var(--mint) inset;
+}
+.hours .task-slot:not(.archived-slot):active,
+.intervals button:active {
+  cursor: grabbing;
+}
+[data-edge] {
+  position: absolute;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 2;
+  touch-action: none;
+  opacity: 0.6;
+}
+[data-edge]::before {
+  content: "";
+  border-radius: 8px;
+  background: currentColor;
+}
+[data-edge]:hover {
+  opacity: 1;
+}
+.hours [data-edge] {
+  cursor: ns-resize;
+  left: 0;
+  right: 0;
+  height: min(9px, 28%);
+}
+.hours [data-edge="start"] {
+  top: 0;
+}
+.hours [data-edge="end"] {
+  bottom: 0;
+}
+.hours [data-edge]::before {
+  height: 2px;
+  width: 25px;
+}
+.intervals [data-edge] {
+  top: 0;
+  bottom: 0;
+  width: min(9px, 30%);
+  cursor: ew-resize;
+  color: var(--bg);
+}
+.intervals [data-edge="start"] {
+  left: 0;
+}
+.intervals [data-edge="end"] {
+  right: 0;
+}
+.intervals [data-edge]::before {
+  height: 11px;
+  width: 2px;
+}
+.hours .task-slot[data-dragging],
+.intervals button[data-dragging] {
+  opacity: 0.32;
+}
+.time-ghost,
+.rail-ghost {
+  position: absolute;
+  pointer-events: none;
+  color: var(--mint);
+  z-index: 2;
+  background: color-mix(in srgb, var(--mint) 19%, var(--surface) 80%);
+  border: 1px solid;
+  border-radius: 5px;
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+  box-shadow: 0 4px 14px #0004;
+}
+.time-ghost {
+  left: 1px;
+  right: 1px;
+  min-height: 21px;
+  padding: 1px 5px;
+  overflow: hidden;
+}
+.time-ghost strong {
+  margin-right: 6px;
+}
+.rail-ghost {
+  inset-block: 0;
+}
+.rail-ghost strong {
+  position: absolute;
+  bottom: 100%;
+  background: var(--bg);
+  padding: 3px;
+  white-space: nowrap;
+  right: 0;
+}
+
 .timepoint {
   position: absolute;
   translate: -50% -50%;
