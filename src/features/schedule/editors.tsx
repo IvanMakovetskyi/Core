@@ -127,11 +127,15 @@ export function ScheduleEditor({
         >
           <select name="task" defaultValue={e?.task || r?.condition}>
             <option value="">None</option>
-            {d.tasks.map((t) => (
-              <option key={t.id} value={t.id}>
-                {t.title}
-              </option>
-            ))}
+            {d.tasks
+              .filter(
+                (t) => !t.done || t.id === e?.task || t.id === r?.condition,
+              )
+              .map((t) => (
+                <option key={t.id} value={t.id}>
+                  {t.title}
+                </option>
+              ))}
           </select>
         </Field>
         <small>

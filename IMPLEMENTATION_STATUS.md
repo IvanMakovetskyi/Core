@@ -38,7 +38,7 @@ Obsidian desktop commands and the web integration panel run separate task and Ma
 
 Review → Habits shows selectable diary dates and months, self-perception, sleep, recorded habit ratios and day details. Import habits reads front matter only from Daily/Diary (fallback Daily/Dairy). Missing values remain unknown. The importer never writes diary files.
 
-Tasking → Statistics derives all-time streaks, dated completions and active-day averages, week totals and tags, category progress and a selectable annual heatmap from current records. Dated cards are independent of profile time zone. Only timed app completions are converted.
+Tasking → Archive lists completed tasks with search, filters and reopening. Active task lists and project task rows exclude completed records. Tasking → Statistics derives all-time streaks, dated completions and active-day averages, week totals and tags, category progress and a selectable annual heatmap from current records. Dated cards are independent of profile time zone. Only timed app completions are converted.
 
 Sync also checks for an already-written app card or identical Markdown after an interrupted export. Explicit task statuses survive round trips through scheduled Kanban columns.
 

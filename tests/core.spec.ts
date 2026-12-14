@@ -18,7 +18,12 @@ test("task lifecycle, matrix and reload", async ({ page: p }) => {
   await expect(task).not.toBeVisible();
   await p.reload();
   await p.getByRole("button", { name: "List", exact: true }).click();
-  await expect(p.getByLabel("Reopen Practice scales")).toBeVisible();
+  await expect(p.getByLabel("Reopen Practice scales")).toHaveCount(0);
+  await p.getByRole("button", { name: "Archive", exact: true }).click();
+  await p.getByLabel("Reopen Practice scales").click();
+  await expect(task).not.toBeVisible();
+  await p.getByRole("button", { name: "List", exact: true }).click();
+  await expect(p.getByLabel("Complete Practice scales")).toBeVisible();
 });
 test("capture to task, snooze, event and focus", async ({ page: p }) => {
   await p.goto("/");

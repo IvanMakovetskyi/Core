@@ -200,7 +200,11 @@ export function TaskEditor({ task: t }: { task: Task }) {
             <Field label="Dependencies">
               <select multiple {...register("dependencies")}>
                 {data.tasks
-                  .filter((a) => a.id !== t.id)
+                  .filter(
+                    (a) =>
+                      a.id !== t.id &&
+                      (!a.done || t.dependencies.includes(a.id)),
+                  )
                   .map((a) => (
                     <option key={a.id} value={a.id}>
                       {a.title}

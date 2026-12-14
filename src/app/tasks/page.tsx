@@ -14,6 +14,7 @@ import {
 } from "@/features/operations";
 import { Context } from "@/features/tasking/context";
 import { TimeRail } from "@/features/tasking/time-rail";
+import { completionDay } from "@/features/tasking/statistics";
 import { TaskActivity } from "@/features/tasking/activity";
 import { TaskRow } from "@/features/tasking/row";
 export default function Tasks() {
@@ -21,23 +22,29 @@ export default function Tasks() {
     today = useToday(),
     initial = useSearchParams().get("tab"),
     [tab, set] = useState(
-      initial === "timeline"
-        ? "Timeline"
-        : initial === "statistics"
-          ? "Statistics"
-          : initial === "goals"
-            ? "Goals & context"
-            : "Matrix",
+      initial === "archive"
+        ? "Archive"
+        : initial === "timeline"
+          ? "Timeline"
+          : initial === "statistics"
+            ? "Statistics"
+            : initial === "goals"
+              ? "Goals & context"
+              : "Matrix",
     ),
     [category, Category] = useState(""),
     [area, A] = useState(""),
     [project, P] = useState(""),
     [q, Q] = useState(""),
     [status, S] = useState(""),
-    [sort, F] = useState("Priority");
+    [sort, F] = useState(
+      initial === "archive" ? "Recently completed" : "Priority",
+    );
+  const archive = tab === "Archive";
   const list = d.tasks
     .filter(
       (t) =>
+        !!t.done === archive &&
         (!category || t.category === category) &&
         (!area || t.area === area) &&
         (!project || t.project === project) &&
@@ -45,13 +52,17 @@ export default function Tasks() {
         (!status || status === t.status),
     )
     .sort((a, b) =>
-      sort === "Duration"
-        ? b.estimate - a.estimate
-        : sort === "Name"
-          ? a.title.localeCompare(b.title)
-          : (sort === "Priority"
-              ? quadrant(a, today) - quadrant(b, today)
-              : 0) || (a.deadline || "z").localeCompare(b.deadline || "z"),
+      sort === "Recently completed"
+        ? completionDay(b, d.settings.tz).localeCompare(
+            completionDay(a, d.settings.tz),
+          ) || (b.done || "").localeCompare(a.done || "")
+        : sort === "Duration"
+          ? b.estimate - a.estimate
+          : sort === "Name"
+            ? a.title.localeCompare(b.title)
+            : (sort === "Priority"
+                ? quadrant(a, today) - quadrant(b, today)
+                : 0) || (a.deadline || "z").localeCompare(b.deadline || "z"),
     );
   const matrix = tab === "Matrix",
     board = tab === "Kanban",
@@ -61,7 +72,7 @@ export default function Tasks() {
   const groups = matrix
     ? ["Do now", "Schedule", "Batch quickly", "Reconsider"]
     : board
-      ? states
+      ? states.slice(0, 5)
       : timeline
         ? [...new Set(list.map(dateOf))].sort((a, b) =>
             a === "Unscheduled"
@@ -70,7 +81,7 @@ export default function Tasks() {
                 ? -1
                 : b.localeCompare(a),
           )
-        : ["Tasks"];
+        : [archive ? "Completed tasks" : "Tasks"];
   return (
     <Page
       title="Tasking"
@@ -93,6 +104,7 @@ export default function Tasks() {
           "Kanban",
           "Matrix",
           "Timeline",
+          "Archive",
           "Statistics",
           "Goals & context",
         ]}
@@ -100,6 +112,7 @@ export default function Tasks() {
         onChange={(v) => {
           set(v);
           S("");
+          F(v === "Archive" ? "Recently completed" : "Priority");
         }}
       />
       {tab === "Statistics" ? (
@@ -108,31 +121,33 @@ export default function Tasks() {
         <Context />
       ) : (
         <>
-          <Card>
-            <div className="between">
-              <h2>Weekly workload</h2>
-              {range(today, 7).map((date) => {
-                const m = minutes(planned(d, date).filter((t) => !t.done));
-                return (
-                  <button
-                    key={date}
-                    className="flat flex-col grow"
-                    onClick={() => openEditor("task", undefined, date)}
-                    title="Schedule a task"
-                  >
-                    <small>
-                      {date === today ? "Today" : dayLabel(date, "EEE d")}
-                    </small>
-                    <div
-                      className="bar"
-                      style={{ width: Math.min(100, m / 4) + "%" }}
-                    />
-                    {duration(m)}
-                  </button>
-                );
-              })}
-            </div>
-          </Card>
+          {!archive && (
+            <Card>
+              <div className="between">
+                <h2>Weekly workload</h2>
+                {range(today, 7).map((date) => {
+                  const m = minutes(planned(d, date).filter((t) => !t.done));
+                  return (
+                    <button
+                      key={date}
+                      className="flat flex-col grow"
+                      onClick={() => openEditor("task", undefined, date)}
+                      title="Schedule a task"
+                    >
+                      <small>
+                        {date === today ? "Today" : dayLabel(date, "EEE d")}
+                      </small>
+                      <div
+                        className="bar"
+                        style={{ width: Math.min(100, m / 4) + "%" }}
+                      />
+                      {duration(m)}
+                    </button>
+                  );
+                })}
+              </div>
+            </Card>
+          )}
           <div className="row">
             <input
               placeholder="Search tasks"
@@ -164,18 +179,23 @@ export default function Tasks() {
               value={project}
               onChange={P}
             />
-            {!board && (
+            {!board && !archive && (
               <Select
                 label="Status"
                 placeholder="All statuses"
-                items={matrix ? states.slice(0, 5) : states}
+                items={states.slice(0, 5)}
                 value={status}
                 onChange={S}
               />
             )}
             <Select
               label="Sort by"
-              items={["Priority", "Deadline", "Duration", "Name"]}
+              items={
+                archive
+                  ? ["Recently completed", "Duration", "Name"]
+                  : ["Priority", "Deadline", "Duration", "Name"]
+              }
+
               value={sort}
               onChange={F}
             />
@@ -207,7 +227,7 @@ export default function Tasks() {
                       d.tasks,
                       e.dataTransfer.getData("text/plain"),
                     );
-                    if (t && tab !== "List")
+                    if (t && !t.done && !archive && tab !== "List")
                       change(
                         (x) =>
                           saveTask(
@@ -269,7 +289,11 @@ export default function Tasks() {
                     ))}
                     {!rows.length && (
                       <Empty>
-                        {tab === "List" ? "No matches" : "Drop a task here"}
+                        {archive
+                          ? "No completed tasks"
+                          : tab === "List"
+                            ? "No matches"
+                            : "Drop a task here"}
                       </Empty>
                     )}
                   </Card>

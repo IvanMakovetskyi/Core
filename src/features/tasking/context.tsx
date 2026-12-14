@@ -41,7 +41,7 @@ export function Context() {
       </div>
       <div className="cols">
         {d.projects.map((p) => {
-          const tasks = d.tasks.filter((t) => t.project === p.id);
+          const tasks = d.tasks.filter((t) => !t.done && t.project === p.id);
           return (
             <Card
               title={p.title}
