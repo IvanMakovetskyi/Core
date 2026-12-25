@@ -110,7 +110,7 @@ def deliver(client, config):
                 config,
                 "sendMessage",
                 chat_id=config.admin_telegram_id,
-                **reply("🔔 ORBIT · " + r.title, ring_buttons(r)),
+                **reply("🔔 core · " + r.title, ring_buttons(r)),
             )
             sent[r.id] = r.at
             state["lastReceipt"] = {

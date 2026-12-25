@@ -1,0 +1,17 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" /><meta name="viewport" content="width=device-width" /><title>core</title><link rel="icon" href="../../handoffs/app/logo/core-icon.svg" />
+<link rel="stylesheet" href="../../handoffs/fold/shared/base.css" /><link rel="stylesheet" href="../../handoffs/fold/shared/kit.css" /><link rel="stylesheet" href="../../handoffs/fold/shared/ux.css" /><link rel="stylesheet" href="../../handoffs/components/shared/sheet.css" /><link rel="stylesheet" href="../../handoffs/app/reference/shared/app.css" /><link rel="stylesheet" href="../../handoffs/app/reference/shared/kit2.css" /><link rel="stylesheet" href="shared/mvp.css" />
+</head>
+<body>
+<script src="../../handoffs/fold/shared/icons.js"></script><script src="../../handoffs/app/reference/shared/icons.js"></script><script src="shared/icons.js"></script><script src="../../handoffs/fold/shared/orbit.js"></script><script src="../../handoffs/app/reference/shared/data.js"></script>
+<script>/* the home page shows the same December as the Money page */
+(function () { const M = O.money, d = Array(22).fill(0); D.tx.forEach((t) => { if (t.amt < 0) d[t.day - 1] -= t.amt; }); M.budget = D.cats.reduce((a, c) => a + c[2], 0); M.daily = d; M.spent = d.reduce((a, b) => a + b, 0); M.left = M.budget - M.spent; M.pace = Math.round((M.budget * 22) / 31); M.perDay = Math.floor(M.left / 9); M.under = M.pace - M.spent; const e = (v) => "€" + Math.round(Math.abs(v) / 100).toLocaleString("en-GB"); window.OVT = { "€418": e(M.left), "€46 a day": e(M.perDay) + " a day", "€1,160": e(M.budget), "€81 under plan": e(M.under) + (M.under < 0 ? " over plan" : " under plan"), "€38 today": e(d[21]) + " today" }; })();
+</script>
+<script src="../../handoffs/fold/shared/kit.js"></script><script src="../../handoffs/fold/shared/ux.js"></script><script src="../../handoffs/components/shared/sheet.js"></script><script src="../../handoffs/app/reference/shared/smooth.js"></script><script>{ const t = X.text; X.text = (s, ...a) => t(OVT[s] || s, ...a); }</script><script src="../../handoffs/components/shared/grains.js"></script>
+<script>X.set = (o, l) => (X.old = l);</script><script src="../../handoffs/components/shared/grain-shapes.js"></script><script src="../../handoffs/app/reference/shared/ids.js"></script><script src="shared/app.js"></script><script src="../../handoffs/components/sets/buttons.js"></script><script src="../../handoffs/components/sets/switches.js"></script><script src="../../handoffs/components/sets/keys.js"></script><script src="../../handoffs/components/sets/widgets.js"></script><script src="../../handoffs/components/sets/diagrams.js"></script><script src="../../handoffs/components/sets/ring.js"></script><script src="../../handoffs/components/sets/column.js"></script><script src="../../handoffs/components/sets/tasks.js"></script><script src="../../handoffs/components/sets/editor.js"></script><script src="../../handoffs/components/sets/capture.js"></script><script src="../../handoffs/components/sets/bar.js"></script><script src="../../handoffs/components/sets/notices.js"></script><script src="../../handoffs/components/sets/parts.js"></script>
+<script src="../../handoffs/app/reference/shared/kit2.js"></script><script src="shared/states.js"></script><script src="shared/life.js"></script><script src="shared/kit3.js"></script><script src="shared/open.js"></script>
+<script src="../../handoffs/app/reference/pages/overview.js"></script><script src="sets/overview.js"></script>
+</body>
+</html>

@@ -1,0 +1,18 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" /><meta name="viewport" content="width=1200" /><title>ORBIT components</title><link rel="icon" href="data:," />
+<link rel="stylesheet" href="../orbit-vision/shared/base.css" /><link rel="stylesheet" href="../orbit-vision/shared/kit.css" /><link rel="stylesheet" href="../orbit-vision/shared/ux.css" /><link rel="stylesheet" href="sheet.css" />
+<style>.lead a { color: var(--hi); }</style>
+</head>
+<body>
+<script src="../orbit-vision/shared/icons.js"></script><script src="../orbit-vision/shared/orbit.js"></script><script src="../orbit-vision/shared/kit.js"></script><script src="../orbit-vision/shared/ux.js"></script><script src="sheet.js"></script>
+<script>
+const why = { buttons: "Things you press.", switches: "Choosing one of a few.", keys: "The squares that open a stat.", widgets: "The frame that rises on the right.", diagrams: "Your data, drawn in grains.", ring: "The day as a circle.", column: "The day as a straight line.", tasks: "One task in a list.", editor: "What opens when you press a task.", capture: "Where a new thought goes in.", bar: "Day, clock and navigation.", notices: "Done, moved, failed, undo." };
+X.nav(); X.E("h1", "", document.body, "ORBIT components");
+X.E("p", "lead", document.body, 'Twenty working versions of each shared part, all in the style of <a href="../orbit-vision/19-fold.html">19 Fold</a>. Number 01 is always what Fold uses today. Press Pick on the ones you like, on any page, then copy your picks and send them to me. Your picks are combined in <a href="../orbit-components-2/index.html">round two</a>.');
+X.E("main", "set", document.body, X.sets.map(([f, k, n]) => `<a href="${f}.html"><img src="thumbs/${f}.jpg" alt="" /><h2>${n}</h2><p>${why[f]} ${k}01 to ${k}20</p></a>`).join(""));
+X.picks();
+</script>
+</body>
+</html>

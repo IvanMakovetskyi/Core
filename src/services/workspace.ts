@@ -5,7 +5,9 @@ import { create } from "zustand";
 import { REVIEW_START, schema, type Data } from "./model";
 
 import { day, now } from "@/lib/dates";
+import { inverse } from "./undo";
 type State = {
+  undo?: { message: string; apply: () => void };
   data?: Data;
   connected: boolean;
   error: string;
@@ -33,9 +35,12 @@ export function boot(connected = false) {
   return (loading ??= service
     .load()
     .then((data) => {
-      useStore.setState({ data, clock: now() });
+      useStore.setState({ data, clock: now(), error: "" });
     })
-    .catch(fail));
+    .catch((e) => {
+      loading = undefined;
+      fail(e);
+    }));
 }
 export async function refresh() {
   const idle = () => {
@@ -97,7 +102,8 @@ export function change(
   message = "",
   syncTask?: string,
 ) {
-  const draft = structuredClone(current());
+  const before = current();
+  const draft = structuredClone(before);
   try {
     edit(draft);
   } catch (e) {
@@ -115,7 +121,21 @@ export function change(
     return false;
   }
   const data = result.data;
-  useStore.setState((s) => ({ data, pending: s.pending + 1 }));
+  const revert =
+    message && message !== "Workspace restored" && message !== "Undone"
+      ? inverse(before, data)
+      : undefined;
+  useStore.setState((s) => ({
+    data,
+    pending: s.pending + 1,
+    ...(message
+      ? {
+          undo: revert
+            ? { message, apply: () => change(revert, "Undone", syncTask) }
+            : undefined,
+        }
+      : {}),
+  }));
   queue = queue
     .then(async () => {
       // Coalesce intermediate keystrokes while a previous snapshot is in flight.
@@ -131,7 +151,16 @@ export function change(
         notify("Task time saved · Synced to Obsidian");
       else if (message) notify(message);
     })
-    .catch(fail)
+    .catch((e) => {
+      if (
+        current() === data &&
+        message &&
+        data.settings !== before.settings &&
+        JSON.stringify(data.settings) !== JSON.stringify(before.settings)
+      )
+        useStore.setState({ data: before, undo: undefined });
+      fail(e);
+    })
     .finally(() => useStore.setState((s) => ({ pending: s.pending - 1 })));
   return true;
 }

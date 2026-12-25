@@ -28,41 +28,48 @@ test("overlap, deadlines, conditional reminders and time zones", () => {
   );
 });
 test("local automation and persisted attachments", async ({ page: p }) => {
-  await p.goto("/jarvis");
-  await p.getByText("Automations", { exact: true }).click();
-  await p.getByRole("button", { name: "Automation", exact: true }).click();
-  await p.getByLabel("Title", { exact: true }).fill("Check files");
-  await p.getByRole("combobox", { name: "Action" }).selectOption("Create task");
-  await p.getByLabel("Enable automation").check();
-  await p.getByRole("button", { name: "Save", exact: true }).click();
-  await p.locator('nav a[href="/inbox"]').click();
-  await p.getByRole("button", { name: "Capture", exact: true }).click();
-  await p.getByLabel("Attach files").setInputFiles({
-    name: "reference.txt",
-    mimeType: "text/plain",
-    buffer: Buffer.from("reference"),
-  });
-  await p.getByText("Save capture").click();
-  await expect(p.getByText("Capture saved")).toBeVisible();
-  await p.reload();
+  await p.goto("/jarvis?tab=2&still");
+  await p.getByRole("button", { name: "New automation", exact: true }).click();
+  const name = p.getByLabel("Title", { exact: true });
+  await name.fill("Check files");
+  await name.press("Enter");
+  await p.locator(".nd5").last().click();
+  await p.getByRole("menuitem", { name: "Create task" }).click();
+  await p.getByText("Wake it", { exact: true }).click();
+  await p.goto("/inbox?still");
+  await p.getByText("Quick add").click();
+  await p
+    .locator(".dk input[type=file]")
+    .setInputFiles({
+      name: "reference.txt",
+      mimeType: "text/plain",
+      buffer: Buffer.from("reference"),
+    });
+  await expect(p.locator(".dk textarea")).toHaveValue("reference.txt");
+  await p.locator(".dk textarea").press("Enter");
+  await p.goto("/inbox?tab=2&still");
+  await p.getByRole("button", { name: "reference.txt", exact: true }).click();
   await expect(p.getByRole("link", { name: "reference.txt" })).toHaveAttribute(
     "href",
     /base64/,
   );
-  await p.locator('nav a[href="/tasks"]').click();
-  await expect(p.getByText("Check files · reference.txt")).toBeVisible();
+  await p.keyboard.press("Escape");
+  await p.getByLabel("Find", { exact: true }).click();
+  await p.getByLabel("Command search").fill("Check files");
+  await expect(p.locator(".G05")).toContainText("Check files · reference.txt");
 });
 test("rejects invalid backup before replacing data", async ({ page: p }) => {
-  await p.goto("/settings");
-  await p.getByText("Backup & data").click();
-  await p.getByLabel("Import or restore backup").setInputFiles({
-    name: "bad.json",
-    mimeType: "application/json",
-    buffer: Buffer.from('{"version":2}'),
-  });
-  await expect(p.getByText(/Invalid or unsupported/)).toBeVisible();
+  await p.goto("/settings?section=data");
+  await p
+    .getByLabel("Import or restore backup")
+    .setInputFiles({
+      name: "bad.json",
+      mimeType: "application/json",
+      buffer: Buffer.from('{"version":2}'),
+    });
+  await expect(p.getByText(/Invalid backup/)).toBeVisible();
   await p.locator('nav a[href="/knowledge"]').click();
-  await expect(p.getByLabel("Note title")).toHaveValue(
+  await expect(p.locator(".p7 .title").last()).toHaveValue(
     "Bolzano–Weierstrass theorem",
   );
 });

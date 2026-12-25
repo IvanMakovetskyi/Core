@@ -41,4 +41,5 @@ Thumbs.db
 playwright-report/
 test-results/
 orbit-backup*.json
+core-backup*.json
 .local/

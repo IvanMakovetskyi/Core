@@ -1,5 +1,5 @@
 import { test, expect } from "@playwright/test";
-import { routes } from "../src/components/routes";
+import { pages as routes } from "../src/components/graphite/routes";
 for (const width of [1440, 390]) {
   test("responsive workspace at " + width, async ({ browser, baseURL }) => {
     test.setTimeout(75000);
@@ -15,8 +15,13 @@ for (const width of [1440, 390]) {
         errors.push(msg.location().url + " " + msg.text().slice(0, 250));
     });
     for (const route of routes) {
-      await page.goto(route.path);
-      await expect(page.locator("main h1")).toHaveText(route.name);
+      await page.goto(route.path + "?tools=1&still");
+      await expect(page.locator("main." + route.id)).not.toBeEmpty();
+      await expect(page.locator(".app .bar nav a")).toHaveCount(13);
+      await expect(
+        page.locator(".shell, a[href*='tools='], a[href*='tab=Recall']"),
+      ).toHaveCount(0);
+      await expect(page).not.toHaveURL(/tools=/);
       await page.evaluate(() => document.fonts.ready);
       await page.waitForTimeout(400);
       expect

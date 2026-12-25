@@ -1,0 +1,17 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" /><meta name="viewport" content="width=1200" /><title>ORBIT components, round two</title><link rel="icon" href="data:," />
+<link rel="stylesheet" href="../orbit-vision/shared/base.css" /><link rel="stylesheet" href="../orbit-vision/shared/kit.css" /><link rel="stylesheet" href="../orbit-vision/shared/ux.css" /><link rel="stylesheet" href="../orbit-components/sheet.css" />
+</head>
+<body>
+<script src="../orbit-vision/shared/icons.js"></script><script src="../orbit-vision/shared/orbit.js"></script><script src="../orbit-vision/shared/kit.js"></script><script src="../orbit-vision/shared/ux.js"></script><script src="conf.js"></script><script src="../orbit-components/sheet.js"></script>
+<script>
+const why = { buttons: "Five complete families. Each has the press, hold, unfold, working and lamp button.", switches: "Five families. Text, icons, always visible sizes and the roller.", keys: "Small pictures, levels and numbers in grain. More appears when you point.", widgets: "Ten widgets for ten subjects. Point to read, click to hold the place.", diagrams: "Your twelve, now readable, and twelve new ones.", ring: "Grain and a thin plan, in both arrangements.", column: "Drag, stretch, fill the gaps, and set the exact minute.", tasks: "Length, hold to finish, and details with actions when you point.", editor: "Three to make a task, five to open one, two for a quick change.", capture: "The whole screen for words. Click the type and the side changes.", bar: "Actions, days in the middle, pages as icons or a dock.", notices: "Two for each kind: rare, warning, created, delete, undo, failed.", parts: "Dropdown, filters, dialog, date picker, table and nineteen more." };
+X.nav(); X.E("h1", "", document.body, "ORBIT components, round two");
+X.E("p", "lead", document.body, "Your picks from round one, combined. Parts with different jobs are now different components. Point, drag and hold: most of them only show everything when you use them. Press Pick on the ones you like, then copy your picks and send them to me.");
+X.E("main", "set", document.body, X.sets.map(([f, k, n]) => `<a href="${f}.html"><img src="thumbs/${f}.jpg" alt="" /><h2>${n}</h2><p>${why[f]}</p></a>`).join(""));
+X.picks();
+</script>
+</body>
+</html>

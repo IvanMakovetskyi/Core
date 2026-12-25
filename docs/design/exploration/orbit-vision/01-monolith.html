@@ -1,0 +1,114 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" /><meta name="viewport" content="width=1200" />
+<title>01 Monolith · ORBIT vision</title>
+<link rel="icon" href="data:," /><link rel="stylesheet" href="shared/base.css" />
+<style>
+/* Material: one graphite. No borders, no accent. Height, light and shadow carry all hierarchy. */
+:root { --warm: 255, 243, 226; --hi: #f1ece4; --tx: #c3bfb8; --mu: #96938d; }
+.stage { background: radial-gradient(1100px circle at var(--lx, 30%) var(--ly, 10%), #45444a, #2a2a2e 34%, #151618 74%, #0c0d0e); color: var(--tx); padding: 38px 44px; }
+.grain { position: absolute; inset: 0; opacity: .16; mix-blend-mode: overlay; pointer-events: none; z-index: 40; }
+.grid { position: relative; height: 100%; display: grid; grid-template-columns: repeat(24, 1fr); grid-template-rows: repeat(16, 1fr); gap: 16px; }
+.slab { position: relative; background: #1e1f22; border-radius: 2px; box-shadow: var(--sh); padding: 18px 20px; display: flex; flex-direction: column; justify-content: space-between; min-width: 0; min-height: 0; color: var(--tx); }
+.slab::before, .slab::after { content: ""; position: absolute; inset: 0; border-radius: inherit; pointer-events: none; }
+.slab::before { background: radial-gradient(620px circle at var(--px) var(--py), rgba(var(--warm), calc(.1 + var(--h, 1) * .03)), transparent 72%); }
+.slab::after { padding: 1px; background: radial-gradient(460px circle at var(--px) var(--py), rgba(var(--warm), calc(.16 + var(--h, 1) * .11)), rgba(255,255,255,.035) 75%); -webkit-mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0); mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0); }
+.slab.flat { background: transparent; box-shadow: none; padding: 0; } .slab.flat::before, .slab.flat::after { display: none; }
+.slab.sunk { background: #131416; box-shadow: var(--in); }
+.slab > * { position: relative; }
+.t { font-size: 16px; line-height: 1.25; color: var(--hi); font-weight: 400; }
+.s { font-size: 13px; color: var(--mu); }
+.n { font-size: 34px; line-height: 1; font-weight: 300; letter-spacing: -.02em; color: var(--hi); }
+.row { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; }
+h1 { font-size: 30px; font-weight: 300; letter-spacing: -.02em; line-height: 1.1; color: var(--hi); }
+.task { flex-direction: row; align-items: center; justify-content: space-between; gap: 12px; text-align: left; }
+.task .t { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+/* the monolith */
+#mono { padding: 0; background: linear-gradient(180deg, #232427, #17181a); overflow: visible; }
+#mono .face { position: absolute; inset: 0; padding: 30px 30px 28px; display: flex; flex-direction: column; justify-content: space-between; }
+#mono .big { font-size: 92px; line-height: .86; font-weight: 200; letter-spacing: -.045em; color: var(--hi); }
+#slit { position: absolute; left: 0; right: 0; top: 0; bottom: 0; width: 100%; }
+#slit i { position: absolute; left: 50%; top: 27%; bottom: 25%; width: 3px; margin-left: -1.5px; background: linear-gradient(to top, #fff7ea calc(var(--p) * 100%), #0a0a0b 0); transition: opacity .3s; }
+#slit i::after { content: ""; position: absolute; left: -70px; right: -70px; bottom: 0; height: calc(var(--p) * 100%); background: radial-gradient(50% 50% at 50% 50%, rgba(var(--warm), .34), transparent); animation: breathe 5s ease-in-out infinite; }
+@keyframes breathe { 50% { opacity: .55; } }
+#voice { position: absolute; inset: 0; background: linear-gradient(160deg, #fffaf1, #e2d9cb); color: #26231e; padding: 30px; display: flex; flex-direction: column; justify-content: space-between; clip-path: inset(27% 49.7% 25% 49.7%); visibility: hidden; transition: clip-path .75s cubic-bezier(.7, 0, .15, 1), visibility 0s .75s; }
+#mono.open #voice { clip-path: inset(0); visibility: visible; transition: clip-path .75s cubic-bezier(.7, 0, .15, 1); }
+#mono.open { box-shadow: var(--sh), 0 0 140px 10px rgba(var(--warm), .2); }
+#voice p { font-size: 25px; line-height: 1.24; font-weight: 300; letter-spacing: -.012em; }
+#voice button { padding: 11px 16px; background: #26231e; color: #fffaf1; border-radius: 2px; }
+#voice button + button { background: none; color: #4b463d; }
+.bar { height: 3px; background: #0c0d0e; } .bar i { display: block; height: 100%; background: #d9d3c8; }
+nav { display: flex; gap: 12px; }
+nav .slab { flex: 1; padding: 0; align-items: center; justify-content: center; font-size: 16px; color: var(--mu); }
+nav .slab[aria-current] { color: var(--hi); }
+form { flex-direction: row !important; align-items: center; } form input { flex: 1; height: 100%; font-size: 16px; } form input::placeholder { color: var(--mu); }
+#spark { display: flex; align-items: flex-end; gap: 3px; height: 34px; } #spark i { flex: 1; background: #3b3c40; } #spark i.now { background: #e9e2d6; }
+@media (prefers-reduced-motion: reduce) { * { animation: none !important; transition: none !important; } }
+</style>
+</head>
+<body data-ref="01">
+<main class="stage" id="st">
+  <svg class="grain" width="100%" height="100%" aria-hidden="true"><filter id="n"><feTurbulence type="fractalNoise" baseFrequency=".85" numOctaves="2" /><feColorMatrix type="saturate" values="0" /></filter><rect width="100%" height="100%" filter="url(#n)" /></svg>
+  <div class="grid" id="g"></div>
+</main>
+<script src="shared/icons.js"></script><script src="shared/orbit.js"></script>
+<script>
+const { $, $$, tasks, money: M } = O, g = $("#g"), st = $("#st");
+let cur = O.current;
+const at = (c, r) => `grid-column:${c};grid-row:${r}`;
+// Width is duration, height is urgency.
+const rows = O.next.map((t, i) => `<button class="slab task" data-h="${t.urgency}" data-t="${t.id}" style="${at(`1 / span ${Math.round(5 + (t.e - t.s) / 60 * 4)}`, `${4 + i * 2} / span 2`)}"><span class="t">${t.title}</span><span class="s">${O.clock(t.s)}</span></button>`).join("");
+g.innerHTML = `
+  <div class="slab flat" data-h="0" style="${at("1 / span 9", "1 / span 3")};justify-content:flex-start;gap:8px"><h1>Tuesday, 22 December</h1><p class="s">Four blocks done, five left. Taller slabs are more urgent, wider slabs take longer.</p></div>
+  ${rows}
+  <div class="slab sunk" data-h="-1" style="${at("1 / span 9", "12 / span 3")}"><span class="s">Finished</span><div class="row s" style="flex-wrap:wrap;justify-content:flex-start;column-gap:18px">${tasks.filter((t) => t.done).map((t) => `<span>${t.short}</span>`).join("")}</div></div>
+  <section class="slab" id="mono" data-h="5" style="${at("10 / span 6", "1 / span 16")};--p:${(O.now - cur.s) / (cur.e - cur.s)}">
+    <button id="slit" aria-label="Let ORBIT speak"><i></i></button>
+    <div class="face" style="pointer-events:none"><div class="big">14<br/>20</div><div id="now"></div></div>
+    <div id="voice" role="status"><span>ORBIT</span><p>You planned ${O.dur(O.next.reduce((a, t) => a + t.e - t.s, 0))} for tonight and it fits. I would move the weekly review to 21:00, so dinner has some air around it.</p><div class="row" style="justify-content:flex-start"><button data-v="Weekly review moved to 21:00 (demo)">Move it</button><button data-v="">Leave it</button></div></div>
+  </section>
+  <div class="slab" data-h="3" style="${at("16 / span 9", "1 / span 5")}"><span class="s">Unplanned time before 22:30</span><div><div class="n" style="font-size:76px;font-weight:200;letter-spacing:-.04em">${O.dur(O.free)}</div></div><div class="bar"><i style="width:${O.free / (O.bed - O.now) * 100}%"></i></div></div>
+  <div class="slab" data-h="2" style="${at("16 / span 5", "6 / span 4")}"><div class="row"><span class="s">Left this month</span><span class="s">${O.eur(M.under)} under pace</span></div><div class="n">${O.eur(M.left)}</div><div id="spark">${M.daily.map((v, i) => `<i class="${i == 21 ? "now" : ""}" style="height:${6 + v / 84}%"></i>`).join("")}</div></div>
+  <div class="slab" data-h="1" style="${at("21 / span 4", "6 / span 4")}"><span class="s">Slept</span><div class="n">${O.dur(O.sleep)}</div><span class="s">Walk done. Ten minutes of silence still open.</span></div>
+  <div class="slab" data-h="1" style="${at("16 / span 6", "10 / span 5")}"><span class="s">Goals</span>${O.goals.map((x) => `<div><div class="row"><span class="t" style="font-size:14px">${x.t}</span><span class="s">${Math.round(x.p * 100)}%</span></div><div class="bar" style="margin-top:5px"><i style="width:${x.p * 100}%"></i></div></div>`).join("")}</div>
+  <button class="slab" data-h="3" data-demo="Quicknote" style="${at("22 / span 3", "10 / span 3")}"><span class="s">Inbox</span><span class="n">${O.inbox}</span></button>
+  <button class="slab" data-h="2" data-demo="Zettelkasten" style="${at("22 / span 3", "13 / span 2")};flex-direction:row;align-items:center"><span class="s">Recall</span><span class="n" style="font-size:26px">${O.recall}</span></button>
+  <nav style="${at("1 / span 9", "15 / span 2")}" aria-label="Modules">${O.nav.slice(0, 8).map(([k, n], i) => `<button class="slab" data-h="${i ? 1 : -1}" data-demo="${n}" title="${n}" aria-label="${n}" ${i ? "" : "aria-current=page"}>${O.ic(k)}</button>`).join("")}</nav>
+  <form class="slab sunk" data-h="-1" style="${at("16 / span 9", "15 / span 2")}"><input aria-label="Tell ORBIT something" placeholder="Tell ORBIT something" /><button aria-label="Send">${O.ic("arrow")}</button></form>`;
+
+const showNow = () => { $("#now").innerHTML = `<div class="t" style="font-size:22px;line-height:1.18">${cur.title}</div><div class="s" style="margin-top:8px">${cur === O.current ? `${O.dur(cur.e - O.now)} left, until ${O.clock(cur.e)}` : `${O.clock(cur.s)} to ${O.clock(cur.e)}`}</div>`; $("#mono").style.setProperty("--p", cur === O.current ? (O.now - cur.s) / (cur.e - cur.s) : 0.04); };
+showNow();
+const slabs = $$(".slab", g).map((el) => ({ el, base: +el.dataset.h, h: 0, target: +el.dataset.h, v: 0 }));
+g.addEventListener("click", (e) => {
+  const v = e.target.closest("[data-v]"); if (v) { $("#mono").classList.remove("open"); if (v.dataset.v) O.toast(v.dataset.v); return; }
+  if (e.target.closest("#slit")) return $("#mono").classList.add("open");
+  const b = e.target.closest("[data-t]"); if (!b) return;
+  const on = cur.id === b.dataset.t; cur = on ? O.current : tasks.find((t) => t.id === b.dataset.t);
+  slabs.forEach((s) => { if (s.el.dataset.t) s.target = !on && s.el === b ? 9 : s.base; }); $("#mono").classList.remove("open"); showNow();
+});
+addEventListener("keydown", (e) => e.key === "Escape" && $("#mono").classList.remove("open"));
+$("form", g).onsubmit = (e) => { e.preventDefault(); const i = $("input", g); if (i.value.trim()) { O.toast("Noted (demo)"); i.value = ""; $("#mono").classList.add("open"); } };
+
+// The light
+let L = { x: 420, y: -40 }, P = null, seen = -99, clock = 0;
+st.addEventListener("pointermove", (e) => { const r = st.getBoundingClientRect(); P = { x: e.clientX - r.left, y: e.clientY - r.top }; seen = clock; });
+let boxes = []; const measure = () => { const r = st.getBoundingClientRect(); boxes = slabs.map((s) => { const b = s.el.getBoundingClientRect(); return { x: b.left - r.left, y: b.top - r.top, w: b.width, h: b.height }; }); };
+new ResizeObserver(measure).observe(st); measure(); document.fonts.ready.then(measure);
+O.loop((t, dt) => {
+  clock = t; const W = st.clientWidth, H = st.clientHeight, idle = !P || t - seen > 5;
+  const tx = idle ? W * (0.36 + 0.3 * Math.sin(t * 0.16 - 0.9)) : P.x, ty = idle ? H * (0.12 + 0.16 * Math.sin(t * 0.23)) : P.y;
+  L.x = O.to(L.x, tx, idle ? 0.8 : 6, dt); L.y = O.to(L.y, ty, idle ? 0.8 : 6, dt);
+  st.style.setProperty("--lx", L.x + "px"); st.style.setProperty("--ly", L.y + "px");
+  slabs.forEach((s, i) => {
+    const b = boxes[i]; if (O.reduced) s.h = s.target; else { s.v += ((s.target - s.h) * 90 - s.v * 13) * dt; s.h += s.v * dt; }
+    const dx = b.x + b.w / 2 - L.x, dy = b.y + b.h / 2 - L.y, d = Math.hypot(dx, dy) || 1, k = Math.min(1, d / 420), h = Math.max(0, s.h);
+    const len = h * (7 + 9 * k), ux = dx / d, uy = dy / d, sh = [];
+    for (let j = 1; j <= 6; j++) sh.push(`${(ux * len * j / 6).toFixed(1)}px ${(uy * len * j / 6).toFixed(1)}px ${(1 + j * len / 13).toFixed(1)}px rgba(4,4,6,${(0.42 - j * 0.045).toFixed(3)})`);
+    const y = s.el.style; y.setProperty("--sh", sh.join(",")); y.setProperty("--px", L.x - b.x + "px"); y.setProperty("--py", L.y - b.y + "px"); y.setProperty("--h", h.toFixed(2)); y.zIndex = Math.round(h * 2);
+    if (s.base < 0) y.setProperty("--in", `inset ${(ux * 7).toFixed(1)}px ${(uy * 7).toFixed(1)}px 14px rgba(0,0,0,.75), inset ${(-ux).toFixed(1)}px ${(-uy).toFixed(1)}px 0 rgba(255,243,226,.09)`);
+  });
+});
+</script>
+</body>
+</html>

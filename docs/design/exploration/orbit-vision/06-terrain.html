@@ -1,0 +1,89 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" /><meta name="viewport" content="width=1200" />
+<title>06 Terrain · ORBIT vision</title>
+<link rel="icon" href="data:," /><link rel="stylesheet" href="shared/base.css" />
+<style>
+/* Material: obsidian relief with lichen contour. The week is a landscape; you are a point crossing it. */
+:root { --hi: #eef1e2; --tx: #b5bcaa; --mu: #8b9384; --li: #cfdca6; }
+.stage { background: linear-gradient(180deg, #161b18, #0c100e 42%, #070908); color: var(--tx); }
+#c { position: absolute; inset: 0; width: 100%; height: 100%; cursor: grab; touch-action: none; } #c:active { cursor: grabbing; }
+.veil { position: absolute; inset: auto 0 0; height: 46%; background: linear-gradient(0deg, #070908 38%, transparent); pointer-events: none; }
+header { position: absolute; left: 44px; top: 36px; max-width: 470px; } header p { font-size: 16px; } header h1 { font-size: 40px; line-height: 1.08; font-weight: 300; letter-spacing: -.028em; color: var(--hi); margin-top: 12px; }
+#modes { position: absolute; right: 44px; top: 34px; display: flex; gap: 26px; font-size: 17px; color: var(--mu); } #modes button { padding: 4px 0; border-bottom: 1.5px solid transparent; transition: .25s; } #modes button:hover { color: var(--tx); } #modes .on { color: var(--hi); border-color: var(--li); }
+.pin { position: absolute; left: 0; top: 0; pointer-events: none; color: var(--hi); font-size: 15px; line-height: 1.25; white-space: nowrap; will-change: transform; } .pin div { position: absolute; left: 0; bottom: var(--h, 64px); padding-left: 10px; } .pin::before { content: ""; position: absolute; left: 0; bottom: 0; height: calc(var(--h, 64px) + 34px); width: 1px; background: linear-gradient(#eef1e2, rgba(238, 241, 226, .3)); } .pin small { display: block; font-size: 13.5px; color: var(--tx); }
+#me::after { content: ""; position: absolute; left: -6px; top: -6px; width: 13px; height: 13px; border-radius: 50%; background: #fff; box-shadow: 0 0 0 6px rgba(238, 241, 226, .18), 0 0 30px 4px rgba(207, 220, 166, .7); } #me { font-weight: 500; }
+.dl { position: absolute; left: 0; top: 0; font-size: 14px; color: var(--mu); pointer-events: none; } .dl.on { color: var(--hi); }
+.pin div { text-shadow: 0 0 6px #070908, 0 0 14px #070908; }
+#probe { opacity: 0; } #probe::after { content: ""; position: absolute; left: -3px; top: -3px; width: 7px; height: 7px; background: var(--li); }
+#route { position: absolute; left: 44px; right: 44px; bottom: 82px; height: 168px; } #route svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
+.wp { position: absolute; translate: -50% 0; text-align: center; font-size: 14px; white-space: nowrap; color: var(--tx); } .wp:hover, .wp.now { color: var(--hi); } .wp.done { color: var(--mu); } .wp small { display: block; font-size: 13px; color: var(--mu); }
+footer { position: absolute; left: 44px; right: 44px; bottom: 28px; display: flex; align-items: center; gap: 34px; color: var(--tx); font-size: 15px; } footer b { font-weight: 400; color: var(--hi); } footer nav { display: flex; gap: 20px; font-size: 17px; margin-right: auto; color: var(--mu); } footer nav button:hover, footer nav [aria-current] { color: var(--hi); }
+@media (max-width: 1300px) { header { max-width: 340px; } header h1 { font-size: 28px; } }
+</style>
+</head>
+<body data-ref="06">
+<main class="stage" id="st">
+  <canvas id="c" aria-label="Relief of your week, seven days by eighteen hours"></canvas><div class="veil"></div>
+  <header><p>Tuesday, 22 December, 14:20</p><h1 id="say"></h1></header>
+  <div id="modes" role="tablist"></div>
+  <div id="days"></div><div class="pin" id="peak" style="--h:46px"></div><div class="pin" id="me" style="--h:60px"><div>You are here<small>1h 10m to 15:30</small></div></div><div class="pin" id="probe" style="--h:34px"></div>
+  <div id="route"></div><footer id="f"></footer>
+</main>
+<script src="shared/icons.js"></script><script src="shared/orbit.js"></script>
+<script>
+const { $, $$, tasks, money: M, clamp, mix } = O, cv = $("#c"), S = O.fit(cv), st = $("#st"), GX = 260, GZ = 150, SX = 3.5, SZ = 2.5;
+const modes = { focus: ["Focus", "Your summit is Thursday morning. Nothing is booked over it yet."], energy: ["Energy", "Two ridges run through every day. The second one starts in an hour."], spend: ["Spending", "Flat until Friday, then Saturday lunch is the only real climb."] };
+$("#modes").innerHTML = Object.entries(modes).map(([k, [n]]) => `<button role="tab" data-m="${k}">${n}</button>`).join("");
+$("#f").innerHTML = `<nav aria-label="Modules">${O.nav.map(([k, n], i) => `<button data-demo="${n}" title="${n}" aria-label="${n}" ${i ? "" : "aria-current=page"}>${O.ic(k)}</button>`).join("")}</nav><span><b>${O.dur(O.free)}</b> open today</span><span><b>${O.eur(M.left)}</b> left</span><span><b>${O.inbox}</b> to sort</span><span><b>${O.recall}</b> to recall</span><button data-demo="Voice" style="display:flex;gap:10px;align-items:center;color:var(--hi)">Ask ORBIT ${O.ic("mic")}</button>`;
+// smooth fields on a day x hour grid
+const H = {}; const smooth = (f, d, h) => { let s = 0, w = 0; for (let k = Math.max(0, Math.floor(d) - 1); k <= Math.min(6, Math.floor(d) + 2); k++) { const q = Math.exp(-((d - k) ** 2) / 0.26); s += q * f(k, h); w += q; } return s / w; };
+const hAt = (m, u, v) => { const d = v * 6.6 - 0.3, h = 6 + u * 18, edge = Math.min(1, Math.min(u, 1 - u, v, 1 - v) * 9), n = O.field[m === "focus" ? "energy" : "focus"](3, h) * 0.03; return smooth((a, b) => { const e = O.field[m](a, b); return e; }, d, h) * edge * (0.75 + 0.25 * edge) + n + 0.05 * Math.sin(u * 9 + v * 4) * Math.sin(v * 11 - u * 3) * edge; };
+for (const m in modes) { const a = (H[m] = new Float32Array(GX * GZ)); for (let j = 0; j < GZ; j++) for (let i = 0; i < GX; i++) a[j * GX + i] = hAt(m, i / (GX - 1), j / (GZ - 1)); }
+// focus() carries hour-step jitter: soften it so ridges read as rock, not stairs
+for (const m in modes) for (let p = 0; p < 5; p++) { const a = H[m], b = a.slice(); for (let j = 0; j < GZ; j++) for (let i = 2; i < GX - 2; i++) a[j * GX + i] = (b[j * GX + i - 2] + b[j * GX + i - 1] * 2 + b[j * GX + i] * 3 + b[j * GX + i + 1] * 2 + b[j * GX + i + 2]) / 9; }
+const gl = cv.getContext("webgl2", { antialias: true, alpha: true });
+const pg = O.program(gl, `#version 300 es
+in vec2 g; in float a; in float b; uniform float m; uniform mat4 P; out vec3 w; out float h; out vec2 q;
+void main(){ float d = length(g - vec2(.42,.8)); float e = smoothstep(0., 1., clamp(m * 1.7 - d * .7, 0., 1.)); h = mix(a, b, e); q = g; w = vec3((g.x - .5) * ${SX.toFixed(1)}, h * .92, (.5 - g.y) * ${SZ.toFixed(1)}); gl_Position = P * vec4(w, 1.); }`, `#version 300 es
+precision highp float; in vec3 w; in float h; in vec2 q; uniform vec3 L; uniform float t, now; out vec4 o;
+void main(){ vec3 n = normalize(cross(dFdx(w), dFdy(w))); if (n.y < 0.) n = -n; float l = max(0., dot(n, normalize(L - w))), rim = pow(1. - n.y, 1.4);
+  vec3 c = mix(vec3(.036,.046,.041), vec3(.25,.29,.25), l * l * .8 + rim * .05); c += vec3(.10,.115,.075) * smoothstep(.45, 1.05, h) * l; c *= .55 + .45 * smoothstep(0., .35, h) ;
+  float f = h * 19., fw = fwidth(f) + 1e-5, k = 1. - smoothstep(.35, 1.25, abs(fract(f - .5) - .5) / fw); float f5 = h * 3.8, k5 = 1. - smoothstep(.6, 1.8, abs(fract(f5 - .5) - .5) / (fwidth(f5) + 1e-5));
+  float fade = 1. - smoothstep(.55, 1.4, fw); float past = q.y < 1.2/6.6 ? 1. : 0.;
+  c = mix(c, vec3(.63,.70,.49) * (.35 + .75 * l + h * .3), clamp(k * .42 * fade + k5 * .6, 0., 1.) * smoothstep(.015, .09, h));
+  float day = abs(q.y - 1.3/6.6), dl = 1. - smoothstep(0., 1.5, day / fwidth(q.y)); c = mix(c, vec3(.93,.95,.86), dl * (q.x > now ? .85 : .3));
+  float e = min(min(q.x, 1. - q.x), min(q.y, 1. - q.y)); float al = smoothstep(0., .09, e); al *= 1. - smoothstep(1.4, 3.1, -w.z + 1.) * .5; o = vec4(c * al, al); }`);
+gl.useProgram(pg); const attr = (n, s, d) => { const b = gl.createBuffer(), l = gl.getAttribLocation(pg, n); gl.bindBuffer(gl.ARRAY_BUFFER, b); gl.bufferData(gl.ARRAY_BUFFER, d, gl.DYNAMIC_DRAW); gl.enableVertexAttribArray(l); gl.vertexAttribPointer(l, s, gl.FLOAT, false, 0, 0); return b; };
+const G = new Float32Array(GX * GZ * 2); for (let j = 0; j < GZ; j++) for (let i = 0; i < GX; i++) G.set([i / (GX - 1), j / (GZ - 1)], (j * GX + i) * 2);
+attr("g", 2, G); let A = H.focus.slice(), B = H.focus; const bA = attr("a", 1, A), bB = attr("b", 1, B);
+const I = new Uint32Array((GX - 1) * (GZ - 1) * 6); let c = 0; for (let j = 0; j < GZ - 1; j++) for (let i = 0; i < GX - 1; i++) { const a = j * GX + i; I.set([a, a + 1, a + GX, a + 1, a + GX + 1, a + GX], c); c += 6; }
+gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, gl.createBuffer()); gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, I, gl.STATIC_DRAW);
+const u = Object.fromEntries(["m", "P", "L", "t", "now"].map((k) => [k, gl.getUniformLocation(pg, k)]));
+let mode = "", m = 1, yaw = -0.35, ty = -0.35, tp = 0.52, pitch = 0.8, P = null, lx = 0, tl = 0;
+const ease = (u0, v0) => { const d = Math.hypot(u0 - 0.42, v0 - 0.8), e = clamp(m * 1.7 - d * 0.7, 0, 1); return e * e * (3 - 2 * e); };
+const height = (u0, v0) => { const i = Math.round(clamp(u0, 0, 1) * (GX - 1)), j = Math.round(clamp(v0, 0, 1) * (GZ - 1)), k = j * GX + i; return mix(A[k], B[k], ease(u0, v0)); };
+function setMode(k) { if (k === mode) return; for (let j = 0; j < GZ; j++) for (let i = 0; i < GX; i++) { const n = j * GX + i; A[n] = mix(A[n], B[n], ease(i / (GX - 1), j / (GZ - 1))); } B = H[k]; gl.bindBuffer(gl.ARRAY_BUFFER, bA); gl.bufferData(gl.ARRAY_BUFFER, A, gl.DYNAMIC_DRAW); gl.bindBuffer(gl.ARRAY_BUFFER, bB); gl.bufferData(gl.ARRAY_BUFFER, B, gl.DYNAMIC_DRAW); m = mode && !O.reduced ? 0 : 1; mode = k; $("#say").textContent = modes[k][1]; $$("#modes button").forEach((b) => { b.classList.toggle("on", b.dataset.m === k); b.setAttribute("aria-selected", b.dataset.m === k); }); let best = 0; B.forEach((v, n) => v > B[best] && (best = n)); peak = [(best % GX) / (GX - 1), Math.floor(best / GX) / (GZ - 1)]; const dd = Math.round(peak[1] * 6.6 - 0.3); $("#peak").innerHTML = `<div>${O.week[dd]} ${O.clock(Math.round((6 + peak[0] * 18) * 2) * 30)}<small>${k === "spend" ? "highest spending" : k === "focus" ? "deepest focus" : "highest energy"}</small></div>`; route(); }
+let peak = [0, 0];
+function route() { const w = 1000, h = 100, X = (mn) => ((mn / 60 - 6) / 18), f = (mn) => O.field[mode](1, mn / 60), pts = Array.from({ length: 145 }, (_, i) => { const mn = 360 + i * 7.5; let v = 0; for (let k = -3; k <= 3; k++) v += f(mn + k * 14) / 7; return [X(mn) * w, h - v * 78 - 4]; }), y = (mn) => pts[clamp(Math.round((mn - 360) / 7.5), 0, 144)][1], path = pts.map((p) => p.map((v) => v.toFixed(1)).join(" ")).join("L"), nx = X(O.now) * 100;
+  $("#route").innerHTML = `<svg viewBox="0 0 1000 100" preserveAspectRatio="none" style="height:100px" aria-hidden="true"><defs><linearGradient id="rg" x1="0" x2="0" y1="0" y2="1"><stop stop-color="#cfdca6" stop-opacity=".28"/><stop offset="1" stop-color="#cfdca6" stop-opacity="0"/></linearGradient><clipPath id="cp"><rect x="${nx * 10}" width="1000" height="100"/></clipPath></defs><path d="M${path}" fill="none" stroke="#5f6858" stroke-width="1.5" vector-effect="non-scaling-stroke"/><path clip-path="url(#cp)" d="M${path}L1000 100L0 100Z" fill="url(#rg)"/><path clip-path="url(#cp)" d="M${path}" fill="none" stroke="#dfe9bb" stroke-width="2" vector-effect="non-scaling-stroke"/></svg>` + tasks.filter((t) => t.id !== "t4").map((t) => { const mid = (t.s + t.e) / 2; return `<i style="position:absolute;left:${X(mid) * 100}%;top:${y(mid)}px;width:1px;height:${106 - y(mid)}px;background:rgba(238,241,226,${t.done ? 0.14 : 0.4})"></i><button data-demo="${t.title}" class="wp ${t.done ? "done" : t === O.current ? "now" : ""}" style="left:${X(mid) * 100}%;top:112px">${t.short}<small>${O.clock(t.s)}</small></button>`; }).join(""); }
+const mul = (a, b) => { const o = new Float32Array(16); for (let i = 0; i < 4; i++) for (let j = 0; j < 4; j++) for (let k = 0; k < 4; k++) o[j * 4 + i] += a[k * 4 + i] * b[j * 4 + k]; return o; };
+function cam() { const f = 2.35, a = S.w / S.h, n = 0.1, r = 20, pj = [f / a, 0, 0, 0, 0, f, 0, 0, 0, 0, (r + n) / (n - r), -1, 0, 0, (2 * r * n) / (n - r), 0], cy = Math.cos(yaw), sy = Math.sin(yaw), cp = Math.cos(pitch), sp = Math.sin(pitch); const ry = [cy, 0, -sy, 0, 0, 1, 0, 0, sy, 0, cy, 0, 0, 0, 0, 1], rx = [1, 0, 0, 0, 0, cp, sp, 0, 0, -sp, cp, 0, 0, 0, 0, 1], tr = [1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0.1, 0.02, -4.0, 1]; return mul(pj, mul(tr, mul(rx, ry))); }
+const proj = (u0, v0) => { const X = (u0 - 0.5) * SX, Y = height(u0, v0) * 0.92, Z = (0.5 - v0) * SZ, q = [0, 1, 3].map((r) => P[r] * X + P[4 + r] * Y + P[8 + r] * Z + P[12 + r]); return [(q[0] / q[2] * 0.5 + 0.5) * S.w, (0.5 - q[1] / q[2] * 0.5) * S.h]; };
+const pin = (el, p) => (el.style.transform = `translate(${p[0]}px,${p[1]}px)`);
+$("#modes").onclick = (e) => { const b = e.target.closest("button"); b && setMode(b.dataset.m); };
+let drag = null; cv.onpointerdown = (e) => { drag = [e.clientX, e.clientY, ty, tp]; cv.setPointerCapture(e.pointerId); }; cv.onpointerup = () => (drag = null); cv.onpointerleave = () => ($("#probe").style.opacity = 0);
+cv.onpointermove = (e) => { tl = e.clientX / innerWidth - 0.5; if (drag) { ty = clamp(drag[2] + (e.clientX - drag[0]) * 0.004, -1.1, 1.1); tp = clamp(drag[3] + (e.clientY - drag[1]) * 0.003, 0.25, 1.2); $("#probe").style.opacity = 0; return; } if (!P) return; const r = cv.getBoundingClientRect(), x = e.clientX - r.left, y = e.clientY - r.top; let b = null, bd = 260; for (let j = 0; j < 7; j++) for (let i = 1; i < 36; i++) { const uu = i / 36, vv = (j + 0.3) / 6.6, p = proj(uu, vv), d = (p[0] - x) ** 2 + (p[1] - y) ** 2; if (d < bd) { bd = d; b = [uu, vv, j]; } } probe = b; $("#probe").style.opacity = b ? 1 : 0; if (b) { const h = 6 + b[0] * 18, v = O.field[mode](b[2], h); $("#probe").innerHTML = `<div>${O.week[b[2]]} ${O.clock(Math.round(h * 2) * 30)}<small>${mode === "focus" ? Math.round(v * 60) + " min of focus" : mode === "energy" ? Math.round(v * 100) + "% energy" : O.eur(Math.round(v * 4200)) + " typical"}</small></div>`; } };
+let probe = null; $("#days").innerHTML = O.week.map((d, i) => `<span class="dl ${i === 1 ? "on" : ""}">${d}</span>`).join(""); const dls = $$(".dl");
+setMode(new URLSearchParams(location.search).get("mode") || "focus");
+O.loop((t, dt) => {
+  m = Math.min(1, m + dt / 1.8); yaw = O.to(yaw, ty + (drag || O.reduced ? 0 : Math.sin(t * 0.13) * 0.05), 3, dt); pitch = O.to(pitch, tp, 2.4, dt); lx = O.to(lx, tl, 3, dt); P = cam();
+  gl.viewport(0, 0, cv.width, cv.height); gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT); gl.enable(gl.DEPTH_TEST); gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
+  gl.uniform1f(u.m, m); gl.uniformMatrix4fv(u.P, false, P); gl.uniform3f(u.L, -1.9 + lx * 4, 2.0, 0.5); gl.uniform1f(u.t, t); const nu = (O.now / 60 - 6) / 18; gl.uniform1f(u.now, nu); gl.drawElements(gl.TRIANGLES, I.length, gl.UNSIGNED_INT, 0);
+  dls.forEach((e, i) => { const v = (i + 0.3) / 6.6, p = proj(yaw < 0.35 ? 0.985 : 0.015, v); e.style.opacity = p[1] > S.h - 235 ? 0 : 1; e.style.transform = `translate(${p[0] + (yaw < 0.35 ? 10 : -34)}px,${p[1] - 10}px)`; });
+  pin($("#me"), proj(nu, 1.3 / 6.6)); pin($("#peak"), proj(...peak)); if (probe) pin($("#probe"), proj(probe[0], probe[1]));
+});
+</script>
+</body>
+</html>

@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>ORBIT vision, four rounds</title>
+<link rel="icon" href="data:," /><link rel="stylesheet" href="shared/base.css" />
+<style>
+body { background: #0c0c0d; color: #b4b4b7; } main { max-width: 1560px; margin: auto; padding: 56px 44px 150px; }
+h1 { font-size: clamp(34px, 4vw, 58px); font-weight: 300; letter-spacing: -.035em; line-height: 1.06; color: #f3f3f4; max-width: 17ch; } .lead { font-size: 18px; max-width: 62ch; margin: 20px 0 56px; }
+.rd { font-size: 30px; font-weight: 300; letter-spacing: -.025em; color: #f3f3f4; margin: 110px 0 10px; } .rd + p { margin-bottom: 40px; max-width: 62ch; font-size: 16px; }
+.g { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 560px), 1fr)); gap: 56px 32px; }
+.sh { display: block; aspect-ratio: 16 / 10; overflow: hidden; background: #151517; box-shadow: 0 40px 60px -30px #000; } .sh img { width: 100%; height: 100%; object-fit: cover; display: block; transition: transform .9s cubic-bezier(.2, .7, .2, 1); } .sh:hover img { transform: scale(1.035); }
+h2 { font-size: 24px; font-weight: 400; letter-spacing: -.015em; color: #f3f3f4; margin: 20px 0 6px; } h2 span { color: #8f8f94; margin-right: 10px; } h2 a { color: inherit; text-decoration: none; }
+article p { font-size: 15.5px; max-width: 60ch; } dl { display: grid; grid-template-columns: 84px 1fr; gap: 4px 12px; margin: 14px 0 16px; font-size: 14.5px; } dt { color: #8f8f94; }
+.tk { display: flex; gap: 8px; flex-wrap: wrap; } .tk button { padding: 7px 13px; border-radius: 6px; background: #1c1c1f; font-size: 14px; } .tk button:hover { background: #29292d; color: #fff; } .tk button[aria-pressed=true] { background: #ececee; color: #111; }
+#mix { position: fixed; left: 0; right: 0; bottom: 0; background: #161618f2; box-shadow: 0 -20px 40px #000a; padding: 16px 44px; display: flex; gap: 14px 36px; align-items: center; flex-wrap: wrap; } #mix div { font-size: 14px; } #mix b { display: block; font-weight: 400; font-size: 16px; color: #f3f3f4; } #mix div.no b { color: #8f8f94; } #copy { margin-left: auto; background: #ececee; color: #111; padding: 11px 18px; border-radius: 6px; } #copy:disabled { opacity: .4; cursor: default; }
+.toast { bottom: 100px; }
+@media (max-width: 700px) { main { padding: 32px 18px 230px; } #mix { padding: 14px 18px; } #copy { margin: 0; } }
+</style>
+</head>
+<body>
+<main><h1>Two ways to give space back</h1><p class="lead">Desk and Halo merged: the circle and column from 16, widgets that rise on the right from 18, and typing anywhere from 17. Everything can close, and what stays open takes the space. You approved 19 Fold. Next: <a href="../orbit-components-2/index.html" style="color:#f3f3f4">components, round two</a>.</p><div class="g" id="g4"></div><h2 class="rd">Round three</h2><p>Relief, Flow and Horizon combined, with interaction first.</p><div class="g" id="g3"></div><h2 class="rd">Round two</h2><p>Five layouts built from your first picks: Monolith, Aperture, Smoke, Field and Terrain.</p><div class="g" id="g2"></div><h2 class="rd">Round one</h2><p>The ten directions everything came from.</p><div class="g" id="g"></div></main>
+<div id="mix" aria-live="polite"></div>
+<script src="shared/icons.js"></script><script src="shared/orbit.js"></script>
+<script>
+const info = {
+  "19": ["Two slabs and a divider. Drag it to balance planner and widget, push it left for a slim planner, or right to close the widget. With nothing open, the planner grows and shows what is next.", "Tidy, and you control every pixel", "One widget at a time"],
+  "20": ["No frame around the planner. Up to three widgets rise beside it, fold to a title, or leave. The planner breathes in and out to match.", "Compare several stats at once, and the emptiest screen at rest", "Three open widgets make each one small"],
+  "16": ["From Flow. The planner, one large stat, all five stat keys and an open capture line are on screen together. Nothing has to be opened.", "Fastest, because nothing is hidden", "The busiest of the three"],
+  "17": ["From Horizon. The day is the ground you turn, and it can shrink into a circle or stand up as a column. Start typing anywhere to capture.", "Calm, with the largest and most precise time blocks", "You see fewer hours at once until you switch view"],
+  "18": ["From Relief. Your energy, focus or spending wraps around the planner, so you see where the day is strong while you place things. Hold and flick to add.", "Planning and insight in the same picture", "Hold and flick has to be learned, so there is also a plus button"],
+  "11": ["The time wheel is the frame and its well is the screen. Tasks stand on the left as slabs, subjects on the right as glass, and the grains in the middle become whatever you touch.", "One place to look, always", "Only one diagram is large at a time"],
+  "12": ["Smoked panes in front of standing graphite. One body of grains travels with you and becomes each pane's diagram, from now out to the year.", "The deepest layers and shadows", "You move through it, so comparing two subjects is slower"],
+  "13": ["The terrain with its navigation replaced. Slabs pick the day, the wheel picks the hour, and the same grains switch between landscape, one day and a plain grid.", "The terrain, now easy to steer", "Best as the planning view, not the home screen"],
+  "14": ["A working dashboard of slabs, all fed by one field of particles. Promote a subject and its grains flow across the gaps into the large slab.", "The most useful all day, and the easiest to split into components", "The least cinematic when nothing moves"],
+  "15": ["The wheel at planetary scale. You turn the day under a fixed mark while the agent hangs above it. Approved requests dissolve into it.", "The closest to talking with Jarvis", "Tasks and lists need another screen"],
+  "01": ["One slab of graphite, one light. Height is urgency and width is duration, so you read the day by its shadows.", "Closest to a daily-use grid", "Needs restraint: every new widget wants to be tall"],
+  "02": ["A machined 24-hour instrument around a hot core. Any subject passes through the iris to be looked at.", "One clear focal point", "Long lists have nowhere to live"],
+  "03": ["Thick smoked glass, stacked in depth. Near panes are sooner, far panes are the week, the month, the year.", "Purest glassmorphism, easy to learn", "Only one pane is readable at a time"],
+  "04": ["Your life as one mechanism, pulled apart on an axis. Each system is a plate you can take out and inspect.", "The strongest workshop feeling", "Slower than a list for quick actions"],
+  "05": ["42,000 grains of mercury. Ask a question and the agent physically rearranges itself into the answer.", "Agent and data become one thing", "Little is visible until you ask"],
+  "06": ["The week as a landscape with you crossing it. Peaks are deep focus, and today is the path in front.", "Shows patterns no list can", "Better for reflecting than for doing"],
+  "07": ["A dark table where urgent things are heavy and bend the surface. ORBIT can rearrange it on request.", "Best for connecting notes, tasks and goals", "Gets busy past about 30 objects"],
+  "08": ["No widgets at all. One written thought, with phrases that open into data, at four altitudes.", "The calmest, and the most like being briefed", "Depends on the agent writing well"],
+  "09": ["You sit at the present and the day comes toward you. Scrub time and every reading follows.", "Makes time feel real", "Built around time, so other modules sit outside"],
+  "10": ["The agent has a body of black chrome. Decisions you approve are absorbed by it.", "Clearest model for approvals and autonomy", "The agent takes most of the screen"],
+};
+const parts = ["Layout", "Widgets", "Closing", "Motion"], KEY = "orbit-vision-mix-4"; let mix = {}; try { mix = JSON.parse(localStorage.getItem(KEY)) || {}; } catch {}
+const name = (id) => `${id} ${O.refs.find((r) => r[0] === id)[2]}`;
+const cards = (list) => list.map(([id, f, n]) => `<article><a class="sh" href="${id}-${f}.html" tabindex="-1" aria-hidden="true"><img loading="lazy" src="thumbs/${id}.jpg" alt="" /></a><h2><span>${id}</span><a href="${id}-${f}.html">${n}</a></h2><p>${info[id][0]}</p><dl><dt>Strength</dt><dd>${info[id][1]}</dd><dt>Trade-off</dt><dd>${info[id][2]}</dd></dl>${+id > 18 ? `<div class="tk" role="group" aria-label="Take from ${n}">${parts.map((p) => `<button data-id="${id}" data-p="${p}">${p}</button>`).join("")}</div>` : ""}</article>`).join("");
+O.$("#g4").innerHTML = cards(O.refs.filter((r) => +r[0] > 18)); O.$("#g3").innerHTML = cards(O.refs.filter((r) => +r[0] > 15 && +r[0] < 19)); O.$("#g2").innerHTML = cards(O.refs.filter((r) => +r[0] > 10 && +r[0] < 16)); O.$("#g").innerHTML = cards(O.refs.filter((r) => +r[0] <= 10));
+function draw() { O.$$(".tk button").forEach((b) => b.setAttribute("aria-pressed", mix[b.dataset.p] === b.dataset.id)); O.$("#mix").innerHTML = parts.map((p) => `<div class="${mix[p] ? "" : "no"}">${p}<b>${mix[p] ? name(mix[p]) : "Not chosen"}</b></div>`).join("") + `<button id="copy" ${Object.keys(mix).length ? "" : "disabled"}>Copy my mix</button>`; }
+document.addEventListener("click", (e) => { const b = e.target.closest(".tk button"); if (b) { if (mix[b.dataset.p] === b.dataset.id) delete mix[b.dataset.p]; else mix[b.dataset.p] = b.dataset.id; localStorage.setItem(KEY, JSON.stringify(mix)); draw(); } if (e.target.id === "copy") { const t = "ORBIT vision mix. " + parts.filter((p) => mix[p]).map((p) => `${p}: ${name(mix[p])}`).join(". ") + "."; navigator.clipboard.writeText(t).then(() => O.toast("Copied. Paste it to Claude."), () => O.toast(t)); } });
+draw();
+</script>
+</body>
+</html>

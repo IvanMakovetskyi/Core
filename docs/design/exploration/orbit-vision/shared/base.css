@@ -1,0 +1,24 @@
+/* Shared floor for all ten references: font, reset, focus, review strip. Look and layout live in each file. */
+@font-face { font-family: "Outfit"; src: url("outfit.woff2") format("woff2"); font-weight: 100 900; font-display: block; }
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+html, body { height: 100%; background: #0b0b0c; color-scheme: dark; }
+body { font: 400 14px/1.45 "Outfit", system-ui, sans-serif; font-variant-numeric: tabular-nums; -webkit-font-smoothing: antialiased; overflow: auto; }
+button, input { font: inherit; color: inherit; background: none; border: 0; }
+button { cursor: pointer; text-align: left; }
+ul, ol { list-style: none; }
+canvas { display: block; }
+svg.i { width: 1.25em; height: 1.25em; fill: none; stroke: currentColor; stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; flex: none; }
+:focus-visible { outline: 1.5px solid currentColor; outline-offset: 4px; }
+input:focus-visible { outline: none; }
+.stage { position: relative; height: calc(100vh - 34px); min-height: 660px; min-width: 1040px; overflow: hidden; }
+.bare .stage { height: 100vh; }
+.sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+/* Review strip: not part of any design. */
+.strip { height: 34px; min-width: 1040px; display: flex; align-items: center; gap: 14px; padding: 0 14px; background: #060606; color: #a3a3a3; font-size: 12.5px; }
+.strip a { color: #e5e5e5; text-decoration: none; }
+.strip a:hover { text-decoration: underline; }
+.strip b { color: #fff; font-weight: 500; }
+.strip span { flex: 1; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.bare .strip { display: none; }
+.toast { position: fixed; left: 50%; bottom: 52px; translate: -50% 0; z-index: 99; padding: 9px 16px; background: #000d; color: #e8e8e8; font-size: 13px; border-radius: 4px; transition: opacity .3s; pointer-events: none; }
+.toast:empty { opacity: 0; }

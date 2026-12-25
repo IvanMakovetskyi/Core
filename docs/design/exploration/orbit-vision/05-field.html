@@ -1,0 +1,96 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" /><meta name="viewport" content="width=1200" />
+<title>05 Field · ORBIT vision</title>
+<link rel="icon" href="data:," /><link rel="stylesheet" href="shared/base.css" />
+<style>
+/* Material: 42,000 grains of mercury. The agent and the data are the same matter in different arrangements. */
+:root { --hi: #f0f1f6; --tx: #b3b6c4; --mu: #8a8da0; }
+.stage { background: radial-gradient(60% 60% at 50% 40%, #1a1b26, #0e0f15 55%, #07070a 100%); color: var(--tx); }
+#c { position: absolute; inset: 0; width: 100%; height: 100%; }
+header { position: absolute; left: 44px; top: 36px; } header h1 { font-size: 17px; font-weight: 400; color: var(--hi); }
+nav { position: absolute; right: 44px; top: 36px; display: flex; gap: 20px; font-size: 17px; color: var(--mu); } nav button:hover, nav [aria-current] { color: var(--hi); }
+#lab span { position: absolute; font-size: 14px; white-space: nowrap; translate: -50% 0; animation: in .8s .75s both; } #lab .hi { color: var(--hi); }
+@keyframes in { from { opacity: 0; } }
+#ans { position: absolute; left: 0; right: 0; bottom: 214px; text-align: center; font-size: 27px; line-height: 1.25; font-weight: 300; letter-spacing: -.015em; color: var(--hi); padding: 0 20%; } #ans span { display: inline-block; white-space: pre; animation: word .7s both; }
+@keyframes word { from { opacity: 0; filter: blur(9px); } }
+#ask { position: absolute; left: 50%; bottom: 142px; translate: -50% 0; width: min(560px, 50vw); display: flex; align-items: center; height: 50px; border-bottom: 1px solid #55586b; color: var(--hi); font-size: 17px; } #ask:focus-within { border-color: var(--hi); } #ask input { flex: 1; text-align: center; padding-left: 24px; } #ask input::placeholder { color: #9b9eaf; }
+#chips { position: absolute; left: 50%; bottom: 98px; translate: -50% 0; display: flex; gap: 26px; white-space: nowrap; color: var(--mu); font-size: 15px; } #chips button { padding: 6px 0; transition: color .25s; } #chips button:hover { color: var(--tx); } #chips .on { color: var(--hi); }
+.edge { position: absolute; bottom: 36px; width: 290px; white-space: nowrap; font-size: 15px; } .edge li { display: flex; gap: 16px; padding: 6px 0; } .edge li span:first-child { color: var(--mu); width: 46px; } .edge.r { right: 44px; } .edge.r li { justify-content: flex-end; } .edge.r li span:first-child { width: auto; } .edge.l { left: 44px; } .edge b { font-weight: 400; color: var(--hi); }
+@media (max-height: 800px) { #ans { font-size: 21px; padding: 0 14%; bottom: 200px; } }
+@media (max-width: 1300px) { #chips { gap: 18px; font-size: 14px; } }
+@media (prefers-reduced-motion: reduce) { * { animation: none !important; transition: none !important; } }
+</style>
+</head>
+<body data-ref="05">
+<main class="stage" id="st">
+  <canvas id="c" aria-hidden="true"></canvas><div id="lab" aria-hidden="true"></div>
+  <header><h1>Tuesday, 22 December</h1><p>14:20</p></header><nav id="nav" aria-label="Modules"></nav>
+  <p id="ans" role="status"></p>
+  <form id="ask"><input aria-label="Ask ORBIT" placeholder="Ask about your day, week, money or time" /><button aria-label="Ask"></button></form>
+  <div id="chips"></div>
+  <ul class="edge l" id="l"></ul><ul class="edge r" id="r"></ul>
+</main>
+<script src="shared/icons.js"></script><script src="shared/orbit.js"></script>
+<script>
+const { $, $$, tasks, money: M, clamp, mix, jitter } = O, st = $("#st"), cv = $("#c"), S = O.fit(cv), N = 42000;
+$("#nav").innerHTML = O.nav.map(([k, n], i) => `<button data-demo="${n}" title="${n}" aria-label="${n}" ${i ? "" : "aria-current=page"}>${O.ic(k)}</button>`).join("");
+$("#ask button").innerHTML = O.ic("up");
+$("#l").innerHTML = [O.current, ...O.next.slice(0, 2)].map((t) => `<li><span>${O.clock(t.s)}</span><b>${innerWidth < 1300 ? t.short : t.title}</b></li>`).join("");
+$("#r").innerHTML = [[O.inbox, "to sort"], [O.recall, "to recall"], ["2", "waiting for your decision"]].map(([a, b]) => `<li><b>${a}</b><span>${b}</span></li>`).join("");
+/* shapes: fill(i) -> [x, y, z, light]; px around the field centre, y down */
+const R = (i, k) => jitter(i * 0.731, k * 13.7 + 1.3);
+const CY = () => S.h * 0.37, W = () => Math.min(1080, S.w - 170), HH = () => Math.min(250, S.h * 0.3);
+const eDay = (h) => O.field.energy(1, h);
+const shapes = {
+  mind: { ans: "Quiet right now. You are in the heat view until 15:30, and I am holding two decisions for later.", make() { const r0 = Math.min(210, S.h * 0.245); return (i) => { const y = 1 - (2 * (i + 0.5)) / N, r = Math.sqrt(1 - y * y), a = i * 2.39996, inner = i % 5 === 0 ? 0.3 + 0.6 * R(i, 2) : 1; return [Math.cos(a) * r * r0 * inner, y * r0 * inner, Math.sin(a) * r * r0 * inner, inner < 1 ? 0.4 : 0.8]; }; }, lab: () => [] },
+  day: { ans: `Your energy peaks again around 17:20. The reading block already sits there, so I would swap it with something harder.`, make() { const n = 66, w = W(), h = HH(), top = (c) => eDay(6 + (c / n) * 17), tot = Array.from({ length: n }, (_, c) => top(c) + 0.05), sum = tot.reduce((a, b) => a + b); const cdf = tot.reduce((a, b) => (a.push((a.at(-1) || 0) + b / sum), a), []); return (i) => { const u = R(i, 1), c = Math.max(0, cdf.findIndex((v) => v >= u)), m = (6 + (c / n) * 17) * 60, t = tasks.find((k) => m + 8 >= k.s && m + 8 < k.e), y = Math.pow(R(i, 2), 0.8), past = m < O.now; return [(c / n - 0.5) * w + R(i, 3) * (w / n) * 0.66, h * 0.72 - y * tot[c] * h * 1.25, (R(i, 4) - 0.5) * 26, t ? (t === O.current ? 1.5 : past ? 0.62 : 1.05) : past ? 0.24 : 0.4]; }; }, lab() { const w = W(), h = HH(), X = (m) => ((m / 60 - 6) / 17 - 0.5) * w; return [6, 9, 12, 15, 18, 21].map((k) => [X(k * 60) + 6, h * 0.72 + 12, O.clock(k * 60)]).concat([O.current, ...O.next].map((t, i) => [X((t.s + t.e) / 2), h * 0.72 - (Math.max(eDay(t.s / 60), eDay((t.s + t.e) / 120), eDay(t.e / 60)) + 0.05) * h * 1.25 - 34, t.short, 1])); } },
+  week: { ans: "Thursday morning is the strongest block of your week. Nothing is booked over it yet, so I would protect it.", make() { const w = W() * 0.8, h = HH(); return (i) => { const d = i % 7, hr = Math.floor(R(i, 1) * 18), v = O.field.focus(d, hr + 6), top = R(i, 5) < 0.55, x = ((hr + 0.5) / 18 - 0.5) * w + (R(i, 2) - 0.5) * (w / 18) * 0.82, zz = (d / 6 - 0.5), z0 = (R(i, 3) - 0.5) * 0.115; const y = (zz + z0) * h * 1.15 + h * 0.2 - (top ? 1 : R(i, 4)) * v * h * 0.55; return [x + zz * -70, y, zz * -200, (d === 1 ? 0.35 : 0) + 0.16 + v * (top ? 1.25 : 0.4)]; }; }, lab() { const w = W() * 0.8, h = HH(); return O.week.map((d, i) => [-w / 2 - 38 + (i / 6 - 0.5) * -70, (i / 6 - 0.5) * h * 1.15 + h * 0.2 - 10, d, i === 1]).concat([6, 12, 18].map((k) => [((k - 6 + 0.5) / 18 - 0.5) * w - 35, h * 0.86, O.clock(k * 60)])); } },
+  money: { ans: `${O.eur(M.left)} left and ${O.eur(M.under)} under pace. ${O.eur(M.perDay)} a day keeps you there until the 31st.`, make() { const w = W() * 0.9, h = HH() * 1.15, cum = M.daily.reduce((a, v) => (a.push((a.at(-1) || 0) + v), a), [0]), at = (d) => { const k = Math.floor(d); return d >= 22 ? mix(M.spent, M.budget * 0.985, (d - 22) / 9) : mix(cum[k], cum[k + 1], d - k); }; const base = h * 0.6; return (i) => { const g = i % 10, d = R(i, 1) * 31, y = (v) => base - (v / M.budget) * h; if (g < 4) { const e = R(i, 1) * 22; return [(e / 31 - 0.5) * w, y(at(e)) + (R(i, 2) - 0.5) * 5, (R(i, 3) - 0.5) * 20, 1.4]; } if (g < 8) { const e = R(i, 1) * 22; return [(e / 31 - 0.5) * w, mix(base, y(at(e)), Math.pow(R(i, 2), 0.6)), (R(i, 3) - 0.5) * 60, 0.3]; } if (g === 8) { const e = 22 + R(i, 1) * 9; return [(e / 31 - 0.5) * w, y(at(e)) + (R(i, 2) - 0.5) * 34 * ((e - 21) / 9), 0, 0.42]; } return [(d / 31 - 0.5) * w, y((M.budget * d) / 31) + (R(i, 2) - 0.5) * 2, 0, 0.4]; }; }, lab() { const w = W() * 0.9, h = HH() * 1.15, y = (v) => h * 0.6 - (v / M.budget) * h, X = (d) => (d / 31 - 0.5) * w; return [[X(1), h * 0.6 + 14, "1 Dec"], [X(22), h * 0.6 + 14, "Today", 1], [X(30.6), h * 0.6 + 14, "31 Dec"], [X(22) + 62, y(M.spent) + 12, O.eur(M.spent) + " spent", 1], [X(11), y(M.budget * 0.36) - 38, "Plan"]]; } },
+  time: { ans: `That is what is still yours before 22:30, after everything you planned. The longest open stretch starts at 21:00.`, make() { const c = document.createElement("canvas"); c.width = 900; c.height = 260; const x = c.getContext("2d", { willReadFrequently: true }); x.font = "300 230px Outfit"; x.textAlign = "center"; x.textBaseline = "middle"; x.fillText(O.dur(O.free), 450, 140); const d = x.getImageData(0, 0, 900, 260).data, p = []; for (let y = 0; y < 260; y += 2) for (let q = 0; q < 900; q += 2) if (d[(y * 900 + q) * 4 + 3] > 120) p.push([q - 450, y - 130]); const k = Math.min(1.15, (S.w - 200) / 900); return (i) => { const v = p[Math.floor(R(i, 1) * p.length)], dust = i % 9 === 0; return dust ? [v[0] * k * 1.1 + (R(i, 2) - 0.5) * 160, v[1] * k + (R(i, 3) - 0.5) * 190, (R(i, 4) - 0.5) * 200, 0.2] : [(v[0] + R(i, 2) * 2) * k, (v[1] + R(i, 3) * 2) * k, (R(i, 4) - 0.5) * 16, 1.05]; }; }, lab: () => [] },
+};
+const chips = [["mind", "Rest"], ["day", "What does today look like?"], ["week", "Where is my best hour?"], ["money", "How is December?"], ["time", "How much time is left?"]];
+$("#chips").innerHTML = chips.map(([k, n]) => `<button data-k="${k}">${n}</button>`).join("");
+const gl = cv.getContext("webgl2", { antialias: false, alpha: true, premultipliedAlpha: false });
+const pg = O.program(gl, `#version 300 es
+in vec4 a; in vec4 b; in float r; uniform float m, t, dpr, mind; uniform vec2 res, mouse; uniform float cy, press; out float L; out float D;
+void main(){
+  float e = clamp(m * 1.55 - r * .55, 0., 1.); e = e * e * e * (e * (e * 6. - 15.) + 10.);
+  vec3 p = mix(a.xyz, b.xyz, e); L = mix(a.w, b.w, e); float mid = sin(e * 3.14159);
+  p += mid * vec3(sin(p.y * .013 + r * 9. + t), cos(p.x * .011 + r * 7. - t * .8), sin(p.x * .01 + r * 11.)) * (60. + 130. * r);
+  if (mind > 0.) { vec3 n = p / 210.; float w = sin(n.x * 3.1 + t * .9) * sin(n.y * 2.7 - t * .7) * sin(n.z * 3.3 + t * .6) + .5 * sin(n.y * 6. + t * 1.3 + n.x * 4.); p *= 1. + mind * (.17 * w); float c = cos(t * .16), s = sin(t * .16); vec3 q = vec3(p.x * c + p.z * s, p.y, -p.x * s + p.z * c); p = mix(p, q, mind); L *= mix(1., clamp(.65 - p.z / 330. + w * .55, .06, 1.5), mind); }
+  p.xy += vec2(sin(t * .7 + r * 40.), cos(t * .6 + r * 57.)) * 1.3;
+  float k = 900. / (900. + p.z); vec2 s = p.xy * k; vec2 d = s - mouse; float q = length(d) + .01; s += d / q * press * 46. * exp(-q * q / 5200.); D = p.z;
+  vec2 px = vec2(res.x * .5 + s.x, cy + s.y); gl_Position = vec4(px.x / res.x * 2. - 1., 1. - px.y / res.y * 2., 0., 1.);
+  gl_PointSize = dpr * (1.35 + L * .75) * k;
+}`, `#version 300 es
+precision highp float; in float L; in float D; out vec4 o;
+void main(){ float d = length(gl_PointCoord - .5); float a = smoothstep(.5, .28, d); vec3 c = mix(vec3(.40,.42,.60), vec3(.93,.94,.98), clamp(L, 0., 1.)); o = vec4(c, a * clamp(.24 + L * .6, 0., 1.)); }`);
+gl.useProgram(pg); const U = (n) => gl.getUniformLocation(pg, n), u = Object.fromEntries(["m", "t", "dpr", "res", "mouse", "cy", "press", "mind"].map((k) => [k, U(k)]));
+let A = new Float32Array(N * 4), B = new Float32Array(N * 4); const rr = Float32Array.from({ length: N }, (_, i) => R(i, 9));
+const buf = (n, s) => { const b = gl.createBuffer(), l = gl.getAttribLocation(pg, n); gl.bindBuffer(gl.ARRAY_BUFFER, b); gl.enableVertexAttribArray(l); gl.vertexAttribPointer(l, s, gl.FLOAT, false, 0, 0); return b; };
+const bA = buf("a", 4), bB = buf("b", 4), bR = buf("r", 1); gl.bufferData(gl.ARRAY_BUFFER, rr, gl.STATIC_DRAW);
+let m = 1, cur = "", mind = 1, press = 0, mo = { x: 9999, y: 9999 };
+function show(k, instant) {
+  const s = shapes[k], f = s.make();
+  for (let i = 0; i < N; i++) { let e = clamp(m * 1.55 - rr[i] * 0.55, 0, 1); e = e * e * e * (e * (e * 6 - 15) + 10); for (let j = 0; j < 4; j++) A[i * 4 + j] = mix(A[i * 4 + j], B[i * 4 + j], e); B.set(f(i), i * 4); }
+  gl.bindBuffer(gl.ARRAY_BUFFER, bA); gl.bufferData(gl.ARRAY_BUFFER, A, gl.DYNAMIC_DRAW); gl.bindBuffer(gl.ARRAY_BUFFER, bB); gl.bufferData(gl.ARRAY_BUFFER, B, gl.DYNAMIC_DRAW);
+  m = O.reduced || instant ? 1 : 0; cur = k; $$("#chips button").forEach((b) => b.classList.toggle("on", b.dataset.k === k));
+  $("#lab").innerHTML = s.lab().map(([x, y, t, hi]) => `<span class="${hi ? "hi" : ""}" style="left:${S.w / 2 + x}px;top:${CY() + y}px">${t}</span>`).join("");
+  $("#ans").innerHTML = s.ans.split(" ").map((w, i) => `<span style="animation-delay:${0.25 + i * 0.035}s">${w} </span>`).join("");
+  if (O.reduced) O.kick();
+}
+$("#chips").onclick = (e) => { const b = e.target.closest("button"); b && show(b.dataset.k); };
+$("#ask").onsubmit = (e) => { e.preventDefault(); const v = $("#ask input").value.toLowerCase(); const k = /week|best|focus/.test(v) ? "week" : /money|spen|budget|december/.test(v) ? "money" : /left|free|how much time|remain/.test(v) ? "time" : /day|today|plan|next/.test(v) ? "day" : "mind"; show(k); $("#ask input").value = ""; };
+st.addEventListener("pointermove", (e) => { const r = st.getBoundingClientRect(); mo = { x: e.clientX - r.left - S.w / 2, y: e.clientY - r.top - CY() }; });
+document.fonts.load("300 230px Outfit").then(() => { show("mind", true); const q = new URLSearchParams(location.search).get("shape"); if (O.reduced) show(q || "day"); else setTimeout(() => cur === "mind" && show(q || "day"), 1500); let to; new ResizeObserver(() => { clearTimeout(to); to = setTimeout(() => cur && show(cur, true), 150); }).observe(st); });
+O.loop((t, dt) => {
+  m = Math.min(1, m + dt / 1.9); mind = O.to(mind, cur === "mind" || !cur ? 1 : 0, 3, dt); press = O.to(press, Math.abs(mo.x) < 4000 ? 1 : 0, 3, dt);
+  gl.viewport(0, 0, cv.width, cv.height); gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT); gl.enable(gl.BLEND); gl.blendFuncSeparate(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA, gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
+  gl.uniform1f(u.m, m); gl.uniform1f(u.t, t); gl.uniform1f(u.dpr, S.d); gl.uniform2f(u.res, S.w, S.h); gl.uniform2f(u.mouse, mo.x, mo.y); gl.uniform1f(u.cy, CY()); gl.uniform1f(u.press, press); gl.uniform1f(u.mind, mind);
+  gl.drawArrays(gl.POINTS, 0, N);
+});
+</script>
+</body>
+</html>

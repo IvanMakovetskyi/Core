@@ -55,7 +55,7 @@ def documents(files, data, state, report):
                 key = task.id
                 report.pulled += 1
             elif key not in existing:
-                report.conflicts.append("Removed in ORBIT · " + name)
+                report.conflicts.append("Removed in core · " + name)
                 continue
             else:
                 task = data.tasks[existing[key]]

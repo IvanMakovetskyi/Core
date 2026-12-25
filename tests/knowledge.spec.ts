@@ -1,33 +1,33 @@
 import { test, expect } from "@playwright/test";
-test("stroke color, note, graph and backlink", async ({ page: p }) => {
-  await p.goto("/knowledge");
-  await p.getByText("Edit drawing").click();
-  await p.getByLabel("Stroke", { exact: true }).selectOption("0");
-  await p.getByLabel("Color #e0788b").click();
-  await p.getByText("Save drawing").click();
-  await expect(p.locator(".drawing path").first()).toHaveAttribute(
-    "stroke",
-    "#e0788b",
-  );
-  await p.getByText("New note").click();
-  await p.getByLabel("Title", { exact: true }).fill("Dynamics");
-  await p.getByText("Create note").click();
-  await p.getByLabel("Markdown").fill("Study **gravity**");
-  await p.getByLabel("Link to note").selectOption("n15");
-  await p.getByText("Link note", { exact: true }).click();
-  await expect(p.getByText("Connections · 1")).toBeVisible();
-  await p.locator('nav a[href="/graph"]').click();
-  await p.getByText("Local", { exact: true }).click();
-  await expect(p.locator(".graph g[role=button]")).toHaveCount(2);
-  await p
-    .getByRole("button", { name: "Bolzano–Weierstrass theorem" })
-    .first()
-    .click();
-  await p.getByText("Open note", { exact: true }).click();
-  await expect(p.getByLabel("Note title")).toHaveValue(
-    "Bolzano–Weierstrass theorem",
-  );
-  await expect(
-    p.getByRole("button", { name: "Dynamics", exact: true }).last(),
-  ).toBeVisible();
+import { findRecord } from "./workspace-helpers";
+test("note body, title and attachment survive Find and link to the graph", async ({
+  page,
+}) => {
+  await page.goto("/knowledge?still");
+  const note = page.locator(".p7").last();
+  const title = note.locator(".title");
+  const name = "Violin practice routine";
+  await title.fill(name);
+  await title.press("Enter");
+  await note.getByText("Write", { exact: true }).click();
+  await note.getByLabel("Note body").fill("Review the bridge");
+  await note.getByText("Read", { exact: true }).click();
+  const file = note.getByLabel("Attach file");
+  await file.setInputFiles({
+    name: "practice.txt",
+    mimeType: "text/plain",
+    buffer: Buffer.from("scales"),
+  });
+  const attachment = note
+    .locator(".attachment a")
+    .filter({ hasText: "practice.txt" });
+  await expect(attachment).toBeVisible();
+  await page.reload();
+  await findRecord(page, name);
+  await expect(title).toHaveValue(name);
+  await expect(note).toContainText("Review the bridge");
+  await expect(attachment).toHaveAttribute("href", /base64,c2NhbGVz/);
+  await page.locator(".mp6").click();
+  await expect(page).toHaveURL(/\/graph\?note=.+/);
+  await expect(page.locator("main.KG")).toBeVisible();
 });

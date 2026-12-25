@@ -1,4 +1,4 @@
-# ORBIT
+# core
 
 Next.js App Router, strict TypeScript, Tailwind and Outfit. With DATABASE_URL configured, start the personal backend below before opening the app on port 3000. Without DATABASE_URL (or with ORBIT_DEMO=1) the app runs a separate IndexedDB demonstration. Existing browser data stays at its original origin and is never uploaded automatically.
 
@@ -7,18 +7,21 @@ npm ci
 npm run dev
 ```
 
-Open [localhost:3000](http://localhost:3000). Only the demonstration seeds example records. Change the profile and the time zone under Settings → Appearance. The default palette layers violet orbital graphics on blue-black surfaces. Amber marks reminders, blue marks events and rose marks high priority or overdue work. Alternate palettes are available in Settings.
+Open [core](http://localhost:3000). Only the demonstration seeds example records. The approved [Graphite desktop handoff](docs/design/handoffs/app/README.md) defines the design. Each scene uses workspace data. Sample values and the reference clock stay in the design and test fixtures.
 
-## Everyday use
+## Using the desktop
 
-Choose Outfit, Manrope or Space Grotesk and Phosphor or Lucide in Settings → Appearance. Use the lightning button for quick actions. Interface motion respects reduced motion preferences.
+The bar opens Overview, Quicknote, Tasking, Rings, Calendar, Zettelkasten, Knowledge graph, Drawing, Agent, Projects and goals, Money, Review and Settings. Hover over a navigation icon for its name. Use the centre switch or number keys to change views. The same Graphite interface runs at every width. In narrow windows, scroll across the navigation bar and wide scenes.
 
-- Open Command with Ctrl/⌘ K or /. Use N to create a task and C to capture. Press Esc to dismiss a dialog.
-- Click a life area in Mission Control to inspect its tasks. Drag tasks between quadrants or columns. In Calendar, drag a task onto an hour or select a slot and choose a task.
-- In Knowledge, type `[[Note title]]` or use Link note. Change the collection field to create a collection. In Edit drawing, select a stroke before choosing its color.
-- In Money Flow, use CSV headers and signed decimal USD amounts with ISO dates. Review skipped duplicates and invalid rows. Recurring templates require manual posting.
-- JARVIS accepts local commands such as `task Buy a notebook`, `remind Take a break`, `search notes design`, `capture A thought`, `briefing` and `open calendar`. Write commands ask for approval by default.
-- Export an unencrypted JSON backup from Settings → Backup & data before clearing browser storage. Restore replaces the whole workspace. Use the same browser profile and origin, including the port. Edit in one tab at a time.
+- Press **N** to write. Try `gym at 21:15 for 20m` or `12.50 lunch`. Check the detected kind, then press Enter. On Overview, typing starts a draft.
+- Press **Ctrl/⌘ K** or **/** to find a record, action or page. **Space** clears the view. **Escape** closes the top layer. **Ctrl/⌘ Z** reverses the latest available change.
+- On Overview, use **Alt 1–5** for Money, Week, Goals, Energy and Notes. Use the divider to share space with the day. Arrow keys on a block move it in five-minute steps. Hold Shift to adjust its end. Overlaps are allowed.
+- Press a task to edit it, hold to finish it or press Space on its row. Drag cards to plan the week or change their stage. Use Shift with arrows to move cards between columns.
+- Sort incoming Quicknotes into tasks, notes, reminders or expenses. In Zettelkasten, use `[[Note title]]` for links. Drawing saves editable paths in notes.
+- Agent uses local commands and the existing permissions. Try `briefing`, `search notes design`, `task Buy a notebook` or `open calendar`. Check the proposed change before approving it.
+- Settings controls grain, shade, motion, shortcuts and colour. The operating system’s reduced-motion preference takes priority. Set the time zone in Time and permissions in Agent. Use [Data](http://localhost:3000/settings?section=data) for your profile and backups. Older backups retain their appearance fields, which Graphite ignores.
+- Open [Money → Book](http://localhost:3000/finance?tab=3) to import transactions. Use signed decimal USD amounts and ISO dates when importing payments. Review duplicates and invalid rows before saving. Post recurring templates manually.
+- Export an unencrypted JSON backup in Settings before clearing site data. Restoring replaces the workspace. Keep the same browser profile and origin, including the port, and edit in one tab at a time.
 
 ## Checks
 
@@ -29,7 +32,7 @@ npm run build
 npm test
 ```
 
-Tests launch the production build on port 3147 using installed Chrome. For Playwright Chromium run `npx playwright install chromium` and set `ORBIT_BROWSER=chromium`. Screenshots are generated under `test-results/views/`. Use `npm start` to serve the production build.
+Tests launch the production build on port 3147 using installed Chrome. For Playwright Chromium run `npx playwright install chromium` and set `ORBIT_BROWSER=chromium`. Playwright writes desktop screenshots under `test-results/graphite/` and responsive views under `test-results/views/`. Use `?tab=2`, `?state=empty`, `?state=loading`, `?state=error` and `?still` to inspect the handoff states. Use `npm start` to serve the production build.
 
 See [implementation status](IMPLEMENTATION_STATUS.md) for boundaries and integration work.
 
@@ -50,15 +53,14 @@ Use /start in the private admin chat for the button menu. Browse /tasks, /tasks 
 
 ## Review your data
 
-- [Task timeline](http://localhost:3000/tasks?tab=timeline) uses leading time ranges and the scheduled date. A completion date or deadline provides the fallback day. The task editor keeps start and end separate from the title.
-- [Task statistics](http://localhost:3000/tasks?tab=statistics) includes completion streaks, the last seven days, tags, boards and daily drill-down.
-- [Habits](http://localhost:3000/review?tab=habits) shows daily records and adjustable date ranges from October 1, 2026 onward. Older records remain in backups. Import habits reads selected front matter in Daily/Diary or Daily/Dairy, including day words and event lists. Blank values are omitted from averages and ratios. Diary prose stays in the vault.
-- [Integrations](http://localhost:3000/settings?tab=integrations) shows worker health, reminder delivery and the last result of each sync.
+- [Tasking](http://localhost:3000/tasks) shows the task list, priorities, week and board. Open a task for its date, deadline, details and focus timer.
+- Use [Review](http://localhost:3000/review) for statistics, Sunday planning and the wall.
+- With the personal backend connected, manage Telegram delivery under Settings → Notices and Obsidian sync under [Settings → Data](http://localhost:3000/settings?section=data) → Notes vault. Import habits reads selected front matter in Daily/Diary or Daily/Dairy. Diary prose stays in the vault.
 
 ## Obsidian
 
-Set ORBIT_VAULT in .env to override the desktop vault path. The API reads the configured directory directly. Use Settings → Integrations or Knowledge → Vaults & sync. For desktop commands, copy obsidian/orbit-sync into the vault's .obsidian/plugins and enable ORBIT Sync. Run each sync separately or toggle the corresponding two-minute interval in the command palette. Automatic sync starts off.
+Set ORBIT_VAULT in .env to override the desktop vault path. The API reads the configured directory directly. Use Settings → Data → Notes vault. For desktop commands, copy obsidian/orbit-sync into the vault's .obsidian/plugins and enable core Sync. Run each sync separately or toggle the corresponding two-minute interval in the command palette. Automatic sync starts off.
 
-- Tasks scan the vault for Markdown checkboxes, excluding hidden folders, templates and fenced examples. Daily/Goals/Kanban/*.md provides the board categories. Project checkboxes stay in their original documents. Diary and Notes checkboxes are imported without automatic writeback. Choose a board in the task editor. New tasks default to Other. The sync exchanges checkbox, title (including inline tags), column, category, ⏳ schedule, 📅 deadline and ✅ completion. App-only fields such as estimates and dependencies remain in PostgreSQL.
-- Notes use Notes/**/*.md. The first H1 is the title or the filename supplies it. Edits preserve existing filenames and YAML. New app notes use safe filenames. Attachments, collection changes, structured tags, drawings and review metadata stay in ORBIT. Convert a Quicknote to a note to include it.
+- Tasks scan the vault for Markdown checkboxes, excluding hidden folders, templates and fenced examples. Daily/Goals/Kanban/*.md provides the board categories. Project checkboxes stay in their original documents. Diary and Notes checkboxes are imported without automatic writeback. New tasks default to Other. The sync exchanges checkbox, title (including inline tags), column, category, ⏳ schedule, 📅 deadline and ✅ completion. App-only fields such as estimates and dependencies remain in PostgreSQL.
+- Notes use Notes/**/*.md. The first H1 is the title or the filename supplies it. Edits preserve existing filenames and YAML. New app notes use safe filenames. Attachments, collection changes, structured tags, drawings and review metadata stay in core. Convert a Quicknote to a note to include it.
 - Sync compares the last matched state. Resolve simultaneous changes by bringing both copies into agreement. Missing items are reported, never deleted automatically. For cards without block IDs, avoid renaming and moving several similar cards between syncs. File writes check the original bytes and keep local pre-edit copies in .local/vault-history. File operations and PostgreSQL cannot share one atomic commit. Inspect both sides after an interrupted sync.

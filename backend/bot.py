@@ -9,7 +9,7 @@ from zoneinfo import ZoneInfo
 from .models import Capture, Log, Reminder, Task, now
 
 COMMANDS = {
-    "start": "Open the ORBIT menu",
+    "start": "Open the core menu",
     "today": "Today's tasks and overdue items",
     "tasks": "Browse open and completed tasks",
     "task": "Add a task",
@@ -34,7 +34,7 @@ PROMPTS = {
     "task": "Send the task title.",
     "remind": "Send a time followed by the reminder, e.g. 20m Stretch, 18:30 Read or 2027-01-18 09:00 Call Alex.",
 }
-HELP = "Use /task Read, /note Idea or /remind 15m Stretch. Durations accept m, h or d. A clock time uses your ORBIT time zone. Use /tasks followed by a category or search text to filter. Plain text saves a Quicknote. /cancel ends a prompt."
+HELP = "Use /task Read, /note Idea or /remind 15m Stretch. Durations accept m, h or d. A clock time uses your core time zone. Use /tasks followed by a category or search text to filter. Plain text saves a Quicknote. /cancel ends a prompt."
 MENU = [
     [("Today", "today"), ("Tasks", "tasks"), ("Rings", "rings")],
     [("+ Task", "task"), ("+ Ring", "remind")],
@@ -221,7 +221,7 @@ def receive(data, update, admin, state=None):
     state.pop("prompt", None)
     if command == "start":
         return reply(
-            "ORBIT · " + data.settings.name + "\nChoose an action or send a Quicknote."
+            "core · " + data.settings.name + "\nChoose an action or send a Quicknote."
         )
     if command == "help":
         return reply(HELP)

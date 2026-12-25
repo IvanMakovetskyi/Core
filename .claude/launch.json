@@ -1,0 +1,61 @@
+{
+  "version": "0.0.1",
+  "configurations": [
+    {
+      "name": "design-exploration",
+      "runtimeExecutable": "python",
+      "runtimeArgs": [
+        "-m",
+        "http.server",
+        "4410",
+        "--bind",
+        "127.0.0.1",
+        "--directory",
+        "docs/design/exploration/orbit-pages"
+      ],
+      "port": 4410
+    },
+    {
+      "name": "design-vision",
+      "runtimeExecutable": "python",
+      "runtimeArgs": [
+        "-m",
+        "http.server",
+        "4411",
+        "--bind",
+        "127.0.0.1",
+        "--directory",
+        "docs/design/exploration/orbit-vision"
+      ],
+      "port": 4411
+    },
+    {
+      "name": "design",
+      "runtimeExecutable": "python",
+      "runtimeArgs": [
+        "-m",
+        "http.server",
+        "4412",
+        "--bind",
+        "127.0.0.1",
+        "--directory",
+        "docs/design"
+      ],
+      "port": 4412
+    },
+    {
+      "name": "ibpa-refs",
+      "runtimeExecutable": "python",
+      "runtimeArgs": [
+        "-m",
+        "http.server",
+        "4413",
+        "--bind",
+        "127.0.0.1",
+        "--directory",
+        "C:/Users/im061/Work/IBPA-WEBv2"
+      ],
+      "port": 4413
+    }
+  ]
+}

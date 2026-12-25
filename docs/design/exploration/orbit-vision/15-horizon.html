@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" /><meta name="viewport" content="width=1200" />
+<title>15 Horizon · ORBIT vision</title>
+<link rel="icon" href="data:," /><link rel="stylesheet" href="shared/base.css" /><link rel="stylesheet" href="shared/kit.css" />
+<style>
+/* The wheel at planetary scale. You turn the day under a fixed mark, and the agent hangs above it as grains. */
+#w { position: absolute; inset: 0; width: 100%; height: 100%; touch-action: none; }
+header { position: absolute; left: 44px; top: 34px; } #nav { position: absolute; right: 44px; top: 36px; }
+@media (max-width: 1300px) { #nav { gap: 12px; font-size: 15px; } #say { font-size: 19px !important; } }
+#say { position: absolute; left: 50%; top: 32px; translate: -50% 0; width: min(500px, 33vw); text-align: center; font-size: 22px; line-height: 1.28; font-weight: 300; letter-spacing: -.012em; color: var(--hi); }
+.card { position: absolute; width: clamp(236px, 20vw, 300px); padding: 20px 22px; } #a { left: 44px; top: 25%; } #b { right: 44px; top: 25%; } .card p { margin: 5px 0 16px; } .card .n { margin: 8px 0 4px; } .card .btn + .btn { margin-left: 2px; } #b { transition: opacity .35s; } #b.gone { opacity: 0; pointer-events: none; }
+#chips { position: absolute; left: 50%; translate: -50% 0; display: flex; gap: 26px; font-size: 15px; color: var(--mu); white-space: nowrap; } #chips button { padding: 7px 0; } #chips button:hover, #chips .on { color: var(--hi); }
+#top { position: absolute; left: 50%; translate: -50% 0; text-align: center; pointer-events: none; } #top b { display: block; font-size: 56px; font-weight: 250; line-height: 1; letter-spacing: -.045em; color: var(--hi); } #back { position: absolute; left: 50%; bottom: 22px; translate: -50% 0; color: var(--now); font-size: 15px; transition: opacity .3s; } #back.off { opacity: 0; pointer-events: none; }
+</style>
+</head>
+<body data-ref="15">
+<main class="stage" id="st">
+  <canvas id="w" tabindex="0" role="slider" aria-label="Time of day" aria-valuemin="0" aria-valuemax="1439"></canvas><canvas class="fx" id="f" aria-hidden="true"></canvas><div class="labs" id="lab" aria-hidden="true"></div>
+  <header><h1 class="t">Tuesday, 22 December</h1><p class="s">Alex</p></header><nav id="nav"></nav><p id="say" role="status"></p>
+  <section class="card glass lit" id="a" data-h="5"></section><section class="card glass lit" id="b" data-h="5"></section>
+  <div id="chips" role="group" aria-label="Ask"></div><div id="top"></div><button id="back">Return to 14:20</button>
+</main>
+<script src="shared/icons.js"></script><script src="shared/orbit.js"></script><script src="shared/kit.js"></script>
+<script>
+const { $, $$, tasks, money: M, clamp } = O, st = $("#st"), L = K.light(st), cv = $("#w"), x = cv.getContext("2d"), S = O.fit(cv), F = K.field($("#f")); F.track(st); K.nav($("#nav"));
+let T = O.reduced ? O.now : O.now - 200, want = O.now, W = {}, cur = new URLSearchParams(location.search).get("show") || "rest", hover = null;
+const ask = { rest: ["Rest", "Quiet until 15:30. I am holding two decisions for the gap after it."], day: ["Today", "Your second peak is at 17:20, and reading is sitting on it."], week: ["Best hour", "Thursday morning is your summit, and nothing is booked over it."], money: ["December", `${O.eur(M.left)} left. ${O.eur(M.perDay)} a day keeps you there until the 31st.`], time: ["Time left", "Still yours before 22:30, after everything you planned."] };
+$("#chips").innerHTML = Object.entries(ask).map(([k, v]) => `<button data-k="${k}">${v[0]}</button>`).join("");
+const geo = () => { const R = S.w * 0.72, top = S.h * 0.715; W = { cx: S.w / 2, cy: top + R, R, band: 62, rim: 24, r1: R - 24, r0: R - 86, top }; $("#chips").style.top = top - 58 + "px"; $("#top").style.top = top + 112 + "px"; };
+const area = () => { const w = Math.min(760, S.w - 720), y = 118; return { x: S.w / 2 - w / 2, y, w, h: W.top - 58 - y - 24 }; };
+function show(k, instant) { cur = k; const r = area(), d = { rest: () => K.g.sphere(r, 0.44), day: () => K.g.energy({ ...r, y: r.y + 34, h: r.h - 66 }), week: () => K.g.terrain({ ...r, y: r.y - 14, h: r.h - 16 }, "focus"), money: () => K.g.money({ ...r, y: r.y + 14, h: r.h - 46 }), time: () => K.g.text(r, O.dur(O.free)) }[k](); F.center = { x: r.x + r.w / 2, y: r.y + r.h / 2 }; F.spin = k === "rest" ? 1 : 0; F.sr = d.rad || 200; K.labels($("#lab"), d.labels || []); K.say($("#say"), ask[k][1]); F.show(d.at, instant); $$("#chips button").forEach((b) => { b.classList.toggle("on", b.dataset.k === k); b.setAttribute("aria-pressed", b.dataset.k === k); }); }
+$("#chips").onclick = (e) => { const b = e.target.closest("button"); b && show(b.dataset.k); };
+const fly = (m) => { want = clamp(m, 360, 1435); }; let drag = null;
+const loc = (e) => { const r = st.getBoundingClientRect(); return [e.clientX - r.left, e.clientY - r.top]; }, rot = () => -((T / 1440) * Math.PI * 2);
+cv.onpointerdown = (e) => { const p = loc(e); if (p[1] < W.top - 10) return; drag = { x: p[0], w: want, mv: 0 }; cv.setPointerCapture(e.pointerId); };
+cv.onpointermove = (e) => { const p = loc(e), t = K.taskAt(...p, { ...W, rot: rot() }); hover = t && t.id; cv.style.cursor = drag ? "grabbing" : t ? "pointer" : p[1] > W.top ? "grab" : ""; if (drag) { drag.mv = Math.max(drag.mv, Math.abs(p[0] - drag.x)); fly(drag.w - ((p[0] - drag.x) / W.R / (Math.PI * 2)) * 1440); } };
+cv.onpointerup = () => { if (drag && drag.mv < 5 && hover) { const t = tasks.find((k) => k.id === hover); fly((t.s + t.e) / 2); } drag = null; };
+st.addEventListener("wheel", (e) => fly(want + e.deltaY * 0.1), { passive: true }); addEventListener("keydown", (e) => { if (e.key === "ArrowRight") fly(want + 15); if (e.key === "ArrowLeft") fly(want - 15); if (e.key === "Home") fly(O.now); }); $("#back").onclick = () => fly(O.now);
+const reqs = [["Move the weekly review to 21:00", "Dinner gets half an hour of air.", "Done. The review starts at 21:00 and dinner has room."], ["Protect Thursday at 10:30", "It is your strongest hour this week, and it is empty.", "Protected. I will keep meetings away from Thursday morning."]]; let ri = 0;
+const req = () => { const r = reqs[ri], b = $("#b"); b.classList.remove("gone"); b.innerHTML = r ? `<span class="s">ORBIT asks, ${ri + 1} of 2</span><div class="t" style="margin-top:8px;font-size:18px">${r[0]}</div><p class="s">${r[1]}</p><button class="btn" data-y>Approve</button><button class="btn q" data-n>Not now</button>` : `<div class="t">Nothing needs you</div><p class="s" style="margin-bottom:0">Undo stays available until tonight.</p>`; };
+/* approving turns the card itself into grains, which join the agent */
+$("#b").onclick = (e) => { const y = e.target.closest("[data-y]"), n = e.target.closest("[data-n]"); if (!y && !n) return; const r = K.rect($("#b"), st), msg = reqs[ri][2]; $("#b").classList.add("gone"); ri++; if (y) { show("rest", true); F.from(r, 0.4); K.say($("#say"), msg); } setTimeout(req, O.reduced ? 0 : y ? 1900 : 450); }; req();
+geo(); L.scan(); document.fonts.load("300 230px Outfit").then(() => show(cur)); let q, last = ""; new ResizeObserver(() => { clearTimeout(q); q = setTimeout(() => { geo(); show(cur, true); }, 120); }).observe(st);
+O.loop((t, dt) => {
+  geo(); T = O.to(T, want, 4, dt); L.tick(t, dt); x.setTransform(S.d, 0, 0, S.d, 0, 0); x.clearRect(0, 0, S.w, S.h); const ro = rot(); K.wheel(x, { ...W, rot: ro, L, dpr: S.d, hover, names: true, hand: false, well: false, sel: (tasks.find((k) => T >= k.s && T < k.e) || {}).id });
+  const g = x.createLinearGradient(0, W.top + 86, 0, S.h); g.addColorStop(0, "#1b1c1e"); g.addColorStop(1, "#0b0c0d"); x.beginPath(); x.arc(W.cx, W.cy, W.r0 - 14, 0, 7); x.fillStyle = g; x.fill(); x.strokeStyle = "rgba(255,243,226,.16)"; x.stroke();
+  for (let h = 0; h < 24; h++) { const a = K.angle(h * 60) + ro; if (Math.sin(a) > -0.7 || Math.abs(Math.cos(a) * W.r0) < 130) continue; const d = W.r0 - 34; x.save(); x.translate(W.cx + Math.cos(a) * d, W.cy + Math.sin(a) * d); x.rotate(a + Math.PI / 2); x.fillStyle = Math.abs(a + Math.PI / 2) < 0.05 ? "rgba(0,0,0,0)" : "#9a9790"; x.font = "400 14px Outfit"; x.textAlign = "center"; x.fillText(O.clock(h * 60), 0, 5); x.restore(); }
+  if (Math.abs(T - O.now) > 1) { const a = K.angle(O.now) + ro; x.beginPath(); x.moveTo(W.cx + Math.cos(a) * W.r0, W.cy + Math.sin(a) * W.r0); x.lineTo(W.cx + Math.cos(a) * W.r1, W.cy + Math.sin(a) * W.r1); x.strokeStyle = "rgba(255,255,255,.55)"; x.stroke(); }
+  x.fillStyle = "#fff"; x.fillRect(W.cx - 1, W.top - 8, 2, 100);
+  const m = Math.round(T), on = tasks.find((k) => m >= k.s && m < k.e), nx = tasks.find((k) => k.s > m), off = m - O.now, key = m + "|" + (Math.abs(want - O.now) < 2); if (key !== last) { last = key; $("#top").innerHTML = `<b>${O.clock(m)}</b><span class="s">${Math.abs(off) < 2 ? "Now" : off > 0 ? O.dur(off) + " ahead" : O.dur(-off) + " ago"}</span>`; $("#a").innerHTML = `<span class="s">${on ? "At this mark" : "Open time"}</span><div class="t" style="margin-top:8px;font-size:18px">${on ? on.title : nx ? "Until " + nx.title.replace(/^Call/, "calling").replace(/^Read/, "reading").replace(/^Meal/, "meal").replace(/^Weekly/, "weekly") : "Clear until morning"}</div><div class="n">${on ? O.dur(on.e - m) : nx ? O.dur(nx.s - m) : O.dur(1440 - m)}</div><span class="s">${on ? "left, until " + O.clock(on.e) : nx ? "from here" : "to midnight"}. ${O.dur(O.freeAt(m))} open after this.</span>`; $("#back").classList.toggle("off", Math.abs(want - O.now) < 2); cv.setAttribute("aria-valuenow", m); cv.setAttribute("aria-valuetext", O.clock(m)); }
+  F.tick(t, dt);
+});
+</script>
+</body>
+</html>

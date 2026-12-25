@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>core app reference</title>
+<link rel="stylesheet" href="../../fold/shared/base.css">
+<style>
+body{background:radial-gradient(1200px circle at 24% -6%,#313136,#1e1f22 42%,#131416 88%) fixed;color:#c0bcb5;font-size:16px;padding:56px clamp(20px,5vw,72px) 80px}
+h1{font-weight:250;font-size:40px;letter-spacing:-.035em;color:#fff}
+header p{max-width:62ch;margin:12px 0 40px;font-size:17px}
+main{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,420px),1fr));gap:36px 24px}
+.im{display:block;border-radius:14px;overflow:hidden;box-shadow:0 16px 30px #0007,inset 0 1px 0 #fff3e21f}
+img{display:block;width:100%;height:auto;transition:filter .2s}
+.im:hover img{filter:brightness(1.18)}
+h2{font-weight:300;font-size:24px;letter-spacing:-.02em;margin:16px 0 4px}
+h2 a{color:#fff;text-decoration:none}
+.tx p{display:flex;flex-wrap:wrap;gap:0 18px}
+.tx p a{color:#f3eee6;text-decoration:none;min-height:36px;display:inline-flex;align-items:center}
+.tx p.q a{color:#9a9790;font-size:15px}
+.tx a:hover{color:#fff;text-decoration:underline;text-underline-offset:4px}
+</style>
+</head>
+<body>
+<header><h1>core, all pages</h1><p>The final design. Open a page, or go straight to a tab or a state. All data is made up and the clock stands at Tuesday 22 December 2026, 14:20.</p></header>
+<main>
+<article><a class="im" href="overview.html"><img loading="lazy" src="../screenshots/overview-rest-1440x900.jpg" alt="Overview" width="1440" height="900"></a><div class="tx"><h2><a href="overview.html">Overview</a></h2><p><a href="overview.html?view=column">Column</a><a href="overview.html?open=1">Money open</a></p><p class="q"><a href="overview.html?state=empty">Empty</a><a href="overview.html?state=loading">Waiting</a><a href="overview.html?state=error">Failed</a><a href="overview.html?still">Reduced motion</a></p></div></article>
+<article><a class="im" href="quicknote.html"><img loading="lazy" src="../screenshots/quicknote-sort-1440x900.jpg" alt="Quicknote" width="1440" height="900"></a><div class="tx"><h2><a href="quicknote.html">Quicknote</a></h2><p><a href="quicknote.html?tab=1">To sort</a><a href="quicknote.html?tab=2">Sorted</a><a href="quicknote.html?tab=3">Archive</a></p><p class="q"><a href="quicknote.html?state=empty">Empty</a><a href="quicknote.html?state=loading">Waiting</a><a href="quicknote.html?state=error">Failed</a><a href="quicknote.html?still">Reduced motion</a></p></div></article>
+<article><a class="im" href="tasking.html"><img loading="lazy" src="../screenshots/tasking-overview-1440x900.jpg" alt="Tasking" width="1440" height="900"></a><div class="tx"><h2><a href="tasking.html">Tasking</a></h2><p><a href="tasking.html?tab=1">Overview</a><a href="tasking.html?tab=2">Priorities</a><a href="tasking.html?tab=3">Week</a><a href="tasking.html?tab=4">Board</a></p><p class="q"><a href="tasking.html?state=empty">Empty</a><a href="tasking.html?state=loading">Waiting</a><a href="tasking.html?state=error">Failed</a><a href="tasking.html?still">Reduced motion</a></p></div></article>
+<article><a class="im" href="rings.html"><img loading="lazy" src="../screenshots/rings-today-1440x900.jpg" alt="Rings" width="1440" height="900"></a><div class="tx"><h2><a href="rings.html">Rings</a></h2><p><a href="rings.html?tab=1">Today</a><a href="rings.html?tab=2">Repeating</a></p><p class="q"><a href="rings.html?state=empty">Empty</a><a href="rings.html?state=loading">Waiting</a><a href="rings.html?state=error">Failed</a><a href="rings.html?still">Reduced motion</a></p></div></article>
+<article><a class="im" href="calendar.html"><img loading="lazy" src="../screenshots/calendar-week-1440x900.jpg" alt="Calendar" width="1440" height="900"></a><div class="tx"><h2><a href="calendar.html">Calendar</a></h2><p><a href="calendar.html?tab=1">Week</a><a href="calendar.html?tab=2">Month</a><a href="calendar.html?tab=3">Day</a></p><p class="q"><a href="calendar.html?state=empty">Empty</a><a href="calendar.html?state=loading">Waiting</a><a href="calendar.html?state=error">Failed</a><a href="calendar.html?still">Reduced motion</a></p></div></article>
+<article><a class="im" href="notes.html"><img loading="lazy" src="../screenshots/notes-folders-1440x900.jpg" alt="Zettelkasten" width="1440" height="900"></a><div class="tx"><h2><a href="notes.html">Zettelkasten</a></h2><p><a href="notes.html?tab=1">Folders</a><a href="notes.html?tab=2">Trail</a></p><p class="q"><a href="notes.html?state=empty">Empty</a><a href="notes.html?state=loading">Waiting</a><a href="notes.html?state=error">Failed</a><a href="notes.html?still">Reduced motion</a></p></div></article>
+<article><a class="im" href="graph.html"><img loading="lazy" src="../screenshots/graph-map-1440x900.jpg" alt="Knowledge graph" width="1440" height="900"></a><div class="tx"><h2><a href="graph.html">Knowledge graph</a></h2><p><a href="graph.html?tab=1">Map</a><a href="graph.html?tab=2">Missing links</a></p><p class="q"><a href="graph.html?state=empty">Empty</a><a href="graph.html?state=loading">Waiting</a><a href="graph.html?state=error">Failed</a><a href="graph.html?still">Reduced motion</a></p></div></article>
+<article><a class="im" href="drawing.html"><img loading="lazy" src="../screenshots/drawing-draw-1440x900.jpg" alt="Drawing" width="1440" height="900"></a><div class="tx"><h2><a href="drawing.html">Drawing</a></h2><p><a href="drawing.html?tab=1">Draw</a><a href="drawing.html?tab=2">Library</a><a href="drawing.html?tab=3">In a note</a></p><p class="q"><a href="drawing.html?state=empty">Empty</a><a href="drawing.html?state=loading">Waiting</a><a href="drawing.html?state=error">Failed</a><a href="drawing.html?still">Reduced motion</a></p></div></article>
+<article><a class="im" href="agent.html"><img loading="lazy" src="../screenshots/agent-general-1440x900.jpg" alt="Agent" width="1440" height="900"></a><div class="tx"><h2><a href="agent.html">Agent</a></h2><p><a href="agent.html?tab=1">General</a><a href="agent.html?tab=2">Automations</a></p><p class="q"><a href="agent.html?state=empty">Empty</a><a href="agent.html?state=loading">Waiting</a><a href="agent.html?state=error">Failed</a><a href="agent.html?still">Reduced motion</a></p></div></article>
+<article><a class="im" href="projects.html"><img loading="lazy" src="../screenshots/projects-overview-1440x900.jpg" alt="Projects and goals" width="1440" height="900"></a><div class="tx"><h2><a href="projects.html">Projects and goals</a></h2><p><a href="projects.html?tab=1">Overview</a><a href="projects.html?tab=2">Year</a><a href="projects.html?tab=3">Goals</a></p><p class="q"><a href="projects.html?state=empty">Empty</a><a href="projects.html?state=loading">Waiting</a><a href="projects.html?state=error">Failed</a><a href="projects.html?still">Reduced motion</a></p></div></article>
+<article><a class="im" href="money.html"><img loading="lazy" src="../screenshots/money-overview-1440x900.jpg" alt="Money" width="1440" height="900"></a><div class="tx"><h2><a href="money.html">Money</a></h2><p><a href="money.html?tab=1">Overview</a><a href="money.html?tab=2">Limits</a><a href="money.html?tab=3">Book</a><a href="money.html?tab=4">In and out</a><a href="money.html?tab=5">Statistics</a></p><p class="q"><a href="money.html?state=empty">Empty</a><a href="money.html?state=loading">Waiting</a><a href="money.html?state=error">Failed</a><a href="money.html?still">Reduced motion</a></p></div></article>
+<article><a class="im" href="review.html"><img loading="lazy" src="../screenshots/review-stats-1440x900.jpg" alt="Review" width="1440" height="900"></a><div class="tx"><h2><a href="review.html">Review</a></h2><p><a href="review.html?tab=1">Stats</a><a href="review.html?tab=2">Sunday</a><a href="review.html?tab=3">Wall</a></p><p class="q"><a href="review.html?state=empty">Empty</a><a href="review.html?state=loading">Waiting</a><a href="review.html?state=error">Failed</a><a href="review.html?still">Reduced motion</a></p></div></article>
+<article><a class="im" href="settings.html"><img loading="lazy" src="../screenshots/settings-look-1440x900.jpg" alt="Settings" width="1440" height="900"></a><div class="tx"><h2><a href="settings.html">Settings</a></h2><p></p><p class="q"><a href="settings.html?state=loading">Waiting</a><a href="settings.html?state=error">Failed</a><a href="settings.html?still">Reduced motion</a></p></div></article>
+</main>
+</body>
+</html>

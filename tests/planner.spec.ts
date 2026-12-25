@@ -1,5 +1,4 @@
 import { expect, test } from "@playwright/test";
-import { day } from "../src/lib/dates";
 import { newTask, placeTask } from "../src/services/model";
 import { seed } from "../src/services/seed";
 import {
@@ -54,44 +53,17 @@ test("overnight ranges share lanes with overlapping tasks, skip archived rows an
   expect(label(next[0], "2026-12-13", tz)).toBe("00:00–00:45");
 });
 
-test("task ranges and the current minute appear on today's planners", async ({
-  page,
-}) => {
-  const now = new Date("2026-12-14T18:15:00Z");
-  await page.clock.setFixedTime(now);
-  await page.goto("/tasks");
-  await page.getByRole("button", { name: "New task" }).click();
-  await page.getByPlaceholder("Task title").fill("10:00 - 11:00 Plan launch");
-  await page
-    .locator("input[name=scheduled]")
-    .fill(
-      day(now.toISOString(), Intl.DateTimeFormat().resolvedOptions().timeZone),
-    );
-  await page.getByText("Create task").click();
-  await page.getByRole("button", { name: "Timeline", exact: true }).click();
-  await expect(page.locator(".rail-now")).toHaveCount(1);
-  await page.locator('nav a[href="/calendar"]').click();
-  const task = page
-    .locator(".active-day .task-slot")
-    .filter({ hasText: "Plan launch" });
-  await expect(task).toHaveCount(1);
-  await expect(task.locator("span")).toHaveText("Plan launch");
-  await expect(task.locator("time")).toHaveText("10:00–11:00");
-  const marker = page.locator(".calendar-now");
-  await expect(marker).toBeInViewport();
-  const before = await marker.evaluate((e) => (e as HTMLElement).offsetTop);
-  await page.clock.setFixedTime(new Date(+now + 3600000));
-  await expect
-    .poll(() => marker.evaluate((e) => (e as HTMLElement).offsetTop))
-    .toBe(before + 52);
-  await page.getByRole("button", { name: "Day", exact: true }).click();
-  await expect(task).toHaveCount(1);
-  expect(await task.evaluate((e) => (e as HTMLElement).offsetTop)).toBe(520);
-  await page.getByRole("button", { name: "Next", exact: true }).click();
-  await expect(marker).toHaveCount(0);
-  await page.getByRole("button", { name: "Today", exact: true }).click();
-  await page.getByRole("button", { name: "Month", exact: true }).click();
+test("timed tasks are visible on Overview and Calendar", async ({ page }) => {
+  await page.clock.install({ time: new Date("2026-12-22T14:20:00Z") });
+  await page.goto("/dashboard?view=column&still");
+  await page.getByLabel("Write", { exact: true }).click();
+  const field = page.getByPlaceholder("Write anything");
+  await field.fill("plan launch at 11:00 for 60m");
+  await field.press("Enter");
   await expect(
-    page.locator(".month-grid .slot").filter({ hasText: "Plan launch" }),
-  ).toHaveCount(1);
+    page.locator(".timecard").filter({ hasText: "Plan launch" }),
+  ).toContainText("11:00");
+  await expect(page.locator(".nowLine")).toBeVisible();
+  await page.locator('nav a[href="/calendar"]').click();
+  await expect(page.getByLabel("Plan launch 11:00").first()).toBeAttached();
 });

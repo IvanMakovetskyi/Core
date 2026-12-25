@@ -1,30 +1,28 @@
-import "@fontsource-variable/outfit";
-import "@fontsource-variable/manrope";
-import "@fontsource-variable/space-grotesk";
 import "./globals.css";
-import "./appearance.css";
-import "./knowledge.css";
-import "./operations.css";
-import "./statistics.css";
-import { connection } from "next/server";
-import { Shell } from "@/components/shell";
+import "./graphite/system.css";
+import "./graphite/agent.css";
+import "./graphite/calendar.css";
+import "./graphite/drawing.css";
+import "./graphite/graph.css";
+import "./graphite/money.css";
+import "./graphite/notes.css";
+import "./graphite/overview.css";
+import "./graphite/projects.css";
+import "./graphite/quicknote.css";
+import "./graphite/review.css";
+import "./graphite/rings.css";
+import "./graphite/settings.css";
+
+import "./graphite/tasking.css";
+import "./graphite/tuning.css";
 export const metadata = {
-  title: "ORBIT · Personal workspace",
+  title: "core · Personal workspace",
   description: "Your local workspace for planning, focus and knowledge.",
 };
-export default async function Layout({
-  children,
-}: {
-  children: React.ReactNode;
-}) {
-  await connection();
-  const connected =
-    !!process.env.DATABASE_URL && process.env.ORBIT_DEMO !== "1";
+export default function Layout({ children }: { children: React.ReactNode }) {
   return (
     <html lang="en">
-      <body>
-        <Shell connected={connected}>{children}</Shell>
-      </body>
+      <body>{children}</body>
     </html>
   );
 }

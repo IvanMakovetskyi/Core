@@ -230,7 +230,7 @@ def boards(files, data, state):
         else:
             task = records.get(key)
             if not task:
-                report.conflicts.append("Removed in ORBIT · " + fields["title"])
+                report.conflicts.append("Removed in core · " + fields["title"])
                 continue
             old = previous[key]
             if not task.column and old["block"] == "orbit-" + task.id.replace("_", "-"):

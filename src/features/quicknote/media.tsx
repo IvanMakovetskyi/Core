@@ -1,5 +1,5 @@
 import { useState, useRef, useEffect } from "react";
-import { Mic, Square, Paperclip } from "@/components/icons";
+import { Mic, Square, Paperclip } from "lucide-react";
 import { entity, type Data } from "@/services/model";
 import { notify } from "@/services/workspace";
 export type FileEntry = Data["files"][number];
@@ -18,7 +18,7 @@ export function readFile(file: File): Promise<FileEntry> {
 }
 export function Attachment({ file: f }: { file: FileEntry }) {
   return (
-    <div className="stack">
+    <div className="attachment">
       {f.type.startsWith("image/") && (
         <div
           role="img"
@@ -35,7 +35,7 @@ export function Attachment({ file: f }: { file: FileEntry }) {
       {f.type.startsWith("audio/") && (
         <audio className="max-w-full" controls src={f.data} />
       )}
-      <a download={f.title} href={f.data} className="row violet">
+      <a download={f.title} href={f.data} className="a-c cut">
         <Paperclip />
         {f.title}
       </a>
@@ -108,7 +108,8 @@ export function Recorder({
   return (
     <button
       type="button"
-      className={active ? "rose recording" : ""}
+      className="a-c"
+      aria-pressed={active}
       onClick={start}
       disabled={!enabled || pending}
       title={enabled ? "Record locally" : "Microphone disabled in Settings"}

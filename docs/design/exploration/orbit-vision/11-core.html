@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" /><meta name="viewport" content="width=1200" />
+<title>11 Core · ORBIT vision</title>
+<link rel="icon" href="data:," /><link rel="stylesheet" href="shared/base.css" /><link rel="stylesheet" href="shared/kit.css" />
+<style>
+/* The time wheel is the frame, its well is where the grains answer. Slabs left are what to do, glass right is what to know. */
+#w { position: absolute; inset: 0; width: 100%; height: 100%; }
+header { position: absolute; left: 44px; top: 34px; } #nav { position: absolute; left: 44px; bottom: 38px; }
+.col { position: absolute; top: 50%; translate: 0 -50%; width: clamp(204px, 18.6vw, 330px); display: flex; flex-direction: column; gap: 13px; } .col.l { left: 44px; } .col.r { right: 44px; }
+.col .slab { width: 100%; padding: 17px 19px; display: flex; justify-content: space-between; align-items: center; gap: 12px; } .col .slab .t { text-align: left; } .slab.now .s { color: var(--now); }
+.col .glass { width: 100%; padding: 15px 20px 17px; position: relative; } .glass.on .n { color: #fff; } .glass:not(.on) .n { color: var(--tx); }
+#well { position: absolute; left: 50%; top: 50%; translate: -50% -50%; text-align: center; pointer-events: none; display: flex; flex-direction: column; justify-content: space-between; } #well .t { font-size: 18px; } #well .s { font-size: 15px; }
+#ask { position: absolute; right: 44px; bottom: 26px; display: flex; align-items: center; gap: 12px; padding: 13px 20px; font-size: 15px; color: var(--hi); border-radius: 30px; }
+</style>
+</head>
+<body data-ref="11">
+<main class="stage" id="st">
+  <canvas id="w" aria-label="24-hour wheel of time blocks"></canvas>
+  <header><h1 class="t">Tuesday, 22 December</h1><p class="s">14:20</p></header>
+  <div class="col l" id="l"></div><div class="col r" id="r"></div>
+  <canvas class="fx" id="f" aria-hidden="true"></canvas><div class="labs" id="lab" aria-hidden="true"></div>
+  <div id="well" role="status"><div class="t"></div><div class="s"></div></div>
+  <nav id="nav"></nav><button id="ask" class="glass lit" data-h="2" data-s="ask">Ask ORBIT</button>
+</main>
+<script src="shared/icons.js"></script><script src="shared/orbit.js"></script><script src="shared/kit.js"></script>
+<script>
+const { $, $$, tasks, money: M } = O, st = $("#st"), cv = $("#w"), x = cv.getContext("2d"), S = O.fit(cv), L = K.light(st); K.nav($("#nav"));
+$("#l").innerHTML = [O.current, ...O.next].map((t) => `<button class="slab lit ${t === O.current ? "now" : ""}" data-h="${t.urgency}" data-b="${t.urgency}" data-s="${t.id}"><span class="t">${t.title}</span><span class="s">${O.clock(t.s)}</span></button>`).join("");
+$("#r").innerHTML = [["free", O.dur(O.free), "unplanned before 22:30"], ["money", O.eur(M.left), "left this month"], ["week", "Thu 10:30", "strongest hour this week"], ["goals", "3 books", "to the closest goal"]].map(([k, v, s]) => `<button class="glass lit" data-h="2" data-b="2" data-s="${k}"><span class="n" style="display:block">${v}</span><span class="s">${s}</span></button>`).join("");
+$("#ask").innerHTML = O.ic("mic") + "<span>Ask ORBIT</span>";
+const F = K.field($("#f")); F.track(st); F.push = 0.5; let g = {}, sel = O.current.id, hover = null, W = {};
+const geo = () => { const R = Math.min(S.h * 0.455, S.w * 0.255); W = { cx: S.w / 2, cy: S.h / 2, R }; const inn = R * (1 - 0.055 * 1.9 - 0.15); Object.assign(W, { inn, r1: R * 0.945, r0: R * 0.795 }); Object.assign($("#well").style, { width: inn * 1.3 + "px", height: inn * 1.34 + "px" }); g = { x: W.cx - inn * 0.66, y: W.cy - inn * 0.34, w: inn * 1.32, h: inn * 0.68 }; };
+const sub = {
+  free: () => ["Still yours today", "after five planned blocks", K.g.text(g, O.dur(O.free))], money: () => ["December spending", `${O.eur(M.under)} under pace, ${O.eur(M.perDay)} a day left`, K.g.money(g, { labels: false })],
+  week: () => ["Focus this week", "Thursday morning is open. Protect it?", K.g.terrain({ ...g, y: g.y - g.h * 0.05, h: g.h * 1.1 }, "focus", { labels: false })], goals: () => ["Four goals", "Reading closes this month", K.g.goals(g)],
+  ask: () => ["Listening", "Voice is simulated in this reference", K.g.sphere({ x: W.cx - W.inn, y: W.cy - W.inn, w: W.inn * 2, h: W.inn * 2 }, 0.27)],
+};
+function show(k, instant) {
+  sel = k; const t = tasks.find((q) => q.id === k), [a, b, d] = t ? [t.title, t.done ? `Done, ${O.clock(t.s)} to ${O.clock(t.e)}` : t === O.current ? `left, until ${O.clock(t.e)}` : `starts in ${O.dur(t.s - O.now)}, takes ${O.dur(t.e - t.s)}`, K.g.text(g, t === O.current ? O.dur(t.e - O.now) : O.clock(t.s), 1)] : sub[k]();
+  $("#well .t").textContent = a; $("#well .s").textContent = b; F.center = { x: W.cx, y: W.cy }; F.spin = k === "ask" ? 1 : 0; F.sr = d.rad || 200; K.labels($("#lab"), d.labels || []); F.show(k === "ask" ? d.at : K.g.mix([3, d], [2, K.g.halo(W.cx, W.cy, W.inn * 0.8, W.inn * 0.98)]).at, instant);
+  $$("[data-s]").forEach((e) => { const on = e.dataset.s === k; e.classList.toggle("on", on); if (e.dataset.b) e.dataset.h = on ? 7 : e.dataset.b; });
+}
+st.addEventListener("click", (e) => { const b = e.target.closest("[data-s]"); if (b) return show(b.dataset.s); if (hover) show(hover); });
+cv.addEventListener("pointermove", (e) => { const r = st.getBoundingClientRect(), t = K.taskAt(e.clientX - r.left, e.clientY - r.top, W); hover = t && t.id; cv.style.cursor = t ? "pointer" : ""; }); cv.addEventListener("pointerleave", () => (hover = null));
+L.scan(); document.fonts.load("300 230px Outfit").then(() => { geo(); show(sel); let q; new ResizeObserver(() => { clearTimeout(q); q = setTimeout(() => { geo(); show(sel, true); }, 120); }).observe(st); });
+O.loop((t, dt) => { geo(); L.tick(t, dt); x.setTransform(S.d, 0, 0, S.d, 0, 0); x.clearRect(0, 0, S.w, S.h); K.wheel(x, { ...W, L, dpr: S.d, sel, hover }); [[0, "00:00"], [360, "06:00"], [720, "12:00"], [1080, "18:00"]].forEach(([m, n]) => { const a = K.angle(m), d = W.inn - 24; x.fillStyle = "#9a9790"; x.font = "400 13px Outfit"; x.textAlign = "center"; x.textBaseline = "middle"; x.fillText(n, W.cx + Math.cos(a) * (d - (m % 720 ? 8 : 0)), W.cy + Math.sin(a) * d); }); F.tick(t, dt); });
+</script>
+</body>
+</html>

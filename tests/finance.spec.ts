@@ -7,8 +7,8 @@ test("parse exact signed cents", () => {
 test("CSV preview detects duplicates and updates expenses", async ({
   page: p,
 }) => {
-  await p.goto("/finance");
-  await p.getByLabel("Month", { exact: true }).fill("2030-04");
+  await p.clock.install({ time: new Date("2030-04-10T12:00:00Z") });
+  await p.goto("/finance?tab=3&still");
   await p.getByText("Import CSV", { exact: true }).click();
   await p.getByLabel("CSV file").setInputFiles({
     name: "expenses.csv",
@@ -19,7 +19,8 @@ test("CSV preview detects duplicates and updates expenses", async ({
   });
   await expect(p.getByText("Duplicate")).toBeVisible();
   await p.getByText("Import 1 transactions").click();
-  await expect(p.getByText("$123.45", { exact: true }).first()).toBeVisible();
-  await p.getByText("Transactions", { exact: true }).first().click();
-  await expect(p.getByText("Art shop")).toBeVisible();
+  await p.getByRole("dialog").getByLabel("Close").click();
+  await expect(p.locator('input[value="Art shop"]').first()).toBeVisible();
+  await p.reload();
+  await expect(p.locator('input[value="Art shop"]')).toHaveCount(1);
 });

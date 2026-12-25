@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" /><meta name="viewport" content="width=1200" />
+<title>12 Strata · ORBIT vision</title>
+<link rel="icon" href="data:," /><link rel="stylesheet" href="shared/base.css" /><link rel="stylesheet" href="shared/kit.css" />
+<style>
+/* Smoke panes in front of standing graphite. One body of grains travels from pane to pane and becomes each diagram. */
+#wall { position: absolute; inset: 0; } #wall i { position: absolute; background: linear-gradient(#26272a, #18191b); }
+.pane { position: absolute; left: 50%; top: 50%; border-radius: 26px; transform-origin: 50% 50%; will-change: transform, opacity; } .pane .tab { position: absolute; inset: 0; width: 100%; padding: 8px 28px; display: flex; justify-content: flex-end; align-items: flex-start; font-size: calc(16px / var(--k, 1)); color: var(--hi); border-radius: inherit; }
+.pane .head { position: absolute; left: 36px; right: 36px; top: 28px; } .pane .foot { position: absolute; left: 36px; right: 36px; bottom: 26px; display: flex; justify-content: space-between; align-items: center; gap: 24px; font-size: 16px; } .pane h2 { font-size: 20px; font-weight: 400; color: var(--hi); } .pane .head, .pane .foot { transition: opacity .3s; } .pane:not(.front) .head, .pane:not(.front) .foot { opacity: 0; visibility: hidden; } .pane.front .tab { opacity: 0; pointer-events: none; }
+.foot p { max-width: 46ch; } .foot div { display: flex; gap: 6px; white-space: nowrap; }
+#now { position: absolute; right: 36px; top: 50%; translate: 0 -50%; width: 36%; } #now .n { font-size: clamp(50px, 4.9vw, 78px); font-weight: 250; letter-spacing: -.045em; } .pane:not(.front) #now { visibility: hidden; }
+#rail { position: absolute; left: 44px; top: 50%; translate: 0 -50%; z-index: 60; display: flex; flex-direction: column; } #rail button { display: flex; align-items: center; gap: 13px; padding: 9px 0; font-size: 15.5px; color: var(--mu); transition: color .3s; } #rail button::before { content: ""; height: 1.5px; width: calc(30px - var(--i) * 5px); background: currentColor; transition: width .4s; } #rail button:hover, #rail .on { color: var(--hi); } #rail .on::before { width: 46px; }
+header { position: absolute; left: 44px; top: 34px; } #nav { position: absolute; left: 44px; bottom: 38px; z-index: 60; }
+.fx, .labs { z-index: 55; } #cap { position: absolute; right: 44px; bottom: 26px; z-index: 60; width: min(400px, 34vw); height: 54px; border-radius: 27px; display: flex; align-items: center; gap: 14px; padding: 0 20px; color: var(--hi); } #cap input { flex: 1; min-width: 0; } #cap input::placeholder { color: #aaa69f; }
+</style>
+</head>
+<body data-ref="12">
+<main class="stage" id="st">
+  <div id="wall" aria-hidden="true"></div><div id="deck"></div><canvas class="fx" id="f" aria-hidden="true"></canvas><div class="labs" id="lab" aria-hidden="true"></div>
+  <header><h1 class="t">Tuesday, 22 December</h1><p class="s">14:20</p></header><div id="rail" role="tablist" aria-label="Depth"></div><nav id="nav"></nav>
+  <form id="cap" class="glass lit" data-h="2"><input aria-label="Ask ORBIT" placeholder="Ask about today, week, money, goals" /><button aria-label="Ask"></button></form>
+</main>
+<script src="shared/icons.js"></script><script src="shared/orbit.js"></script><script src="shared/kit.js"></script>
+<script>
+const { $, $$, money: M, current: C } = O, st = $("#st"), L = K.light(st); K.nav($("#nav")); $("#cap button").innerHTML = O.ic("up");
+$("#wall").innerHTML = [[-1, 14.4, 66, 3], [15, 9, 80, 6], [25.5, 15, 50, 2], [42, 10, 88, 7], [53.5, 17, 66, 4], [72, 8, 94, 8], [81.5, 14, 74, 5]].map(([l, w, h, z]) => `<i class="lit" data-h="${z}" style="left:${l}%;width:${w}%;height:${h}%;bottom:-2%"></i>`).join("");
+const P = [
+  ["Now", C.title, C.area, "Then half an hour of air before you call Mom.", "Add 15 minutes", (r) => K.g.wheel({ x: r.x - 6, y: r.y + 24, w: r.w * 0.5, h: r.h - 40 })],
+  ["Today", "Energy and plan", O.dur(O.free) + " unplanned", "Your second peak is at 17:20, and reading is sitting on it.", "Swap with something harder", (r) => K.g.energy({ ...r, y: r.y + 30, h: r.h - 60 })],
+  ["This week", "Focus this week", "Planned from Wednesday on", "Thursday morning is your summit, and nothing is booked over it.", "Protect Thursday", (r) => K.g.terrain({ x: r.x + 10, y: r.y - 10, w: r.w - 40, h: r.h - 14 }, "focus")],
+  ["Money", "December spending", O.eur(M.under) + " under pace", `${O.eur(M.left)} left. ${O.eur(M.perDay)} a day keeps you there until the 31st.`, "Open Money Flow", (r) => K.g.money({ ...r, y: r.y + 10, h: r.h - 40 })],
+  ["This year", "Goals", "Four in motion", "Reading closes this month. The marathon is the one losing ground.", "Plan two runs", (r) => K.g.goals({ x: r.x + 230, y: r.y, w: r.w - 260, h: r.h - 10 })],
+];
+$("#deck").innerHTML = P.map(([n, h, m, f, b], i) => `<section class="pane glass lit" data-h="6" data-i="${i}" aria-label="${n}"><button class="tab" data-go="${i}">${n}</button><div class="head row"><h2>${h}</h2><span class="s">${m}</span></div>${i ? "" : `<div id="now" style="position:absolute"><div class="n">${O.dur(C.e - O.now)}</div><p style="font-size:17px;margin-top:10px">left, until ${O.clock(C.e)}</p></div>`}${i === 4 ? `<div style="position:absolute" id="gn"></div>` : ""}<div class="foot"><p>${f}</p><div><button class="btn" data-demo="${b}">${b}</button></div></div></section>`).join("");
+$("#rail").innerHTML = P.map(([n], i) => `<button role="tab" data-go="${i}" style="--i:${i}">${n}</button>`).join("");
+const F = K.field($("#f")), els = $$(".pane"); F.track(st); let at = O.reduced ? 0 : -1.2, want = +(new URLSearchParams(location.search).get("d") || 0), m = { x: 0, y: 0 }, s = { x: 0, y: 0 }, lock = 0, box = {};
+const geo = () => { const W = st.clientWidth, H = st.clientHeight, w = Math.min(980, W * 0.64), h = Math.min(600, H * 0.66); box = { W, H, w, h, x: W / 2 - w / 2 + W * 0.01, y: H / 2 - h / 2 + H * 0.03 }; els.forEach((e) => Object.assign(e.style, { width: w + "px", height: h + "px", marginLeft: -w / 2 + "px", marginTop: -h / 2 + "px" })); };
+function go(i, instant) {
+  want = O.clamp(i, 0, 4); els.forEach((e, k) => { e.classList.toggle("front", k === want); e.setAttribute("aria-hidden", k < want); }); $$("#rail button").forEach((b, k) => { b.classList.toggle("on", k === want); b.setAttribute("aria-selected", k === want); });
+  const r = { x: box.x + 44, y: box.y + 84, w: box.w - 88, h: box.h - 176 }, d = P[want][5](r); K.labels($("#lab"), (d.labels || []).concat(want === 4 ? O.goals.map((g, k) => [box.x + 140, r.y + ((k + 0.62) / 4) * (r.h - 10) - 11, g.t, 1]) : [])); F.show(d.at, instant);
+}
+geo(); L.scan(); document.fonts.ready.then(() => go(want)); let q; new ResizeObserver(() => { clearTimeout(q); q = setTimeout(() => { geo(); go(want, true); }, 120); }).observe(st);
+st.addEventListener("click", (e) => { const b = e.target.closest("[data-go]"); b && go(+b.dataset.go); });
+st.addEventListener("wheel", (e) => { const n = performance.now(); if (n < lock || Math.abs(e.deltaY) < 8) return; lock = n + 460; const w = O.clamp(want + Math.sign(e.deltaY), 0, 4); w !== want && go(w); }, { passive: true });
+addEventListener("keydown", (e) => { if (e.target.tagName === "INPUT") return; const d = /ArrowDown|ArrowRight/.test(e.key) ? 1 : /ArrowUp|ArrowLeft/.test(e.key) ? -1 : 0, w = O.clamp(want + d, 0, 4); if (w !== want) go(w); });
+st.addEventListener("pointermove", (e) => { const r = st.getBoundingClientRect(); m = { x: (e.clientX - r.left) / r.width - 0.5, y: (e.clientY - r.top) / r.height - 0.5 }; });
+$("#cap").onsubmit = (e) => { e.preventDefault(); const i = $("#cap input"), k = [/now/, /today|energy|plan/, /week|focus|best/, /money|spen|december/, /goal|year|book/].findIndex((r) => r.test(i.value.toLowerCase())); k >= 0 ? go(k) : O.toast("Try today, week, money or goals"); i.value = ""; };
+O.loop((t, dt) => {
+  at = O.to(at, want, 5, dt); s.x = O.to(s.x, m.x, 4, dt); s.y = O.to(s.y, m.y, 4, dt); const { W, H } = box;
+  els.forEach((e, i) => { const z = i - at, k = z >= 0 ? 1 / (1 + z * 0.1) : 1 - z * 0.4, par = (26 / (1 + Math.max(0, z))) * (z < 0 ? 1.8 : 1), X = (z >= 0 ? z * W * 0.05 + (1 - k) * W * 0.12 : z * W * 0.22) + W * 0.01 - s.x * par, Y = (z >= 0 ? -z * H * 0.064 : -z * H * 0.2) + H * 0.03 - s.y * par; e.style.transform = `translate3d(${X}px,${Y}px,0) scale(${k})`; e.style.setProperty("--k", Math.min(1, k)); e.style.opacity = z < 0 ? Math.max(0, 1 + z * 1.9) : z > 3.4 ? Math.max(0, 4.6 - z) : 1; e.style.zIndex = 50 - i; e.style.visibility = z < -0.55 ? "hidden" : ""; });
+  const mv = `translate(${-s.x * 26}px,${-s.y * 26}px)`; $("#f").style.transform = $("#lab").style.transform = mv; $("#wall").style.transform = `translate(${s.x * 14}px,${s.y * 8}px)`; L.tick(t, dt, true); F.tick(t, dt);
+});
+</script>
+</body>
+</html>

@@ -3,7 +3,7 @@
     "id": "n1",
     "title": "Local-first software",
     "tags": ["architecture", "sync"],
-    "body": "Software where the **primary copy** of data lives on the user's device; the network is an optimisation.\n\n- Fast: no round-trip for reads\n- Works offline\n- Ownership stays with the user\n\nThis is why ORBIT treats [[Markdown as source of truth]] and syncs outward. Related: [[CRDTs]].",
+    "body": "Software where the **primary copy** of data lives on the user's device; the network is an optimisation.\n\n- Fast: no round-trip for reads\n- Works offline\n- Ownership stays with the user\n\nThis is why core treats [[Markdown as source of truth]] and syncs outward. Related: [[CRDTs]].",
     "collection": "Programming",
     "drawing": []
   },
@@ -27,7 +27,7 @@
     "id": "n4",
     "title": "Markdown as source of truth",
     "tags": ["obsidian", "architecture"],
-    "body": "Plain files outlive apps. ORBIT reads the Obsidian vault and writes back **only** frontmatter and body.\n\nLinks: [[Local-first software]], [[Zettelkasten principle: atomicity]].",
+    "body": "Plain files outlive apps. core reads the Obsidian vault and writes back **only** frontmatter and body.\n\nLinks: [[Local-first software]], [[Zettelkasten principle: atomicity]].",
     "collection": "Programming",
     "drawing": []
   },

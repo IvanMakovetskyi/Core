@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" /><meta name="viewport" content="width=1200" />
+<title>14 Flow · ORBIT vision</title>
+<link rel="icon" href="data:," /><link rel="stylesheet" href="shared/base.css" /><link rel="stylesheet" href="shared/kit.css" />
+<style>
+/* The daily-use grid. One field of grains fills every slab, and flows across the gaps when you promote a subject. */
+.grid { position: absolute; inset: 34px 44px 38px; display: grid; grid-template-columns: repeat(24, 1fr); grid-template-rows: repeat(16, 1fr); gap: 15px; }
+#mono { grid-column: 1 / span 8; grid-row: 1 / span 16; } #mono > div { position: absolute; left: 28px; right: 28px; } #wh { position: absolute; left: 0; right: 0; top: 78px; width: 100%; }
+#hub { position: absolute; display: grid; place-content: center; text-align: center; pointer-events: none; }
+#big { grid-column: 9 / span 16; grid-row: 1 / span 9; } #big .head { position: absolute; left: 28px; right: 28px; top: 22px; }
+#bn { white-space: nowrap; } #big h2 { font-size: 24px; font-weight: 300; letter-spacing: -.02em; line-height: 1.2; color: var(--hi); max-width: 34ch; }
+.sm { grid-row: 10 / span 4; width: 100%; height: 100%; } .sm .row { position: absolute; left: 20px; right: 20px; top: 15px; } .sm:hover .t { color: #fff; }
+#strip { grid-column: 9 / span 16; grid-row: 14 / span 3; display: flex; gap: 15px; } #strip .slab { padding: 14px 18px; display: flex; flex-direction: column; justify-content: space-between; } #strip .t { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+#req { position: absolute; bottom: 24px; } #req p { margin: 6px 0 14px; }
+#facts { bottom: 178px; } #facts li { display: flex; justify-content: space-between; padding: 9px 0; border-top: 1px solid rgba(255, 243, 226, .09); } #facts b { font-weight: 400; color: var(--hi); }
+@media (max-height: 850px) { #facts { display: none; } }
+#nav { position: absolute; left: 28px; top: 26px; right: 28px; justify-content: space-between; gap: 0; }
+@media (max-height: 780px) { #req p { display: none; } #req .t { margin-bottom: 12px; } }
+</style>
+</head>
+<body data-ref="14">
+<main class="stage" id="st">
+  <div class="grid">
+    <section class="slab lit" id="mono" data-h="5"><nav id="nav"></nav><canvas id="wh" aria-label="24-hour wheel of time blocks"></canvas><div id="hub"></div><div id="facts"><ul><li><span>Slept</span><b id="sl"></b></li><li><span>To sort</span><b id="ib"></b></li><li><span>To recall</span><b id="rc"></b></li></ul></div><div id="req"></div></section>
+    <section class="slab sunk" id="big" data-h="-1"><div class="head row"><h2 id="say" role="status"></h2><span class="s" id="bn"></span></div></section>
+    <button class="slab lit sm" data-h="2" style="grid-column:9 / span 5"></button><button class="slab lit sm" data-h="2" style="grid-column:14 / span 6"></button><button class="slab lit sm" data-h="2" style="grid-column:20 / span 5"></button>
+    <div id="strip"></div>
+  </div>
+  <canvas class="fx" id="f" aria-hidden="true"></canvas><div class="labs" id="lab" aria-hidden="true"></div>
+</main>
+<script src="shared/icons.js"></script><script src="shared/orbit.js"></script><script src="shared/kit.js"></script>
+<script>
+const { $, $$, tasks, money: M } = O, st = $("#st"), L = K.light(st), wc = $("#wh"), x = wc.getContext("2d"), F = K.field($("#f"), 56000); F.track(st); F.speed = 2; F.push = 0.3; K.nav($("#nav"));
+$("#strip").innerHTML = O.next.map((t) => `<button class="slab lit" data-h="${t.urgency}" data-b="${t.urgency}" data-t="${t.id}" style="flex:${60 + (t.e - t.s)} 1 0"><span class="t">${innerWidth < 1300 ? t.short : t.title}</span><span class="s">${O.clock(t.s)}, ${O.dur(t.e - t.s)}</span></button>`).join("");
+const V = {
+  day: ["Today", O.dur(O.free) + " open", "Your second peak is at 17:20, and reading is sitting on it.", (r, big) => K.g.energy(r, { labels: big })],
+  week: ["Week", "Thu 10:30", "Thursday morning is your summit, and nothing is booked over it.", (r, big) => (big ? K.g.terrain({ x: r.x + 6, y: r.y - r.h * 0.1, w: r.w - 40, h: r.h * 1.08 }, "focus") : K.g.heat(r, "focus", { labels: false }))],
+  money: ["December", O.eur(M.left) + " left", `${O.eur(M.under)} under pace, with ${O.eur(M.perDay)} a day until the 31st.`, (r, big) => K.g.money(r, { labels: big })],
+  goals: ["Goals", "4 moving", "Reading closes this month. The marathon is losing ground.", (r, big) => { if (!big) { const d = K.g.goals(r); return { at: d.at }; } const q = { ...r, x: r.x + 210, w: r.w - 230 }, d = K.g.goals(q); return { at: d.at, labels: d.labels.concat(O.goals.map((g, k) => [r.x + 96, r.y + ((k + 0.62) / 4) * r.h - 11, g.t, 1])) }; }],
+};
+$("#sl").textContent = O.dur(O.sleep); $("#ib").textContent = O.inbox; $("#rc").textContent = O.recall;
+let big = new URLSearchParams(location.search).get("big") || "day", order = Object.keys(V).filter((k) => k !== big), sel = O.current.id, hover = null, WS = O.fit(wc), W = {};
+function geo() { const m = $("#mono"), h = m.clientHeight, w = m.clientWidth, R = Math.min(w / 2 - 22, (h - 78 - 190) / 2); wc.style.height = R * 2 + 100 + "px"; const inn = R * 0.745; W = { cx: w / 2, cy: R + 12, R, inn, r1: R * 0.945, r0: R * 0.795 }; Object.assign($("#hub").style, { left: w / 2 - inn + "px", top: 78 + W.cy - inn + "px", width: inn * 2 + "px", height: inn * 2 + "px", right: "auto" }); }
+function flow(instant) {
+  const b = K.rect($("#big"), st), sm = $$(".sm"); $("#bn").textContent = V[big][1]; K.say($("#say"), V[big][2]); sm.forEach((e, i) => { e.dataset.v = order[i]; e.innerHTML = `<span class="row"><span class="t">${V[order[i]][0]}</span><span class="s">${V[order[i]][1]}</span></span>`; e.setAttribute("aria-label", "Show " + V[order[i]][0]); });
+  const B = V[big][3]({ x: b.x + 34, y: b.y + 104, w: b.w - 68, h: b.h - 148 }, true), parts = sm.map((e, i) => { const r = K.rect(e, st); return [1, V[order[i]][3]({ x: r.x + 20, y: r.y + 48, w: r.w - 40, h: r.h - 66 }, false)]; }); K.labels($("#lab"), B.labels || []); F.show(K.g.mix([5.5, B], ...parts).at, instant);
+}
+function task(id) { sel = id; const t = tasks.find((k) => k.id === id), now = t === O.current; $("#hub").innerHTML = `<div class="s" style="max-width:${W.inn * 1.4}px">${t.title}</div><div class="n" style="font-size:${Math.max(38, W.inn * 0.44)}px;font-weight:250;margin:6px 0">${now ? O.dur(t.e - O.now) : O.clock(t.s)}</div><div class="s">${now ? "left, until " + O.clock(t.e) : t.done ? "Done" : "in " + O.dur(t.s - O.now)}</div>`; $$("#strip button").forEach((e) => (e.dataset.h = e.dataset.t === id ? 8 : e.dataset.b)); if (O.reduced) O.kick(); }
+$("#req").innerHTML = `<div class="t">Move the weekly review to 21:00?</div><p class="s">Dinner gets half an hour of air.</p><button class="btn" data-ok="Moved to 21:00 (demo)">Approve</button><button class="btn q" data-ok="Left alone">Not now</button>`;
+st.addEventListener("click", (e) => { const v = e.target.closest("[data-v]"), t = e.target.closest("[data-t]"), ok = e.target.closest("[data-ok]"); if (v) { const k = v.dataset.v; order = order.map((o) => (o === k ? big : o)); big = k; flow(); } if (t) task(sel === t.dataset.t ? O.current.id : t.dataset.t); if (ok) { O.toast(ok.dataset.ok); $("#req").innerHTML = `<div class="t">Nothing needs you</div><p class="s">I will ask again only if the evening gets tight.</p>`; } });
+wc.addEventListener("pointermove", (e) => { const r = wc.getBoundingClientRect(), t = K.taskAt(e.clientX - r.left, e.clientY - r.top, W); hover = t && t.id; wc.style.cursor = t ? "pointer" : ""; }); wc.addEventListener("pointerleave", () => (hover = null)); wc.addEventListener("click", () => hover && task(hover));
+geo(); task(sel); L.scan(); document.fonts.ready.then(() => flow()); let q; new ResizeObserver(() => { clearTimeout(q); q = setTimeout(() => { geo(); task(sel); flow(true); }, 120); }).observe(st);
+O.loop((t, dt) => { L.tick(t, dt); const r = K.rect(wc, st); x.setTransform(WS.d, 0, 0, WS.d, 0, 0); x.clearRect(0, 0, WS.w, WS.h); K.wheel(x, { ...W, L: { x: L.x - r.x, y: L.y - r.y }, dpr: WS.d, sel, hover }); F.tick(t, dt); });
+</script>
+</body>
+</html>

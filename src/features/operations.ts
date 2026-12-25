@@ -11,21 +11,6 @@ import {
 } from "@/services/model";
 import { change } from "@/services/workspace";
 import { timedTasks } from "./calendar/planner";
-import { create } from "zustand";
-type Editor = {
-  kind: "task" | "event" | "reminder" | "capture";
-  id?: string;
-  date?: string;
-  area?: string;
-};
-export const useEditor = create<{ editor?: Editor }>(() => ({}));
-export const openEditor = (
-  kind: Editor["kind"],
-  id?: string,
-  date?: string,
-  area?: string,
-) => useEditor.setState({ editor: { kind, id, date, area } });
-export const closeEditor = () => useEditor.setState({ editor: undefined });
 export const blocked = (d: Data, t: Task) =>
   t.dependencies.some((id) => d.tasks.some((a) => a.id === id && !a.done));
 export const urgent = (t: Task, today: string) =>

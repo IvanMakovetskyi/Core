@@ -1,0 +1,28 @@
+/* 6 to 10. Where a category shows. --cc is the full colour for small marks, --cs the same colour for a surface. How strong a surface is depends on the rule, see look.js */
+[data-k="0"] { --cc: var(--c0); --cs: var(--s0); } [data-k="1"] { --cc: var(--c1); --cs: var(--s1); } [data-k="2"] { --cc: var(--c2); --cs: var(--s2); }
+[data-k="3"] { --cc: var(--c3); --cs: var(--s3); } [data-k="4"] { --cc: var(--c4); --cs: var(--s4); } [data-k="5"] { --cc: var(--c5); --cs: var(--s5); }
+/* rows and cards: one edge at the left, always in the same place */
+[data-rule][data-motion] .pg :is(.tr, .r2, .k, .k2, .e0, .ev, .a-dr, .b-plan, .b-eff)[data-k] { background-image: linear-gradient(90deg, var(--cc) 3px, #0000 3px), linear-gradient(90deg, var(--cs), var(--cs)); background-repeat: no-repeat; }
+[data-rule] .pg .ves[data-k] { box-shadow: 0 10px 22px #0008, inset 0 3px 0 var(--cc), inset 0 0 0 1px rgba(var(--warm), 0.09); }
+[data-rule][data-motion] .pg :is(.tr, .r2)[data-k] { background-size: 3px 56%, 100% 100%; background-position: 0 50%, 0 0; background-image: linear-gradient(var(--cc), var(--cc)), linear-gradient(90deg, var(--cs), #0000 46%); }
+[data-rule] .pg .pt[data-k]::before { background: var(--cc); }
+[data-rule] .pg .pt7[data-k] svg { color: var(--cc); }
+/* a pressed thing gives way at once, before anything else happens */
+[data-rule] .app :is(.bar nav a, .bar .mid button, .vsw button, .a-c, .gb, .ves, .is9 button) { transition: scale 0.16s var(--e), background 0.2s, color 0.2s; }
+[data-rule] .app :is(.bar nav a, .bar .mid button, .vsw button, .a-c, .gb, .ves, .is9 button):active { scale: 0.955; transition-duration: 0.04s; }
+/* Frame and content, Larger is quieter: the surface to look at first is lit in cream, colour in the page is left to the records */
+:is([data-rule="frame"], [data-rule="size"]) .pg { --key: #fffaf0; --kr: 236, 230, 219; }
+:is([data-rule="frame"], [data-rule="size"], [data-rule="one"]) .pg { --at: #ece6db; --ar: 236, 230, 219; }
+/* the ride */
+.prt9 { position: absolute; inset: 0; z-index: 5; pointer-events: none; } .prt9 canvas { position: absolute; }
+.slb9 { position: absolute; z-index: 1; pointer-events: none; border-radius: 16px; background: linear-gradient(160deg, #28292c, #1b1c1f); box-shadow: 0 16px 30px #0007, inset 0 1px 0 rgba(var(--warm), 0.14); }
+.slb9.big { transform-origin: 0 0; background: linear-gradient(160deg, #303136, #1b1c1f); box-shadow: 0 30px 60px #000c, inset 0 2px 0 rgba(var(--ar), 0.8); }
+/* the name of a page opens at once and fades in, so the icons beside it step aside in one move */
+[data-rule] .bar nav a > span { transition: grid-template-columns 0.2s cubic-bezier(0.2, 0.9, 0.3, 1), max-width 0.2s cubic-bezier(0.2, 0.9, 0.3, 1), opacity 0.16s; }
+/* narrow days of the week: only colour and place are left to tell what a block is */
+[data-rule][data-motion] .pg .dy2:not(.op) .e0[data-k]:not(.deadline) { background: linear-gradient(90deg, var(--cc) 3px, #0000 3px), color-mix(in srgb, var(--cc) var(--mx, 34%), #2c2d31); }
+[data-rule="marks"] { --mx: 0%; } [data-rule="size"] { --mx: 20%; }
+/* which colour is which, wherever categories stand in one picture */
+.pg .lg9 { display: flex; align-items: center; gap: 0 2px; margin: -6px 0; white-space: nowrap; } .lg9 b { font-weight: 400; color: #fff; margin-right: 10px; } @media (max-width: 1240px) { .lg9 b { display: none; } .lg9 { margin-left: -8px !important; } }
+.lg9 > span { display: inline-flex; align-items: center; gap: 7px; min-height: 30px; padding: 0 9px 0 8px; border-radius: 8px; color: #cfcac1; font-size: 15px; cursor: default; }
+.lg9 > span:hover { background: rgba(var(--warm), 0.07); color: #fff; } .lg9 svg { width: 17px; height: 17px; color: var(--cc); }

@@ -1,4 +1,4 @@
-import { routes } from "@/components/routes";
+import { pages } from "@/components/graphite/routes";
 import {
   entity,
   matches,
@@ -75,9 +75,7 @@ export const registry: Record<string, Tool> = {
     pattern: /^open (.+)$/i,
     permission: "navigate",
     run(d, arg, go) {
-      const r = routes.find(
-        (r) => matches(r.name, arg) || matches(r.path, arg),
-      );
+      const r = pages.find((r) => matches(r.name, arg) || matches(r.path, arg));
       if (!r) return "Unknown page";
       go(r.path);
       return "Opened " + r.name;
@@ -97,32 +95,35 @@ export function run(
 ) {
   const parsed = parse(command);
   let result = "Unknown command. Use one of the local examples.";
-  const saved = change((d) => {
-    if (approval) {
-      const item = d.pending.find(
-        (p) => p.id === approval && p.detail === command,
-      );
-      if (!item) throw Error("Action already handled");
-      remove(d.pending, approval);
-    }
-    if (parsed) {
-      const { name, tool, arg } = parsed;
-      if (
-        (tool.permission === "read" && !d.settings.read) ||
-        (tool.permission === "write" && d.settings.write === "Deny")
-      )
-        result = "Blocked by your permissions.";
-      else if (
-        tool.permission === "write" &&
-        d.settings.write === "Ask" &&
-        !approval
-      ) {
-        d.pending.unshift({ ...entity(name), detail: command });
-        result = "Pending approval in JARVIS";
-      } else result = tool.run(d, arg, go);
-      d.activity.unshift({ ...entity(name), detail: result });
-    }
-    d.messages.push({ ...entity(command), detail: result });
-  });
+  const saved = change(
+    (d) => {
+      if (approval) {
+        const item = d.pending.find(
+          (p) => p.id === approval && p.detail === command,
+        );
+        if (!item) throw Error("Action already handled");
+        remove(d.pending, approval);
+      }
+      if (parsed) {
+        const { name, tool, arg } = parsed;
+        if (
+          (tool.permission === "read" && !d.settings.read) ||
+          (tool.permission === "write" && d.settings.write === "Deny")
+        )
+          result = "Blocked by your permissions.";
+        else if (
+          tool.permission === "write" &&
+          d.settings.write === "Ask" &&
+          !approval
+        ) {
+          d.pending.unshift({ ...entity(name), detail: command });
+          result = "Pending approval in JARVIS";
+        } else result = tool.run(d, arg, go);
+        d.activity.unshift({ ...entity(name), detail: result });
+      }
+      d.messages.push({ ...entity(command), detail: result });
+    },
+    approval ? "Approved " + command : "",
+  );
   if (saved) notify(result.split("\n")[0]);
 }

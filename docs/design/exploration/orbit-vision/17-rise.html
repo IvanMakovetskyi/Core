@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" /><meta name="viewport" content="width=1200" />
+<title>17 Rise · ORBIT vision</title>
+<link rel="icon" href="data:," /><link rel="stylesheet" href="shared/base.css" /><link rel="stylesheet" href="shared/kit.css" /><link rel="stylesheet" href="shared/ux.css" />
+<style>
+:root { --uy: calc(71vh - 92px); }
+/* The day is the ground. Turn it, or stand it up as a column. Stats fill the sky. Start typing anywhere to capture. */
+header { position: absolute; left: 44px; top: 32px; z-index: 5; } #nav { position: absolute; right: 44px; top: 38px; gap: 12px; font-size: 16px; }
+#row { position: absolute; left: 50%; top: 18px; translate: -50% 0; display: flex; z-index: 5; } #row button { padding: 10px 20px 12px; min-width: 128px; text-align: center; border-radius: 12px; display: flex; flex-direction: column; gap: 2px; } #row .n { font-size: 27px; color: var(--tx); transition: color .2s; } #row button:hover { background: rgba(var(--warm), .06); } #row .on { background: rgba(var(--warm), .1); } #row .on .n, #row button:hover .n { color: #fff; }
+.head { position: absolute; text-align: center; z-index: 6; transition: opacity .25s; } .head h2 { font-size: 22px; font-weight: 300; line-height: 1.28; color: var(--hi); min-height: 28px; } .ctl { display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; margin-top: 12px; } .ctl .act { min-height: 52px; } .wr .head { opacity: 0; pointer-events: none; }
+.gl { position: absolute; width: 268px; padding: 18px 20px; z-index: 6; transition: top .6s cubic-bezier(.3, .9, .3, 1), left .6s cubic-bezier(.3, .9, .3, 1); } #later .tray { flex-direction: column; margin-top: 12px; } #later .b { justify-content: space-between; } #ask p { margin: 6px 0 16px; }
+#cap { position: absolute; z-index: 7; display: none; } .wr #cap { display: block; animation: pop .3s; } #cap .in { text-align: center; font-size: clamp(30px, 3vw, 46px); font-weight: 250; letter-spacing: -.03em; min-height: 74px; } #cap .ty { justify-content: center; margin: 8px 0 12px; } #cap .ft { justify-content: center; flex-wrap: wrap; } #cap .rs { flex: 0 0 100% !important; text-align: center; font-size: 16px; color: var(--tx); margin-bottom: 8px; }
+#top { position: absolute; left: 50%; translate: -50% 0; text-align: center; pointer-events: none; transition: opacity .3s; } #top b { display: block; font-size: 50px; font-weight: 250; line-height: 1.05; letter-spacing: -.045em; color: var(--hi); }
+#ft { position: absolute; right: 44px; bottom: calc(29% + 24px); z-index: 6; display: flex; flex-direction: column; gap: 12px; align-items: flex-end; transition: bottom .6s cubic-bezier(.3, .9, .3, 1); } .dk #ft { bottom: 26px; flex-direction: row; } #go { min-height: 52px; } #back { position: absolute; left: 44px; bottom: calc(29% + 24px); z-index: 6; min-height: 52px; color: var(--now); transition: opacity .3s; } #back.off { opacity: 0; pointer-events: none; }
+@media (max-width: 1300px) { #row button { min-width: 88px; padding: 10px 8px; } #row .n { font-size: 21px; } .gl { width: 226px; padding: 14px 16px; } #nav { gap: 8px; font-size: 14px; } .seg2 button { padding: 0 12px; } .head h2 { font-size: 19px; } }
+@media (max-height: 780px) { #top b { font-size: 36px; } }
+</style>
+</head>
+<body data-ref="17">
+<main class="stage" id="st">
+  <canvas id="w"></canvas><canvas class="fx" id="f" aria-hidden="true"></canvas><div class="labs" id="lab" aria-hidden="true"></div>
+  <header><h1 class="t">Tuesday, 22 December</h1><p class="s">14:20</p></header><div id="row" role="group" aria-label="Quick stats"></div><nav id="nav"></nav>
+  <div class="head"></div><section id="cap" aria-label="Capture"></section>
+  <section class="gl glass lit" id="later" data-h="4" aria-label="Later"><div class="row"><span class="t">Later</span><span class="s">Drag onto the day</span></div><div></div></section>
+  <section class="gl glass lit" id="ask" data-h="4" aria-label="Suggestion"></section>
+  <div id="top" role="status"></div><button class="b" id="back">Back to 14:20</button>
+  <div id="ft"><button class="b pri" id="go"></button><div id="vw" class="sunk" data-h="-1"></div></div>
+</main>
+<script src="shared/icons.js"></script><script src="shared/orbit.js"></script><script src="shared/kit.js"></script><script src="shared/ux.js"></script>
+<script>
+const { $, $$, clamp, mix, clock, dur } = O, st = $("#st"), qs = new URLSearchParams(location.search), L = K.light(st), F = K.field($("#f")); F.track(st); F.speed = 1.6; F.push = 0.5; K.nav($("#nav"));
+let mode = qs.get("view") || "horizon", h = mode === "ring" ? 1 : 0; const dock = () => mode !== "horizon", side = () => (st.clientWidth > 1300 ? 268 : 226);
+let P; P = U.planner($("#w"), { st, L, view: mode === "col" ? "col" : "ring", names: true, labels: false, turnable: true, geo: (S) => {
+  const e = h * h * (3 - 2 * h), R1 = S.w * 0.72, R2 = Math.min(S.w * 0.165, (S.h - 260) / 2), R = Math.exp(mix(Math.log(R1), Math.log(R2), e)), top = mix(S.h * 0.71, S.h * 0.54 - R2, e), T = P ? P.turn : O.now;
+  return { ring: { cx: mix(S.w / 2, R2 + (S.w > 1300 ? 128 : 60), e), cy: top + R, R, band: mix(S.h < 780 ? 62 : 86, R2 * 0.2, e), rim: mix(22, R2 * 0.055, e), rot: -(T / 1440) * Math.PI * 2 * (1 - e), well: e > 0.6, hub: clamp(e * 3 - 2, 0, 1), la: Math.abs(e * 2 - 1) }, col: { x: 108, y: 128, w: clamp(S.w * 0.26, 262, 430), h: S.h - 128 - 104, ppm: 1.4, room: false }, card: P && P.k < 0.5 && e < 0.5 ? (p, w, H) => [p[0] - w / 2, top - H - 14] : null }; } });
+$("#later > div:last-child").id = "tray"; U.tray($("#tray"), P); $("#go").innerHTML = O.ic("plus") + "Write"; $("#go").onclick = () => U.compose();
+$("#row").innerHTML = Object.keys(U.stats).map((k) => `<button data-v="${k}"></button>`).join("");
+const lay = () => { const W = st.clientWidth, H = st.clientHeight, s = side(), d = dock(), l = d ? (P.view === "col" ? 108 + clamp(W * 0.26, 262, 430) + 46 : Math.min(W * 0.165, (H - 260) / 2) * 2 + (W > 1300 ? 256 : 90)) : s + 80, r = W - s - 80, hd = $(".head"); Object.assign(hd.style, { left: l + "px", width: r - l + "px", top: (H < 780 ? 104 : 118) + "px" }); Object.assign($("#later").style, { left: (d ? W - 44 - s : 44) + "px", top: (d ? H * 0.17 + 214 : H * 0.17) + "px" }); Object.assign($("#ask").style, { left: W - 44 - s + "px", top: H * 0.17 + "px" }); st.classList.toggle("dk", d); document.documentElement.style.setProperty("--uy", d ? "calc(100vh - 80px)" : "calc(71vh - 82px)"); document.documentElement.style.setProperty("--ux", d ? (W > 1300 ? "24%" : "30%") : "50%"); const bot = d ? H - 120 : H * 0.71 - 84, y = hd.offsetTop + (Z.key ? hd.offsetHeight : 0) + 26; Object.assign($("#cap").style, { left: l + "px", width: r - l + "px", top: mix(110, bot, 0.5) - 130 + "px" }); $("#top").style.top = H * 0.71 + (H < 780 ? 118 : 158) + "px"; $("#top").style.opacity = d ? 0 : 1; return { x: l + 10, y, w: r - l - 20, h: bot - y - 24 }; };
+/* at rest the grains are the agent; while you write they settle on the horizon like dust */
+const dust = () => { const W = st.clientWidth, H = st.clientHeight, R = W * 0.72, cy = H * 0.71 + R; return { at: (i) => { if (dock()) return [K.R(i, 1) * W, H - 20 + K.R(i, 2) ** 3 * -90, 0, 0.4 * K.R(i, 3)]; const a = -Math.PI / 2 + (K.R(i, 1) - 0.5) * 1.5, q = R + 6 + 46 * K.R(i, 2) ** 4; return [W / 2 + Math.cos(a) * q, cy + Math.sin(a) * q, 0, 0.75 * (1 - K.R(i, 2)) + 0.1]; } }; };
+const Z = U.stage({ st, F, lab: $("#lab"), head: $(".head"), rect: lay, over: (r) => { if (U.draft) return dust(); const s = K.g.sphere(r, 0.4); F.center = { x: s.cx, y: s.cy }; F.sr = s.rad; F.spin = 1; return s; } });
+Z.onShow = (k) => { F.spin = k || U.draft ? 0 : 1; if (!k) $(".head h2").textContent = O.current ? `Quiet until ${clock(O.current.e)}. Ask me, or just start typing.` : "Nothing is running. Just start typing."; row(); };
+const row = () => $$("#row button").forEach((b) => { const s = U.stats[b.dataset.v], on = b.dataset.v === Z.key; b.innerHTML = `<span class="n">${s.v()}</span><span class="s">${s.n}</span>`; b.classList.toggle("on", on); b.setAttribute("aria-pressed", on); b.setAttribute("aria-label", `${s.n}, ${s.v()} ${s.s}`); });
+const show = (k) => { U.draft && U.close(); Z.show(k === Z.key ? null : k); requestAnimationFrame(() => Z.show()); }; $("#row").onclick = (e) => { const b = e.target.closest("button"); b && show(b.dataset.v); };
+const view = (v) => { const was = mode; mode = v; if (v !== "col" && P.view === "col") h = v === "ring" ? 1 : 0; P.set(v === "col" ? "col" : "ring"); Z.show(); }; const seg = U.seg($("#vw"), { horizon: ["Horizon", "horizon"], ring: ["Circle", "circle"], col: ["Column", "column"] }, () => mode, view);
+let before = null; const inp = U.capture($("#cap"), { hint: "What is on your mind?" });
+U.onCompose = () => { const first = !st.classList.contains("wr"); st.classList.add("wr"); if (first) { before = Z.key; Z.show(null); } inp.focus(); inp.setSelectionRange(99, 99); if (U.day === 1 && !dock()) { const o = U.info(); if (o.s != null) P.turn = (o.s + (o.e || o.s)) / 2; } };
+U.onClose = () => { st.classList.remove("wr"); inp.blur(); Z.show(before); };
+let gs = ""; U.on(() => { row(); const o = U.draft && U.info(), k = o && o.type === "task" && !P.drag() ? o.s + "" : ""; if (k !== gs) { gs = k; if (k && !dock() && o.day === U.day) P.turn = (o.s + o.e) / 2; } });
+/* a suggestion previews itself on the day before you accept it */
+const plan = () => { const t = U.later.find((q) => q.title === "Write the release notes"), r = tasks7(); if (!t || !r) return null; const s = 1040, m = U.ripple(1, t.id, s, s + 45), at = 1170 + 0; if (!m) return null; const map = { ...m, [r.id]: [at, at + r.e - r.s] }; return { t, map, ghost: { title: t.title, short: t.short, s, e: s + 45 } }; }, tasks7 = () => O.tasks.find((t) => t.id === "t7" && !t.done && t.s === 1020);
+const ask = () => { const p = plan(); $("#ask").innerHTML = p ? `<div class="t" style="font-size:18px">Write the release notes at your 17:20 peak?</div><p class="s">Reading moves to 19:30.</p><button class="b pri" data-y>Move them</button> <button class="b" data-n>No</button>` : `<div class="t">Nothing needs you</div><p class="s" style="margin-bottom:0">I will speak up if the evening gets tight.</p>`; }; let no = false;
+const peek = (on) => { const p = on && !no && plan(); U.hint = p ? { map: Object.fromEntries(Object.entries(p.map).filter(([k]) => k !== p.t.id)), ghost: p.ghost } : null; if (p && !dock()) P.turn = 1100; if (O.reduced) O.kick(); };
+$("#ask").addEventListener("pointerover", (e) => e.target.closest("[data-y]") && peek(1)); $("#ask").addEventListener("pointerout", () => peek(0)); $("#ask").addEventListener("focusin", (e) => e.target.matches("[data-y]") && peek(1)); $("#ask").addEventListener("focusout", () => peek(0));
+$("#ask").onclick = (e) => { if (e.target.closest("[data-n]")) { no = true; $("#ask").innerHTML = `<div class="t">Fine, leaving it</div>`; } if (e.target.closest("[data-y]")) { const p = plan(); U.hint = null; U.do("Release notes at 17:20, reading at 19:30", () => { U.later = U.later.filter((t) => t !== p.t); O.tasks.push({ ...p.t, s: p.ghost.s, e: p.ghost.e }); O.tasks.forEach((t) => p.map[t.id] && ([t.s, t.e] = p.map[t.id])); }); } }; U.on(() => !no && ask());
+$("#back").onclick = () => (P.turn = O.now);
+addEventListener("keydown", (e) => { if (/INPUT/.test(e.target.tagName) || e.ctrlKey || e.metaKey || e.altKey) return; if (e.key === "Escape" && Z.key) return show(Z.key); if (e.key.length === 1 && /[\p{L}\d€]/u.test(e.key)) { e.preventDefault(); U.compose(null, {}, e.key); } });
+Z.show(qs.get("stat"), true); U.emit(); L.scan(); document.fonts.ready.then(() => Z.show()); let rz; new ResizeObserver(() => { clearTimeout(rz); rz = setTimeout(() => Z.show(Z.key, true), 120); }).observe(st);
+let T = O.reduced ? O.now : O.now - 120, last = ""; P.turn = O.now;
+O.loop((t, dt) => {
+  h = O.to(h, mode === "ring" ? 1 : mode === "horizon" ? 0 : h, 3.4, dt); if (Math.abs(h - Math.round(h)) < 0.002) h = Math.round(h);
+  const goal = P.turn; T = O.to(T, goal, 6, dt); P.turn = T; L.tick(t, dt); P.tick(t, dt); P.turn = goal; Z.tick(dt); F.tick(t, dt);
+  const m = Math.abs(goal - O.now) > 1 ? Math.round(goal / 5) * 5 : O.now, off = Math.abs(m - O.now) > 1, on = O.tasks.find((k) => m >= k.s && m < k.e), i = P.busy() || !off ? P.info() : [on ? on.title : "Open time", clock(m), m > O.now ? dur(m - O.now) + " ahead" : dur(O.now - m) + " ago"], s = i.join("|"); if (s !== last) { last = s; $("#top").innerHTML = `<span class="s" style="color:var(--tx)">${U.esc(i[0])}</span><b>${i[1]}</b><span class="s">${i[2]}</span>`; } $("#back").classList.toggle("off", !off || dock());
+});
+</script>
+</body>
+</html>

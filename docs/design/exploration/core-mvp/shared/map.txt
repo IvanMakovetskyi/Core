@@ -1,0 +1,328 @@
+# 1 Shell
+Main navigation, active and collapsed page | shell?v=1&tab=1 | Tasking
+Page tabs | shell?v=1&tab=2 | Priorities
+Global search over tasks, notes, projects, goals, real time, files, commands | shell?v=1&open=find | Used lately
+Command palette, lately used and suggestions | shell?v=2&open=find | Fits now
+Global capture for five kinds | shell?v=1&open=cap | Real time[^]*Reminder[^]*Expense
+Notices, grouped, with actions and seen ones | shell?v=1&open=notes | Seen|New
+Running activity with elapsed time, pause, stop, change | shell?v=2&open=now | Heat view
+Life mode in the shell | shell?v=1&open=mode | Vacation
+Saved, saving, waiting, failed, conflict | shell?v=1&open=sync | wait|Saved
+Undo, one and many | shell?v=1 | 6 tasks moved
+Clear the screen | shell?v=1 | Clear the screen
+Keys, change them, conflicts | shell?v=1&open=keys | Press a key cap
+# 2 Components
+Buttons in all states | components?v=1&tab=4 | Working[^]*Delete
+Fields and their errors | components?v=1&tab=4 | before the start
+Choose one, several, inside another | components?v=1&tab=1 | Several of many|Category
+Switch, one of a few | components?v=1&tab=1 | One of a few
+Slider, number, span | components?v=1&tab=1 | Length
+Date, span of days, quick days | components?v=1&tab=1 | Next Monday
+Time, from and until, length | components?v=1&tab=1 | From and until
+Repeats | components?v=1&tab=1 | Repeats
+Six categories and what is inside | components?v=1&tab=1 | Category
+Link to a task, note or project | components?v=1&tab=1 | Link to something
+Tags | components?v=1&tab=2 | Tags
+Files | components?v=1&tab=2 | Files
+Menu and popover | components?v=1&tab=4 | Popover
+Side sheet | components?v=1&tab=4 | Rows that open a sheet
+Dialog, destructive and with steps | components?v=1&tab=4 | Ask before something is lost
+Filter, saved filters | components?v=1&tab=2 | Saved
+Order and groups | tasking?v=1&tab=5 | Priority
+Many at once | components?v=1&tab=2 | Choose many
+Where you are | components?v=1&tab=2 | Where you are
+Drag with preview, valid and not valid places | projects?v=1&tab=3 | Carry one onto another
+Progress as line, ring and count | components?v=1&tab=3 | Ring of parts
+What changed, and going back | components?v=1&tab=2 | What changed
+# 3 Overview
+The day as a ring | overview?v=1&tab=1 | Effective
+The day as a column | overview?v=2&tab=1 | Planned
+Planned, real, both | overview?v=1&tab=1 | Both
+What is next, what runs | overview?v=1&tab=1 | Next[^]*Call Mom
+Small pictures: effective, time, categories, week, goals, projects, money, sleep, notes, routine | overview?v=1&tab=1 | Categories
+A picture opened, with its records | overview?v=2&tab=1&open=eff | What it is made of
+Move the divider | overview?v=2&tab=1 | Width of the day
+Morning | overview?v=1&tab=2 | Three things for today
+Evening | overview?v=1&tab=3 | Not finished
+After a break | overview?v=1&tab=4 | You were away
+# 4 Quicknote
+To sort | quicknote?v=1&tab=1 | To sort
+Sorted | quicknote?v=1&tab=2 | Back to sort
+Archive | quicknote?v=1&tab=3 | Old project ideas
+Write one, with files | shell?v=1&open=cap | Add mic
+Mixed content in one capture | quicknote?v=2&tab=1 | receipt.jpg
+Record: pause, listen, throw away | quicknote?v=1&tab=4 | Listen before you keep it | [data-mic] > button[data-s]
+Capture from Telegram | quicknote?v=2&tab=1 | Telegram, 14:12
+What was written, and what you changed | quicknote?v=1&tab=4 | As it came|Original|as it arrived
+Choose the kind, see the result first | quicknote?v=1&tab=4 | Make 4
+One capture into several things | quicknote?v=2&tab=1 | Expense[^]*Lunch with Ola
+Merge, or add to something there | quicknote?v=1&tab=4 | Add to|Put together
+Many at once | quicknote?v=2&tab=2 | Trust all guesses
+What captures became, again or back | quicknote?v=1&tab=5 | Sort again
+A capture that did not arrive | quicknote?v=1&tab=5 | Did not arrive
+# 5 Tasks
+Overview of tasks | tasking?v=1&tab=1 | left today
+Today, upcoming, backlog, waiting | tasking?v=1&tab=5 | Upcoming[^]*Backlog[^]*Waiting
+Completed, cancelled, archive | tasking?v=1&tab=5 | Completed[^]*Cancelled[^]*Archive
+Board | tasking?v=1&tab=4 | Add
+Week with the shelf and how full a day is | tasking?v=1&tab=3 | planned this week
+Tasks on one line of time | tasking?v=2&tab=1 | Behind you
+Numbers: finished, moved, estimates | tasking?v=1&tab=6 | longer than you think
+Write a task in plain words | tasking?v=1&tab=5 | Write a task
+Everything about one task | tasking?v=1&tab=5&part=0 | Parts
+Description and parts | tasking?v=1&tab=5&part=0 | 2 of 5
+When: several pieces of time | tasking?v=1&tab=5&part=1 | Another block
+Repeats, days left out, this one or all | tasking?v=1&tab=5&part=0 | Repeats
+Bell | tasking?v=1&tab=5&part=0 | Bell
+What it waits for | tasking?v=1&tab=5&part=2 | Waits for
+What it is linked to | tasking?v=2&tab=3 | Linked
+History | tasking?v=1&tab=5&part=3 | Written|History
+Finish, with the real time | tasking?v=1&tab=5 | How long did it really take | Done
+Cancel, with a reason | tasking?v=1&tab=5 | You can leave this empty | [data-cn]
+Priorities by exact place, 0 to 100 | tasking?v=2&tab=2 | Do it now
+Urgency by itself or by hand | tasking?v=1&tab=5 | follows the date | [data-xy]
+Several tasks in one place | tasking?v=2&tab=2 | 2 tasks here
+# 6 Projects
+Going on, coming, finished, archive | projects?v=1&tab=3 | Active
+Projects inside projects | projects?v=1&tab=3 | Permission rules
+Where you are | projects?v=1&tab=3 | Projects\s+core\s+Calendar
+New project | projects?v=1&tab=3&ask=new | Name
+Details | projects?v=1&tab=3&p=2 | Calendar
+Tasks here and below | projects?v=1&tab=3&part=0 | Only here|Only he
+Board | projects?v=1&tab=3&part=1 | Board
+Line of time and milestones | projects?v=1&tab=3&part=3 | Dates
+Files and links | projects?v=1&tab=3&part=4 | Files
+Time: guessed, planned, spent | projects?v=1&tab=3&part=2 | Really spent
+How far, itself and everything inside | projects?v=2&tab=1 | tasks done
+Move into another project, seen first | projects?v=1&tab=3&ask=move | Move
+Archive and delete | projects?v=1&tab=3&ask=del | Delete Calendar
+Year | projects?v=1&tab=2 | Three months
+# 7 Goals
+By part of life, by time, closed | goals?v=1&tab=3 | By part of life
+Begin a goal in steps | goals?v=1&tab=3&new | What|goal
+Seven kinds of goal | goals?v=1&tab=3 | Speak calmly in meetings
+One number up or down | goals?v=1&tab=3&g=0 | kg
+Hours that add up | goals?v=1&tab=3&g=2 | h
+How often | goals?v=1&tab=3&g=3 | week
+Milestones | goals?v=1&tab=3&g=5 | Ship core v2
+What moves it | goals?v=1&tab=3 | Belongs with
+Progress, with the target when it changed | goals?v=1&tab=3 | keeps the old one | Change the end
+Close it and look back | goals?v=1&tab=3&close | Close|close
+# 8 Calendar
+Day | calendar?v=1&tab=3 | Tuesday
+Week | calendar?v=1&tab=4 | Mon 21
+Month | calendar?v=1&tab=2 | December 2026
+Dial | calendar?v=1&tab=5 | Dial|00:00
+Planned, real, both | calendar?v=2&tab=1 | Both
+What to show: nine layers | calendar?v=1&tab=4 | Deadlines[^]*Habits[^]*Life modes
+New event, blocks, move, length | calendar?v=1&tab=4 | Snooze change
+Blocks beside each other, locked blocks | calendar?v=1&tab=4 | Seminar
+Now | calendar?v=1&tab=4 | 14:00
+Find a free time | calendar?v=1&tab=4&find | long|free
+No day yet, and how full each day is | calendar?v=1&tab=4 | No day[^]*First run|1h 5m too much
+Change one, the next ones or all | calendar?v=1&tab=4&rep | Only this
+# 9 Templates and planning
+Templates | planning?v=1&tab=1 | Workday
+What stays and what may move | planning?v=1&tab=1 | open for tasks
+A week from templates | planning?v=1&tab=2 | At most
+When you can work, at what hours, how much | planning?v=1&tab=4 | When you can work
+Time wanted for each category | planning?v=1&tab=4 | Logic
+A proposal before anything changes | planning?v=1&tab=3 | Seminar paper|Write the agent
+Before and after, and why | planning?v=1&tab=3 | Why|why|because
+What found no place | planning?v=1&tab=3 | no place|No place|Did not fit
+Take a part, then agree | planning?v=1&tab=3 | Take|Put
+Too old to use | planning?v=1&tab=3&old | changed since|changed
+Earlier plans and the way back | planning?v=1&tab=5 | Take back
+Drawn over the week instead | planning?v=2&tab=1&ghost | Mon 21
+# 10 Real time
+The day without holes | activity?v=1&tab=1 | What you did
+Write something down | activity?v=1&tab=1 | Write something down
+Running, pause, change | activity?v=1&tab=1 | Running since
+As planned | activity?v=1&tab=1 | A plan becomes real only when you say so
+Fill the gaps | activity?v=1&tab=2 | 3 gaps
+Two things at once | activity?v=1&tab=1 | At the same time
+Split, put together | activity?v=1&tab=1&sel=6 | Split
+Two records on the same minutes | activity?v=1&tab=1&clash | Phone call with Ola
+Did not help, or rested you | activity?v=1&tab=1&sel=2 | Rest that helped | Write something down > [data-ki]
+Sleep and naps | activity?v=2&tab=2 | You slept
+A timer nobody stopped | activity?v=1&tab=3 | never stopped
+Earlier days | activity?v=1&tab=3 | Last 8 days
+# 11 Life categories
+Six categories | settings?v=1&tab=2 | The six are fixed
+Inside a category: new, move, order | settings?v=1&tab=2 | College
+Look, icon and texture | settings?v=1&tab=2 | texture|Icon|Mark
+Hours wanted | settings?v=1&tab=2 | Would like, each week
+Where the time went | review?v=1&tab=2 | Logic took
+Records without a category | review?v=1&tab=2 | have no category
+Old categories to new ones | moving?v=1&tab=2&step=2 | Undecided|Categories
+# 12 Rings
+Today as a ring | rings?v=1&tab=1 | The next 24 hours
+Next, late, answered | rings?v=1&tab=2 | Late
+What comes back, in lanes | rings?v=1&tab=3 | two weeks ahead
+At a time, after a time, before a task, only if, every so often | rings?v=1&tab=2 | Only if nothing
+A sentence you finish | rings?v=2&tab=1 | Remind me to
+Louder in steps, and where | rings?v=2&tab=1 | after 5m
+The notice itself | rings?v=1&tab=2&try | Later|Done
+Later: quick and exact times | rings?v=1&tab=2&later | Tomorrow|tomorrow
+Quiet hours | rings?v=1&tab=4 | nothing rings
+History and numbers | rings?v=1&tab=4 | answered|Answered
+# 13 Routines
+All routines | routines?v=1&tab=2 | Before training
+Build one, order the steps | routines?v=1&tab=2 | How did you sleep
+One step: kind, rule, length | routines?v=2&tab=1&edit | only if
+Do it, one step at a time | routines?v=1&tab=1&go | Step|step
+A step that is a page | routines?v=2&tab=1 | Module
+Stopped and going on | routines?v=1&tab=1 | stopped at step 4
+Finished | routines?v=1&tab=1&end | done|Done
+How it went | routines?v=1&tab=3 | Which routines hold
+Morning, evening, Sunday | routines?v=2&tab=1 | Morning[^]*Evening[^]*Sunday
+# 14 Life modes
+Choose one, the one on now | modes?v=1&tab=2 | On now
+What each mode changes, in one table | modes?v=1&tab=2 | As usual
+Set it by days | modes?v=2&tab=1 | 24 to 28 December
+What would change before it starts | modes?v=1&tab=2&start=2 | Start
+Two modes at once | modes?v=1&tab=2&both | Weekend
+Coming back | modes?v=1&tab=2&back | back
+History | modes?v=1&tab=3 | December so far
+Count, leave out, or choose in statistics | modes?v=1&tab=3 | Statistics and modes
+# 15 Statistics
+Effective by day and week | review?v=1&tab=1 | was effective
+Today so far | review?v=1&tab=1&today | effective
+How much is written down | review?v=1&tab=1 | written down|recorded
+Categories over eight weeks | review?v=1&tab=2 | Eight weeks
+Planned against real | review?v=1&tab=3 | Faint is the plan
+Estimates | review?v=1&tab=3 | 1.3 times
+Moved tasks | review?v=1&tab=3 | Moved 16 times
+Focus | review?v=1&tab=4 | Focus over the day
+Projects and goals | review?v=1&tab=4 | Projects|Goals
+Routines and habits | review?v=1&tab=4 | Routines|Habits
+Sleep | review?v=1&tab=4 | Usual night
+What did not help | review?v=1&tab=4 | Not effective
+Numbers, lines, bars, parts, cells, rings, balance | components?v=1&tab=3 | Balance
+Point at it, press it for records | review?v=2&tab=1 | Records
+How it is counted | review?v=1&tab=1 | How it is|minus|divided|asleep | How
+Choose the time to look at | review?v=2&tab=1 | four weeks
+Not enough data | states?v=1&s=3 | Not measured
+Your own question | review?v=2&tab=1 | Kept questions
+# 16 Reviews
+Yesterday, in steps | reviews?v=1&tab=1 | The day[^]*Left over
+What was left over: today, another day, no day, once, cancel | reviews?v=1&tab=1&s=2 | Leave it out once
+Not recorded | reviews?v=1&tab=1&s=1 | Not recorded
+In words | reviews?v=1&tab=1&s=3 | In words
+The week: numbers | reviews?v=1&tab=2 | In numbers
+The week: goals, projects, inbox, money | reviews?v=1&tab=2&s=2 | Inbox and money
+The next seven days | reviews?v=1&tab=2&s=3 | 3 priorities
+Your own questions | reviews?v=1&tab=1&s=3 | Questions
+Draft and confirm | reviews?v=1&tab=1 | Not confirmed yet
+Earlier reviews | reviews?v=1&tab=3 | Week of 7 Dec
+Counted again, was and is | reviews?v=1&tab=3 | Changed later
+Decisions: why, what else, what came of it | reviews?v=1&tab=4 | What else was possible
+Wall | reviews?v=1&tab=5 | Hours of the week
+# 17 Zettelkasten
+Folders inside folders | notes?v=1&tab=2 | Literature
+Write in Markdown, read it | notes?v=1&tab=2&edit | Read[^]*Write
+Links completed while you type | notes?v=1&tab=2&edit | Focus has a tide
+Properties and tags | notes?v=1&tab=2 | Kind[^]*Permanent
+What links here | notes?v=1&tab=2 | notes link here
+Pages in a row | notes?v=2&tab=1 | Pages|Attention is a budget
+Search in the text | notes?v=1&tab=2&q=coffee | Search notes|coffee
+Recall | notes?v=1&tab=3 | Which three things
+Same as in Obsidian | notes?v=1&tab=2 | Same as in Obsidian
+Changed in both places | notes?v=1&tab=2&clash | Obsidian
+File not found | notes?v=1&tab=2&n=13 | not in the vault
+Files in a note | notes?v=1&tab=2 | Attachments
+# 18 Knowledge graph
+The map, larger, smaller, moved | graph?v=1&tab=1 | All of it
+One note and what it touches | graph?v=2&tab=1 | 1 step
+Only some subjects | graph?v=1&tab=1 | All subjects
+Not written yet | graph?v=1&tab=1 | 2 not written
+Suggested | graph?v=1&tab=1&sug | 2 suggested
+Missing links | graph?v=1&tab=2 | Link them
+# 19 Drawing
+Pen, line, arrow, box, oval, text, eraser | drawing?v=1&tab=1 | Eraser
+Choose, move, size | drawing?v=1&tab=1&sel | 3 
+History | drawing?v=1&tab=1 | Opened
+Your drawings | drawing?v=1&tab=2 | Seminar sketch
+Inside a note | drawing?v=1&tab=3 | Grains should follow the light
+PNG, SVG, clipboard | drawing?v=1&tab=1&exp | PNG[^]*SVG
+Old drawings | drawing?v=1&tab=2 | Old format
+# 20 Money
+Overview | money?v=1&tab=4 | left of
+Book | money?v=1&tab=1 | Search in payments
+Write a payment | money?v=1&tab=1&new | 18.90
+Its category | money?v=1&tab=1&p=1 | Category
+Limits, moved from one to another | money?v=2&tab=1 | Not given out|Groceries
+In and out | money?v=2&tab=1 | Came in
+Statistics | money?v=1&tab=6 | As shares
+From a bank file, three steps | money?v=1&tab=2 | Look at each row
+Twice the same | money?v=1&tab=1&dup | €53.10
+What repeats | money?v=1&tab=3 | each month
+# 21 Agent
+Conversation | agent?v=1&tab=1 | Is there room
+Commands without AI | agent?v=1&tab=1&off&cmd | /today
+The change before it happens | agent?v=1&tab=1 | See the change
+Yes or no | agent?v=2&tab=1 | Not done yet
+What it did | agent?v=1&tab=2 | You said no
+Automations | agent?v=1&tab=3 | Nothing runs yet
+AI not connected | agent?v=1&tab=1&off | No AI is connected
+# 22 Settings
+Basic, advanced, system | settings?v=1&tab=1 | Basic[^]*Advanced[^]*System
+Profile | settings?v=1&tab=1&s=0 | Used in the greeting
+Look | settings?v=1&tab=1&s=1 | grains|grain
+Motion | settings?v=1&tab=1&s=2 | reduced motion
+Date and time | settings?v=1&tab=1&s=3 | 24|Monday
+Shortcuts | settings?v=1&tab=1&s=4 | Take back
+Tasks, priority, planning, real time, effectiveness | settings?v=1&tab=1&s=8 | Effectiveness
+Routines, modes, reviews | settings?v=1&tab=1&s=10 | Routines and reviews
+Notices | settings?v=1&tab=1&s=11 | Rings
+What the agent may do | settings?v=1&tab=1&s=12 | Agent
+Telegram, Obsidian and what was exchanged | settings?v=1&tab=3 | Last message
+Records, space, problems | settings?v=1&tab=4 | Look for problems
+Backups, by hand and every night | settings?v=1&tab=4 | Every night, 03:00
+Take out, bring in, restore | settings?v=1&tab=4 | Take everything out
+Recycle bin | settings?v=1&tab=4 | Kept for 30 days
+Begin again | settings?v=1&tab=4&reset | Delete|delete
+One page in sentences | settings?v=2&tab=1&q=quiet | quiet|Quiet
+# 23 Moving data and conflicts
+First start | moving?v=1&tab=1 | Do you have something from before
+From where | moving?v=1&tab=2&step=0 | PostgreSQL[^]*This browser
+How much there is | moving?v=1&tab=2&step=1 | 620
+Old categories | moving?v=1&tab=2&step=2 | Categories
+Undecided records | moving?v=1&tab=2&step=3 | Undecided
+Last look, with the backup | moving?v=1&tab=2&step=4 | backup|Backup
+It stopped half way | moving?v=1&tab=2&fail | Go on
+Changed twice, field by field | moving?v=1&tab=3 | 3 to decide
+Changed twice, text | moving?v=1&tab=3&c=1 | Sleep and motor learning
+Both sides at once | moving?v=2&tab=1 | 590 were in both
+Versions, and back | moving?v=1&tab=4&restore | Go back
+# 24 Telegram
+Main menu | telegram?v=1&s=0 | Start a timer
+Something arrives | telegram?v=1&s=1 | Quicknote
+New task in steps | telegram?v=1&s=2 | Book the dentist
+New ring in steps | telegram?v=1&s=3 | ring|Ring
+Today | telegram?v=1&s=4 | Call Mom
+Look through tasks, pages | telegram?v=1&s=5 | Page 1 of 4
+Finish a task | telegram?v=1&s=6 | Finished|finish
+A ring comes | telegram?v=1&s=7 | Later|Done
+Read a note | telegram?v=1&s=8 | Attention|Grain
+Wrong answer, or stop | telegram?v=1&s=9 | Stop|stop|understand
+One message that changes | telegram?v=2&s=home | always the newest state
+# 25 States
+Empty workspace | states?v=1&s=0 | The first day
+Empty page | states?v=1&s=1 | Empty page
+No results | states?v=1&s=2 | No results
+Loading | states?v=1&s=4 | Loading
+Saving, saved | states?v=2&s=5 | 6 of 23
+Interrupted, go on later | states?v=1&s=7 | Interrupted
+A field that is wrong | states?v=1&s=8 | not filled in right
+Service not reachable | states?v=2&s=9 | does not answer
+Database not reachable | states?v=1&s=10 | Database not reachable
+Connection lost | states?v=1&s=11 | Connection lost
+Not allowed | states?v=1&s=12 | Not allowed
+Only a part worked | states?v=1&s=13 | Only a part worked
+Changed in two places | states?v=1&s=14 | Changed in two places
+Delete for good | states?v=1&s=15 | Delete for good
+Not saved yet | states?v=1&s=16 | Not saved yet
+Only the keyboard | states?v=1&s=17 | Only the keyboard
+Without movement | states?v=1&s=18 | Without movement
+Four window sizes, narrow last | states?v=1&s=22 | Narrow

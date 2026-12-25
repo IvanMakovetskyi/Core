@@ -20,7 +20,7 @@ module.exports = class OrbitSync extends Plugin {
           this.auto[key] = !this.auto[key];
           await this.saveData(this.auto);
           new Notice(
-            "ORBIT · " +
+            "core · " +
               key +
               (this.auto[key] ? " every 2 minutes" : " manual only"),
           );
@@ -43,7 +43,7 @@ module.exports = class OrbitSync extends Plugin {
       const headers = { "X-Orbit": "1" };
       const status = (await requestUrl({ url: endpoint, headers })).json;
       if (!status.available || status.name !== this.app.vault.getName()) {
-        new Notice("ORBIT · Check the server vault path.");
+        new Notice("core · Check the server vault path.");
         return;
       }
       const result = (
@@ -51,7 +51,7 @@ module.exports = class OrbitSync extends Plugin {
       ).json;
       if (!quiet || result.pulled || result.pushed || result.conflicts.length) {
         new Notice(
-          "ORBIT · " +
+          "core · " +
             key +
             " · " +
             result.pulled +
@@ -61,13 +61,13 @@ module.exports = class OrbitSync extends Plugin {
             result.conflicts.length +
             " skipped" +
             (result.conflicts.length
-              ? ". See ORBIT integration settings."
+              ? ". See core integration settings."
               : ""),
         );
       }
     } catch {
       if (!quiet)
-        new Notice("ORBIT · Check the local server and vault permissions.");
+        new Notice("core · Check the local server and vault permissions.");
     } finally {
       this.active.delete(key);
     }

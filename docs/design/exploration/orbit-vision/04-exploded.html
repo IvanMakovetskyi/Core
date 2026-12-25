@@ -1,0 +1,99 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" /><meta name="viewport" content="width=1200" />
+<title>04 Exploded View · ORBIT vision</title>
+<link rel="icon" href="data:," /><link rel="stylesheet" href="shared/base.css" />
+<style>
+/* Material: engineering ink. Your life as one mechanism, drawn in bone line on deep prussian shadow. */
+:root { --hi: #f1ebdc; --tx: #bcc0c2; --mu: #8b969f; }
+.stage { background: radial-gradient(75% 85% at 52% 46%, #18242f, #0d141b 52%, #06090d 90%); color: var(--tx); }
+canvas#c { position: absolute; inset: 0; width: 100%; height: 100%; cursor: grab; touch-action: none; } canvas#c:active { cursor: grabbing; }
+.lab { position: absolute; left: 0; top: 0; width: 180px; padding: 0 0 0 12px; will-change: transform; transition: opacity .3s; } .lab b { display: block; font-size: 26px; line-height: 1.1; font-weight: 300; letter-spacing: -.02em; color: var(--hi); } .lab span { font-size: 14px; color: var(--tx); } .lab:hover span, .lab.on span { color: var(--hi); }
+header { position: absolute; left: 40px; top: 32px; } header h1 { font-size: 17px; font-weight: 400; color: var(--hi); } header p { color: var(--mu); }
+nav { position: absolute; right: 40px; top: 32px; display: flex; gap: 20px; font-size: 17px; color: var(--mu); } nav button:hover, nav [aria-current] { color: var(--hi); }
+#panel { position: absolute; right: 40px; top: 50%; translate: 0 -50%; width: 330px; padding: 26px 28px; background: linear-gradient(160deg, rgba(34, 48, 60, .92), rgba(12, 18, 24, .96)); box-shadow: 0 50px 80px -20px #000, inset 0 1px 0 rgba(241, 235, 220, .28); opacity: 0; transform: translateX(30px); visibility: hidden; transition: .45s cubic-bezier(.2, .8, .2, 1); } #panel.on { opacity: 1; transform: none; visibility: visible; }
+#panel h2 { font-size: 24px; font-weight: 300; color: var(--hi); letter-spacing: -.015em; margin-bottom: 6px; } #panel li { display: flex; justify-content: space-between; gap: 16px; padding: 10px 0; border-top: 1px solid rgba(241, 235, 220, .12); font-size: 15px; } #panel li span:last-child { color: var(--hi); white-space: nowrap; } #panel p { margin-bottom: 18px; } #panel button { margin-top: 18px; color: var(--hi); text-decoration: underline; text-underline-offset: 4px; text-decoration-thickness: 1px; }
+footer { position: absolute; left: 40px; right: 40px; bottom: 30px; display: flex; align-items: center; gap: 40px; }
+#say { flex: 1; font-size: 19px; font-weight: 300; line-height: 1.35; color: var(--hi); max-width: 560px; }
+label { display: flex; align-items: center; gap: 16px; margin-left: auto; font-size: 15px; }
+input[type=range] { appearance: none; width: 260px; height: 24px; background: linear-gradient(#6b7780, #6b7780) center/100% 1px no-repeat; cursor: ew-resize; } input[type=range]::-webkit-slider-thumb { appearance: none; width: 10px; height: 24px; background: var(--hi); } input[type=range]::-moz-range-thumb { width: 10px; height: 24px; border: 0; border-radius: 0; background: var(--hi); } input[type=range]:focus-visible { outline: 1.5px solid var(--hi); }
+</style>
+</head>
+<body data-ref="04">
+<main class="stage" id="st">
+  <canvas id="c" aria-label="Exploded assembly of six systems"></canvas>
+  <div id="labs"></div>
+  <header><h1>Tuesday, 22 December</h1><p>14:20</p></header><nav id="nav" aria-label="Modules"></nav>
+  <aside id="panel" aria-live="polite"></aside>
+  <footer><p id="say">Everything is turning. Work carries the most load today, and Body is one short habit away from closed.</p><label>Assemble<input id="ex" type="range" min="0" max="100" value="100" aria-label="Separation" />Separate</label></footer>
+</main>
+<script src="shared/icons.js"></script><script src="shared/orbit.js"></script>
+<script>
+const { $, $$, tasks, money: M, clamp, mix } = O, cv = $("#c"), x = cv.getContext("2d"), S = O.fit(cv), TAU = Math.PI * 2, st = $("#st");
+$("#nav").innerHTML = O.nav.map(([k, n], i) => `<button data-demo="${n}" title="${n}" aria-label="${n}" ${i ? "" : "aria-current=page"}>${O.ic(k)}</button>`).join("");
+const li = (a) => `<ul>${a.map(([k, v]) => `<li><span>${k}</span><span>${v}</span></li>`).join("")}</ul>`;
+const P = [
+  { n: "Time", v: O.dur(O.free) + " open", r: 1, say: "The outer case is your day. The heat view runs until 15:30, then you get half an hour of air.", d: li(tasks.slice(4).map((t) => [t.title, O.clock(t.s)])) },
+  { n: "Work", v: "5 blocks left", r: 0.8, say: "Craft is at 71 percent of its week and it is only Tuesday.", d: li(O.areas.map((a) => [a.id, `${O.dur(a.min)} of ${O.dur(a.goal)}`])) },
+  { n: "Body", v: O.dur(O.sleep) + " slept", r: 0.88, say: "Sleep and walking are closed. Ten minutes of silence would close the last ring.", d: li([["Sleep", O.dur(O.sleep)], ["Walk", "Done"], ["Gym", "Done"], ["Silence", "Open"]]) },
+  { n: "Money", v: O.eur(M.left) + " left", r: 0.7, say: `You are ${O.eur(M.under)} under pace, with nine days to go.`, d: li([["Budget", O.eur(M.budget)], ["Spent", O.eur(M.spent)], ["Per day left", O.eur(M.perDay)]]) },
+  { n: "Knowledge", v: O.recall + " to recall", r: 0.6, say: "Nine notes are due for recall. Three of them link to what you are building right now.", d: li([["Due for recall", O.recall], ["Captures to sort", O.inbox], ["Goal: 24 books", "21 read"]]) },
+  { n: "ORBIT", v: "Watching", r: 0.36, say: "The core. It reads every plate and only speaks when two of them disagree.", d: li([["Mode", "Observe and suggest"], ["Waiting for you", "2 decisions"]]) },
+];
+let yaw = -0.72, pitch = 0.36, ty = yaw, tp = pitch, ex = O.reduced ? 1 : 0, tex = 1, sel = -1, hov = -1, lift = P.map(() => 0), fade = P.map(() => 1), U = 0, cx = 0, cy = 0;
+$("#labs").innerHTML = P.map((p, i) => `<button class="lab" data-i="${i}"><b>${p.v}</b><span>${p.n}</span></button>`).join("");
+const labs = $$(".lab");
+function pick(i) { sel = i === sel ? -1 : i; const p = P[sel]; labs.forEach((l, k) => l.classList.toggle("on", k === sel)); $("#panel").classList.toggle("on", !!p); if (p) { $("#panel").innerHTML = `<h2>${p.n}</h2><p>${p.v}</p>${p.d}<button data-close>Put it back</button>`; $("#say").textContent = p.say; } else $("#say").textContent = "Everything is turning. Work carries the most load today, and Body is one short habit away from closed."; }
+$("#labs").onclick = (e) => { const b = e.target.closest(".lab"); b && pick(+b.dataset.i); }; $("#panel").onclick = (e) => e.target.closest("[data-close]") && pick(sel);
+$("#labs").onpointerover = (e) => { const b = e.target.closest(".lab"); hov = b ? +b.dataset.i : -1; }; $("#labs").onpointerleave = () => (hov = -1);
+addEventListener("keydown", (e) => { if (e.key === "Escape" && sel >= 0) pick(sel); });
+$("#ex").oninput = (e) => (tex = e.target.value / 100);
+let drag = null; cv.onpointerdown = (e) => { drag = { x: e.clientX, y: e.clientY, a: ty, b: tp, moved: 0 }; cv.setPointerCapture(e.pointerId); };
+cv.onpointermove = (e) => { if (!drag) { hov = under(e); cv.style.cursor = hov >= 0 ? "pointer" : ""; return; } const dx = e.clientX - drag.x, dy = e.clientY - drag.y; drag.moved = Math.max(drag.moved, Math.hypot(dx, dy)); ty = clamp(drag.a + dx * 0.005, -1.35, 1.35); tp = clamp(drag.b + dy * 0.004, -0.2, 0.9); };
+cv.onpointerup = (e) => { if (drag && drag.moved < 5) { const i = under(e); if (i >= 0) pick(i); else if (sel >= 0) pick(sel); } drag = null; };
+/* assembly axis = world x. face coordinates (a = angle, r = radius) sit on the y/z plane */
+const pr = (X, Y, Z) => { const c = Math.cos(yaw), s = Math.sin(yaw), x1 = X * c + Z * s, z1 = -X * s + Z * c, cp = Math.cos(pitch), sp = Math.sin(pitch), y2 = Y * cp - z1 * sp, z2 = Y * sp + z1 * cp, k = 8.5 / (8.5 + z2); return [cx + x1 * U * k, cy + y2 * U * k, z2]; };
+const pos = (i) => [mix((i - 2.5) * 0.07, (i - 2.4) * 0.86, ex), -lift[i] * 0.34, 0];
+function under(e) { const r = st.getBoundingClientRect(), mx = e.clientX - r.left, my = e.clientY - r.top; let best = -1, bz = 1e9; P.forEach((p, i) => { const o = pos(i), poly = Array.from({ length: 24 }, (_, k) => pr(o[0], o[1] + Math.sin(k / 24 * TAU) * p.r, Math.cos(k / 24 * TAU) * p.r)); let inside = false; for (let a = 0, b = 23; a < 24; b = a++) if (poly[a][1] > my !== poly[b][1] > my && mx < ((poly[b][0] - poly[a][0]) * (my - poly[a][1])) / (poly[b][1] - poly[a][1]) + poly[a][0]) inside = !inside; const z = pr(...o)[2]; if (inside && z < bz) { bz = z; best = i; } }); return best; }
+const bone = (a) => `rgba(241,235,220,${a})`;
+function plate(i, t) {
+  const p = P[i], o = pos(i), f = fade[i], hot = i === hov || i === sel, dir = Math.sin(yaw) > 0 ? -1 : 1, spin = [0, 0.03, -0.05, 0.02, 0.07, 0.25][i] * t;
+  const q = (a, r, d = 0) => pr(o[0] + d, o[1] + Math.sin(a) * r, Math.cos(a) * r);
+  const ring = (r, d = 0, a0 = 0, a1 = TAU, n = 90) => { x.beginPath(); for (let k = 0; k <= n; k++) { const v = q(a0 + ((a1 - a0) * k) / n, r, d); k ? x.lineTo(v[0], v[1]) : x.moveTo(v[0], v[1]); } };
+  const sector = (r0, r1, a0, a1, d = 0) => { const n = Math.max(3, Math.ceil(Math.abs(a1 - a0) * 16)); x.beginPath(); for (let k = 0; k <= n; k++) { const v = q(a0 + ((a1 - a0) * k) / n, r1, d); k ? x.lineTo(v[0], v[1]) : x.moveTo(v[0], v[1]); } for (let k = n; k >= 0; k--) { const v = q(a0 + ((a1 - a0) * k) / n, r0, d); x.lineTo(v[0], v[1]); } x.closePath(); };
+  const line = (a, r0, r1, d = 0) => { const u = q(a, r0, d), v = q(a, r1, d); x.beginPath(); x.moveTo(u[0], u[1]); x.lineTo(v[0], v[1]); x.stroke(); };
+  x.globalAlpha = f; x.lineWidth = 1; const th = 0.07, F = dir * th, B = 0;         // F faces the viewer
+  if (i === 5) { // core: a turning wire sphere
+    const R = p.r, sp = (la, lo) => pr(o[0] + Math.sin(la) * R, o[1] + Math.cos(la) * Math.sin(lo + spin) * R, Math.cos(la) * Math.cos(lo + spin) * R), c = pr(...o), g = x.createRadialGradient(c[0] - U * 0.1, c[1] - U * 0.12, 0, c[0], c[1], U * R * 1.1); g.addColorStop(0, "#5f7280"); g.addColorStop(0.5, "#1e2a34"); g.addColorStop(1, "#0a1016"); x.beginPath(); x.arc(c[0], c[1], U * R * (8.5 / (8.5 + c[2])), 0, TAU); x.fillStyle = g; x.fill(); x.strokeStyle = bone(hot ? 1 : 0.7); x.stroke();
+    const seg = (fn) => { for (let k = 0; k < 40; k++) { const a = fn(k / 40), b = fn((k + 1) / 40), front = a[2] < c[2]; x.strokeStyle = bone(front ? 0.62 : 0.08); x.beginPath(); x.moveTo(a[0], a[1]); x.lineTo(b[0], b[1]); x.stroke(); } };
+    for (let k = 0; k < 9; k++) seg((u) => sp((u - 0.5) * Math.PI, (k / 9) * TAU)); for (let k = 1; k < 6; k++) seg((u) => sp((k / 6 - 0.5) * Math.PI, u * TAU)); x.globalAlpha = 1; return;
+  }
+  // body with thickness and a shaded face
+  for (let k = 0; k <= 5; k++) { ring(p.r, mix(B, F, k / 5)); x.fillStyle = k === 5 ? "#0d151c" : "#05080b"; x.fill(); if (!k) { x.strokeStyle = bone(0.35); x.stroke(); } }
+  const a = q(-2.2, p.r, F), b = q(0.95, p.r, F), g = x.createLinearGradient(a[0], a[1], b[0], b[1]); g.addColorStop(0, hot ? "#53697a" : "#34444f"); g.addColorStop(0.45, "#16212a"); g.addColorStop(1, "#080d12"); ring(p.r, F); x.fillStyle = g; x.fill(); x.strokeStyle = bone(hot ? 1 : 0.78); x.lineWidth = hot ? 1.8 : 1.2; x.stroke(); x.lineWidth = 1;
+  x.strokeStyle = bone(0.3); ring(p.r * 0.955, F); x.stroke();
+  const bolt = (n, r, off = 0) => { for (let k = 0; k < n; k++) { const c = q((k / n) * TAU + off, r, F); x.beginPath(); x.ellipse(c[0], c[1], U * 0.013 * Math.max(0.3, Math.abs(Math.sin(yaw))), U * 0.013, 0, 0, TAU); x.fillStyle = "#05080b"; x.fill(); x.strokeStyle = bone(0.5); x.stroke(); } };
+  if (i === 0) { const A = (m) => (m / 1440) * TAU + Math.PI / 2 + Math.PI; for (let k = 0; k < 96; k++) { x.strokeStyle = bone(k % 4 ? 0.28 : 0.75); line((k / 96) * TAU, k % 4 ? 0.9 : 0.86, 0.94, F); } tasks.forEach((k) => { sector(0.68, 0.83, A(k.s), A(k.e), F); x.fillStyle = k === O.current ? "#f1ebdc" : k.done ? "rgba(241,235,220,.16)" : "rgba(168,190,204,.62)"; x.fill(); x.strokeStyle = bone(0.5); x.stroke(); }); x.strokeStyle = "#fff"; x.lineWidth = 2; line(A(O.now), 0.42, 0.94, F); x.lineWidth = 1; bolt(6, 0.5, 0.3); }
+  if (i === 1) O.areas.forEach((k, n) => { const s = (n / 6) * TAU + spin + 0.05, e = s + TAU / 6 - 0.1; sector(0.3, 0.7, s, e, F); x.strokeStyle = bone(0.4); x.stroke(); const h = F + dir * 0.1; sector(0.3, 0.3 + 0.4 * k.p, s, e, F); x.fillStyle = "#04070a"; x.fill(); sector(0.3, 0.3 + 0.4 * k.p, s, e, h); x.fillStyle = `rgba(${mix(70, 190, k.p) | 0},${mix(90, 204, k.p) | 0},${mix(104, 212, k.p) | 0},.85)`; x.fill(); x.strokeStyle = bone(0.85); x.stroke(); });
+  if (i === 2) { [[0.74, 0.9], [0.6, 1], [0.46, 1], [0.32, 0.12]].forEach(([r, v], n) => { ring(r, F); x.strokeStyle = bone(0.2); x.lineWidth = 6; x.stroke(); ring(r, F, spin * (n % 2 ? -1 : 1) - 1.6, spin * (n % 2 ? -1 : 1) - 1.6 + TAU * v * 0.995); x.strokeStyle = n === 3 ? "#8aa3b3" : bone(0.86); x.stroke(); x.lineWidth = 1; }); bolt(12, 0.81, spin); }
+  if (i === 3) { M.daily.forEach((v, k) => { const A = (k / 31) * TAU - Math.PI / 2; x.strokeStyle = k === 21 ? "#fff" : bone(0.62); x.lineWidth = 3; line(A, 0.26, 0.29 + (v / 8410) * 0.34, F); }); x.lineWidth = 1; x.strokeStyle = bone(0.5); ring(0.26, F); x.stroke(); bolt(3, 0.13, spin); }
+  if (i === 4) { const nd = Array.from({ length: 17 }, (_, k) => [O.jitter(k, 3) * TAU + spin, 0.1 + 0.42 * Math.sqrt(O.jitter(k, 9))]); nd.forEach((u, k) => { const j = (k * 7 + 3) % 17, j2 = (k * 3 + 5) % 17; [j, j2].forEach((w) => { const A = q(...u, F), B2 = q(...nd[w], F); x.strokeStyle = bone(0.22); x.beginPath(); x.moveTo(A[0], A[1]); x.lineTo(B2[0], B2[1]); x.stroke(); }); }); nd.forEach((u, k) => { const A = q(...u, F); x.beginPath(); x.arc(A[0], A[1], k < 9 ? 4 : 2, 0, TAU); x.fillStyle = k < 9 ? "#f1ebdc" : "#7f95a3"; x.fill(); }); }
+  x.globalAlpha = 1;
+}
+O.loop((t, dt) => {
+  ex = O.to(ex, tex, 2.6, dt); const sway = drag || O.reduced ? 0 : Math.sin(t * 0.22) * 0.05; yaw = O.to(yaw, ty + sway, 5, dt); pitch = O.to(pitch, tp, 5, dt);
+  U = Math.min(S.h * 0.258, S.w * 0.165); cx = O.to(cx || S.w / 2, S.w * (sel >= 0 ? 0.41 : 0.5), 4, dt); cy = S.h * 0.455;
+  P.forEach((_, i) => { lift[i] = O.to(lift[i], sel === i ? 1 : 0, 6, dt); fade[i] = O.to(fade[i], sel >= 0 && sel !== i ? 0.38 : 1, 6, dt); });
+  x.setTransform(S.d, 0, 0, S.d, 0, 0); x.clearRect(0, 0, S.w, S.h);
+  const A = pr(-3 * mix(0.4, 1, ex), 0, 0), B = pr(3 * mix(0.4, 1, ex), 0, 0); x.setLineDash([14, 5, 2, 5]); x.strokeStyle = bone(0.35); x.beginPath(); x.moveTo(A[0], A[1]); x.lineTo(B[0], B[1]); x.stroke(); x.setLineDash([]);
+  P.map((_, i) => i).sort((a, b) => pr(...pos(b))[2] - pr(...pos(a))[2]).forEach((i) => plate(i, t));
+  const order = P.map((_, i) => ({ i, p: pr(...pos(i)) })).sort((a, b) => a.p[0] - b.p[0]);
+  let last = [-1e9, -1e9];
+  order.forEach(({ i, p }, k) => { const up = k % 2 === 0, r = P[i].r * U, y = up ? S.h * 0.125 : S.h * 0.775; let lx = p[0]; lx = Math.max(lx, last[+up] + 176); last[+up] = lx; const ey = p[1] + (up ? -r : r) * 0.97; const vis = sel < 0 || sel === i;
+    x.strokeStyle = bone(vis ? (i === hov || i === sel ? 0.9 : 0.42) : 0.1); x.beginPath(); x.moveTo(p[0], ey); x.lineTo(lx, up ? Math.min(ey, y + 74) : Math.max(ey, y - 16)); x.lineTo(lx, up ? y : y + 48); x.stroke(); x.beginPath(); x.arc(p[0], ey, 2.5, 0, TAU); x.fillStyle = bone(vis ? 1 : 0.2); x.fill();
+    labs[i].style.transform = `translate(${lx}px,${y}px)`; labs[i].style.opacity = vis ? 1 : 0.28; });
+});
+</script>
+</body>
+</html>

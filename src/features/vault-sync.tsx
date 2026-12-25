@@ -1,7 +1,7 @@
 import { useState, useEffect } from "react";
 import { z } from "zod";
-import { RefreshCw } from "@/components/icons";
-import { Card } from "@/components/ui";
+import { RefreshCw } from "lucide-react";
+
 import { api } from "@/services/server";
 import { flush, refresh, useStore } from "@/services/workspace";
 import { local } from "@/lib/dates";
@@ -55,10 +55,11 @@ export function VaultSync() {
     }
   }
   return (
-    <Card title="Obsidian" className="stack">
+    <>
+      <h2 className="a-t">Obsidian</h2>
       {connected ? (
         <>
-          <span className={info?.available ? "mint" : "gold"}>
+          <span className="a-m">
             {info
               ? info.available
                 ? info.name
@@ -73,8 +74,9 @@ export function VaultSync() {
             const run = info?.runs[key],
               r = run?.report;
             return (
-              <div key={key} className="stack">
+              <div key={key} className="a-sc">
                 <button
+                  className="a-r"
                   disabled={!!busy || !info?.available}
                   onClick={() => sync(key)}
                 >
@@ -88,7 +90,7 @@ export function VaultSync() {
                   </small>
                 )}
                 {!!r?.conflicts.length && (
-                  <details className="gold">
+                  <details className="a-m">
                     <summary>
                       {r.conflicts.length} skipped · Review both copies
                     </summary>
@@ -100,7 +102,7 @@ export function VaultSync() {
               </div>
             );
           })}
-          {error && <p className="rose">{error}</p>}
+          {error && <p role="alert">{error}</p>}
         </>
       ) : (
         <p>
@@ -108,6 +110,6 @@ export function VaultSync() {
           vault.
         </p>
       )}
-    </Card>
+    </>
   );
 }

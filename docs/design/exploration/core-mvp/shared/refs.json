@@ -1,0 +1,604 @@
+[
+ {
+  "file": "shell",
+  "v": 1,
+  "id": "SH8",
+  "name": "A quiet edge",
+  "why": "One line at the lower edge says what runs, which mode is on, whether everything is saved and what is new. Each opens at the side. ? shows all keys",
+  "tabs": [
+   "Overview",
+   "Priorities",
+   "Week",
+   "Board",
+   "All",
+   "core",
+   "Agent",
+   "College",
+   "Velvet",
+   "Home"
+  ]
+ },
+ {
+  "file": "shell",
+  "v": 2,
+  "id": "SH9",
+  "name": "One island",
+  "why": "Everything lives in one island. It is small while you work, and becomes the panel, the search or the writing desk in the same place. Ctrl K, N, ?",
+  "tabs": [
+   "Overview",
+   "Priorities",
+   "Week",
+   "Board",
+   "All",
+   "core",
+   "Agent",
+   "College",
+   "Velvet",
+   "Home"
+  ]
+ },
+ {
+  "file": "overview",
+  "v": 1,
+  "id": "OV8",
+  "name": "Two rings",
+  "why": "The outer ring is the plan, the inner one is what really happened. Morning, evening and coming back are their own calm pages",
+  "tabs": [
+   "Today",
+   "Morning",
+   "Evening",
+   "After a break"
+  ]
+ },
+ {
+  "file": "overview",
+  "v": 2,
+  "id": "OV9",
+  "name": "Plan and reality side by side",
+  "why": "Two columns with a line of grain between what was meant and what it became. The numbers can be carried, and morning or evening take only the right side",
+  "tabs": [
+   "Today"
+  ]
+ },
+ {
+  "file": "quicknote",
+  "v": 1,
+  "id": "QN8",
+  "name": "Workbench",
+  "why": "The approved trays stay. One new tab takes a capture apart: original on the left, the records it becomes on the right",
+  "tabs": [
+   "To sort",
+   "Sorted",
+   "Archive",
+   "Take apart",
+   "History"
+  ]
+ },
+ {
+  "file": "quicknote",
+  "v": 2,
+  "id": "QN9",
+  "name": "Threads",
+  "why": "The capture is read as one sentence. Every phrase that means something runs as a thread to its record",
+  "tabs": [
+   "One at a time",
+   "All at once",
+   "History",
+   "Sorted",
+   "Archive"
+  ]
+ },
+ {
+  "file": "tasking",
+  "v": 1,
+  "id": "TK8",
+  "name": "Lists with the task open",
+  "why": "The approved views stay. One new tab holds every list, and the chosen task stays open beside it",
+  "tabs": [
+   "Overview",
+   "Priorities",
+   "Week",
+   "Board",
+   "Lists",
+   "Numbers"
+  ]
+ },
+ {
+  "file": "tasking",
+  "v": 2,
+  "id": "TK9",
+  "name": "One line of time",
+  "why": "What is behind you, today, later and never, on one line. Then exact priorities, and one task between what it waits for and what waits for it",
+  "tabs": [
+   "Line",
+   "Exact priorities",
+   "One task",
+   "Numbers",
+   "Week",
+   "Board"
+  ]
+ },
+ {
+  "file": "projects",
+  "v": 1,
+  "id": "PR8",
+  "name": "Tree beside one project",
+  "why": "Every project can hold more projects. The tree stays on the left, numbers say what is only here and what comes from inside",
+  "tabs": [
+   "Overview",
+   "Year",
+   "Tree"
+  ]
+ },
+ {
+  "file": "projects",
+  "v": 2,
+  "id": "PR9",
+  "name": "Vessels inside vessels",
+  "why": "The approved vessels, one level deeper each time you go in. How full it is includes everything below",
+  "tabs": [
+   "Inside",
+   "Overview",
+   "Year"
+  ]
+ },
+ {
+  "file": "goals",
+  "v": 1,
+  "id": "GO8",
+  "name": "A picture for each kind",
+  "why": "Seven kinds of goals are measured in seven ways, so each gets its own picture. A new one is made in four short steps",
+  "tabs": [
+   "Overview",
+   "Year",
+   "Goals, one by one"
+  ]
+ },
+ {
+  "file": "goals",
+  "v": 2,
+  "id": "GO9",
+  "name": "All goals on one field",
+  "why": "Every goal walks from left to its end, so they can be compared. A new one starts by finishing a sentence",
+  "tabs": [
+   "All goals",
+   "Overview",
+   "Year"
+  ]
+ },
+ {
+  "file": "calendar",
+  "v": 1,
+  "id": "CA8",
+  "name": "Week with layers",
+  "why": "The approved views stay. The new week can show plan and reality together, nine layers, how full each day is, and what has no day yet",
+  "tabs": [
+   "Week",
+   "Month",
+   "Day",
+   "Week with layers",
+   "Dial"
+  ]
+ },
+ {
+  "file": "calendar",
+  "v": 2,
+  "id": "CA9",
+  "name": "Seven days as rows",
+  "why": "Time runs to the right, so a plan and its reality lie directly under each other. One day can also be a dial",
+  "tabs": [
+   "Seven days",
+   "Dial",
+   "Month",
+   "Day"
+  ]
+ },
+ {
+  "file": "planning",
+  "v": 1,
+  "id": "PL8",
+  "name": "From template to proposal",
+  "why": "Four pages in the order you think: what days look like, what the week should hold, the proposal with reasons, and the rules behind it",
+  "tabs": [
+   "Templates",
+   "The week",
+   "Proposal",
+   "Rules",
+   "Earlier plans",
+   "Week"
+  ]
+ },
+ {
+  "file": "planning",
+  "v": 2,
+  "id": "PL9",
+  "name": "Stamps and ghosts",
+  "why": "Everything happens on the week itself. Days are stamped on, suggestions lie over it like a draft, and you take them one by one",
+  "tabs": [
+   "Plan the week",
+   "Rules",
+   "Earlier plans",
+   "Week"
+  ]
+ },
+ {
+  "file": "activity",
+  "v": 1,
+  "id": "AC8",
+  "name": "A ribbon with tracks",
+  "why": "The whole day on one line: what you did, what ran beside it, what was planned. Holes stay visible until you name them",
+  "tabs": [
+   "Today",
+   "Fill the gaps",
+   "Earlier days",
+   "Day"
+  ]
+ },
+ {
+  "file": "activity",
+  "v": 2,
+  "id": "AC9",
+  "name": "A stream you talk to",
+  "why": "Now is one large ring, the past flows down beside it. You write one line and it lands in the right place",
+  "tabs": [
+   "Stream",
+   "Sleep",
+   "Fill the gaps",
+   "Earlier days",
+   "Day"
+  ]
+ },
+ {
+  "file": "rings",
+  "v": 1,
+  "id": "RG8",
+  "name": "Every setting in view",
+  "why": "A list beside one ring. The ladder shows what happens when nobody answers. Seen is not the same as done",
+  "tabs": [
+   "Today",
+   "All rings",
+   "Repeating",
+   "Quiet and history"
+  ]
+ },
+ {
+  "file": "rings",
+  "v": 2,
+  "id": "RG9",
+  "name": "A ring is a sentence",
+  "why": "You read the whole rule aloud. Every underlined word can be changed, and the day below shows when it will sound",
+  "tabs": [
+   "A ring is a sentence",
+   "Repeating",
+   "Quiet and history",
+   "Today"
+  ]
+ },
+ {
+  "file": "routines",
+  "v": 1,
+  "id": "RT8",
+  "name": "One step at a time",
+  "why": "Running a routine shows only the step you are on. Stopping keeps everything, and all settings live in a separate builder",
+  "tabs": [
+   "Now",
+   "All routines",
+   "How it went"
+  ]
+ },
+ {
+  "file": "routines",
+  "v": 2,
+  "id": "RT9",
+  "name": "Beads on a thread",
+  "why": "The whole routine is always visible. The step you are on opens on the thread, and changing it happens in the same place",
+  "tabs": [
+   "Thread",
+   "How it went"
+  ]
+ },
+ {
+  "file": "modes",
+  "v": 1,
+  "id": "MD8",
+  "name": "All modes in one table",
+  "why": "Four modes beside each other, so you see what changes. Below, the coming weeks and who wins when two modes meet",
+  "tabs": [
+   "Settings",
+   "Life modes",
+   "History and numbers"
+  ]
+ },
+ {
+  "file": "modes",
+  "v": 2,
+  "id": "MD9",
+  "name": "One mode, six levels",
+  "why": "A mode is a place with six levels you can pull up and down. The weeks below show when it applies",
+  "tabs": [
+   "Life modes",
+   "History and numbers",
+   "Settings"
+  ]
+ },
+ {
+  "file": "review",
+  "v": 1,
+  "id": "RV8",
+  "name": "A page for each question",
+  "why": "The week, the categories, the plans, and everything else. Each number opens its records and says how it was counted",
+  "tabs": [
+   "The week",
+   "Categories",
+   "Plans",
+   "Everything else",
+   "Wall"
+  ]
+ },
+ {
+  "file": "review",
+  "v": 2,
+  "id": "RV9",
+  "name": "One question, one picture",
+  "why": "You write what you want to see as a sentence. Change a word and the picture changes. Good ones are kept on the right",
+  "tabs": [
+   "Ask",
+   "Plans",
+   "Wall"
+  ]
+ },
+ {
+  "file": "reviews",
+  "v": 1,
+  "id": "DW8",
+  "name": "Steps with a list beside",
+  "why": "Four short steps for a day, five for a week. You can jump, leave and come back. Nothing is moved unless you say where",
+  "tabs": [
+   "Yesterday",
+   "The week",
+   "Earlier",
+   "Decisions",
+   "Wall"
+  ]
+ },
+ {
+  "file": "reviews",
+  "v": 2,
+  "id": "DW9",
+  "name": "A page you read and sign",
+  "why": "The review is already written from your records. You correct a word by pressing it, answer in the margins and sign at the end",
+  "tabs": [
+   "Yesterday",
+   "The week",
+   "Earlier",
+   "Decisions"
+  ]
+ },
+ {
+  "file": "notes",
+  "v": 1,
+  "id": "ZK8",
+  "name": "Folders, text, and what belongs to it",
+  "why": "The folder tree on the left, the text in the middle, properties, links and files on the right. Type [[ to link",
+  "tabs": [
+   "Notes",
+   "Folders",
+   "Recall"
+  ]
+ },
+ {
+  "file": "notes",
+  "v": 2,
+  "id": "ZK9",
+  "name": "Pages in a row",
+  "why": "Every link opens beside the page it came from, so the row itself is your trail. Close one and the rest moves up",
+  "tabs": [
+   "Pages",
+   "Recall",
+   "Notes"
+  ]
+ },
+ {
+  "file": "graph",
+  "v": 1,
+  "id": "KG8",
+  "name": "The map with a lens",
+  "why": "All notes, projects and goals at once. Filter them, move the map, and see what is missing or could be linked",
+  "tabs": [
+   "Lens",
+   "Missing links"
+  ]
+ },
+ {
+  "file": "graph",
+  "v": 2,
+  "id": "KG9",
+  "name": "One thing in the middle",
+  "why": "The chosen note stands in the centre and the rings say how far away the others are. Press one and it takes the middle",
+  "tabs": [
+   "By distance",
+   "Missing links"
+  ]
+ },
+ {
+  "file": "drawing",
+  "v": 1,
+  "id": "DR8",
+  "name": "Tools on the left, settings on the right",
+  "why": "Everything has a fixed place. Every step is written down on the right and you can go back to any of them",
+  "tabs": [
+   "Draw with tools",
+   "Your drawings",
+   "Beside the text"
+  ]
+ },
+ {
+  "file": "drawing",
+  "v": 2,
+  "id": "DR9",
+  "name": "Only paper",
+  "why": "The whole window is paper. One small palette follows, choices appear at the thing you chose, and the past is a strip of pictures",
+  "tabs": [
+   "Paper",
+   "Your drawings",
+   "Beside the text"
+  ]
+ },
+ {
+  "file": "money",
+  "v": 1,
+  "id": "MO8",
+  "name": "The book with one payment open",
+  "why": "Payments on the left, the whole payment on the right. Import and repeating payments have their own pages",
+  "tabs": [
+   "Book, one open",
+   "Import",
+   "Repeating",
+   "Overview",
+   "Limits",
+   "Statistics"
+  ]
+ },
+ {
+  "file": "money",
+  "v": 2,
+  "id": "MO9",
+  "name": "The month as a line",
+  "why": "Each payment falls on its day and lifts the line. Below stand the limits, and you pull money from one to another",
+  "tabs": [
+   "The month",
+   "Import",
+   "Repeating",
+   "Book",
+   "Statistics"
+  ]
+ },
+ {
+  "file": "agent",
+  "v": 1,
+  "id": "AG8",
+  "name": "A conversation with the change beside it",
+  "why": "You talk on the left. If it wants to change something, the change stands on the right, with before and after, and waits",
+  "tabs": [
+   "Conversation",
+   "What it did",
+   "Automations"
+  ]
+ },
+ {
+  "file": "agent",
+  "v": 2,
+  "id": "AG9",
+  "name": "One line and a desk",
+  "why": "No conversation to read back. Every line becomes a card with the answer or the change in it. Most of it works without AI",
+  "tabs": [
+   "Desk",
+   "What it did",
+   "Automations"
+  ]
+ },
+ {
+  "file": "settings",
+  "v": 1,
+  "id": "SE8",
+  "name": "Places and one page",
+  "why": "Basic, Advanced and System on the left, one page on the right. A number shows how much you changed there",
+  "tabs": [
+   "All settings",
+   "Categories",
+   "Connections",
+   "Data"
+  ]
+ },
+ {
+  "file": "settings",
+  "v": 2,
+  "id": "SE9",
+  "name": "One page in sentences",
+  "why": "Everything on one page, written as sentences you can change by pressing a word. The field above finds the sentence",
+  "tabs": [
+   "One page",
+   "Categories",
+   "Connections",
+   "Data"
+  ]
+ },
+ {
+  "file": "moving",
+  "v": 1,
+  "id": "MV8",
+  "name": "One question at a time",
+  "why": "Five short pages lead from the old data to the new. Each page asks one thing, and nothing is written before the last one",
+  "tabs": [
+   "First start",
+   "Bring in",
+   "Changed twice",
+   "Versions"
+  ]
+ },
+ {
+  "file": "moving",
+  "v": 2,
+  "id": "MV9",
+  "name": "Both sides at once",
+  "why": "The old places stand on the left, the new core on the right, and what is still open beside them. Two versions are decided card by card",
+  "tabs": [
+   "Bring in",
+   "Changed twice",
+   "Versions"
+  ]
+ },
+ {
+  "file": "telegram",
+  "v": 1,
+  "id": "TG8",
+  "name": "A conversation",
+  "why": "The bot asks one thing after another, and every answer is a new message. You can always write “stop”. Telegram draws the chat, core only the words and buttons",
+  "tabs": [
+   "Conversation"
+  ]
+ },
+ {
+  "file": "telegram",
+  "v": 2,
+  "id": "TG9",
+  "name": "One message that changes",
+  "why": "The bot has a single message with buttons, like a small app. It changes in place, so the chat stays short and old buttons cannot be pressed",
+  "tabs": [
+   "One message"
+  ]
+ },
+ {
+  "file": "components",
+  "v": 1,
+  "id": "CC8",
+  "name": "Components",
+  "why": "The parts the MVP list asks for that did not exist. All of them work",
+  "tabs": [
+   "Choose",
+   "Work with many",
+   "Show",
+   "Answer"
+  ]
+ },
+ {
+  "file": "states",
+  "v": 1,
+  "id": "ST8",
+  "name": "In its place",
+  "why": "The message stands where the thing would be. You cannot miss it, and the way out is in the same place. Choose a state on the left",
+  "tabs": [
+   "In its place"
+  ]
+ },
+ {
+  "file": "states",
+  "v": 2,
+  "id": "ST9",
+  "name": "One line at the bottom",
+  "why": "The page stays readable and one line below it says what is wrong and what you can do. It is always in the same place",
+  "tabs": [
+   "In one line"
+  ]
+ }
+]

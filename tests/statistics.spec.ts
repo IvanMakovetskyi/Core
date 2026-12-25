@@ -17,16 +17,15 @@ test("streaks use floating dates and localize instants without inventing dates",
   expect(s.undated).toBe(1);
   expect(s.tags).toEqual([["#books", 3]]);
 });
-test("category and calendar charts are usable on mobile", async ({ page }) => {
+test("Review charts remain accessible on a narrow viewport", async ({
+  page,
+}) => {
   await page.setViewportSize({ width: 390, height: 844 });
-  await page.goto("/tasks");
-  await page.getByRole("button", { name: "Statistics" }).click();
-  await expect(page.getByText("Best streak")).toBeVisible();
-  await page.getByLabel("Activity category").selectOption("Uncategorized");
-  await expect(page.getByText("Completion calendar")).toBeVisible();
+  await page.goto("/review?tab=3&still");
+  await expect(page.locator("main.RV .vw canvas").first()).toBeVisible();
   expect(
     await page.evaluate(() => document.documentElement.scrollWidth),
-  ).toBeLessThanOrEqual(391);
+  ).toBeLessThanOrEqual(390);
 });
 
 test("review controls hide older records without changing the backing snapshot", async () => {

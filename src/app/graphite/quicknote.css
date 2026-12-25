@@ -1,0 +1,320 @@
+@scope (.app) {
+  .QN .vx1 {
+    .c3 {
+      border-radius: 11px;
+      padding: 13px 14px;
+      background: #2c2d31;
+      box-shadow:
+        0 8px 14px #0006,
+        inset 0 1px 0 rgba(var(--warm), 0.14);
+      font-size: 16px;
+      color: var(--hi);
+      line-height: 1.3;
+      position: relative;
+      z-index: 1;
+      transition:
+        background 0.2s,
+        translate 0.2s;
+    }
+    .c3:hover {
+      background: #36373c;
+      translate: 0 -1px;
+    }
+    .c3 small {
+      display: block;
+      margin-top: 5px;
+      color: var(--mu);
+      font-size: 14px;
+    }
+    .as3 {
+      display: grid;
+      grid-template-rows: 0fr;
+      transition: grid-template-rows 0.34s cubic-bezier(0.4, 0, 0.1, 1) 0.09s;
+    }
+    .as3 > div {
+      overflow: hidden;
+      display: flex;
+      gap: 6px;
+      min-height: 0;
+    }
+    .c3:hover .as3,
+    .c3:focus-within .as3,
+    .c3:focus .as3 {
+      grid-template-rows: 1fr;
+    }
+    .as3 button {
+      margin-top: 9px;
+    }
+    .w {
+      position: absolute;
+      inset: 2px 24px 22px;
+      display: flex;
+      gap: 12px;
+    }
+    .w > section {
+      min-width: 0;
+      transition:
+        flex-grow 0.6s cubic-bezier(0.2, 1, 0.3, 1),
+        opacity 0.3s;
+      flex: 1 1 0;
+      position: relative;
+      overflow: hidden;
+      border-radius: 14px;
+    }
+    .un {
+      flex-grow: 1.55 !important;
+      display: flex;
+      flex-direction: column;
+      padding: 16px 10px 10px;
+    }
+    .hd {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 0 6px 12px;
+      font-size: 18px;
+      color: var(--hi);
+      white-space: nowrap;
+    }
+    .hd b {
+      margin-left: auto;
+      font-weight: 300;
+      font-size: 25px;
+    }
+    .cs {
+      position: relative;
+      flex: 1;
+      display: grid;
+      gap: 9px;
+      align-content: start;
+      z-index: 1;
+      padding: 2px;
+    }
+    .ty {
+      padding: 16px 10px;
+      display: flex;
+      flex-direction: column;
+    }
+    .ty .fl {
+      position: absolute;
+      inset: auto 0 0;
+      height: 52%;
+    }
+    .ty .c3 {
+      background: #1d1e21e8;
+    }
+    .ty .c3.od {
+      background: #17181a;
+      box-shadow: inset 0 0 0 1px rgba(var(--warm), 0.07);
+      color: var(--mu);
+    }
+    .ty .c3.od:hover {
+      color: #fff;
+    }
+    .ty.ov {
+      box-shadow:
+        inset 3px 5px 14px #000b,
+        inset -1px -1px 0 rgba(var(--warm), 0.08) !important;
+    }
+    .ty.ov .hd {
+      color: #fff;
+    }
+    .ft {
+      display: flex;
+      gap: 7px;
+      padding-top: 12px;
+      z-index: 2;
+    }
+    .ft .gb {
+      flex: 1;
+    }
+    .dk {
+      flex-grow: 0.0001 !important;
+      opacity: 0;
+      pointer-events: none;
+    }
+    .in {
+      position: absolute;
+      inset: 0;
+      min-width: 560px;
+      padding: 34px 40px 26px;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+    .in textarea {
+      flex: 1;
+      font-weight: 250;
+      font-size: 38px;
+      line-height: 1.25;
+      letter-spacing: -0.025em;
+      color: #fff;
+    }
+    .bt {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 7px;
+      min-height: 32px;
+      color: var(--mu);
+      align-items: center;
+    }
+    .bt em {
+      font-style: normal;
+      padding: 5px 11px;
+      border-radius: 8px;
+      background: rgba(var(--warm), 0.1);
+      color: #fff;
+      animation: a-in 0.4s;
+    }
+    .fs {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+    }
+    .fs button {
+      text-align: left;
+      padding: 13px 16px;
+      border-radius: 12px;
+      background: #131416;
+      box-shadow: inset 2px 3px 9px #0009;
+      transition: 0.2s;
+    }
+    .fs button:hover {
+      background: #1e1f22;
+    }
+    .fs small {
+      display: block;
+      color: var(--mu);
+      font-size: 14px;
+    }
+    .fs b {
+      font-weight: 300;
+      font-size: 21px;
+      color: #fff;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      display: block;
+    }
+    .w.wr .dk {
+      flex-grow: 5 !important;
+      opacity: 1;
+      pointer-events: auto;
+    }
+    .w.wr .un {
+      flex-grow: 0.0001 !important;
+      opacity: 0;
+      pointer-events: none;
+      padding-inline: 0;
+      margin-right: -12px;
+    }
+    .w.wr .ty {
+      cursor: pointer;
+      flex-grow: 0.72;
+    }
+    .w.wr .cs {
+      display: none;
+    }
+    .w.wr .ty .hd {
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 12px;
+    }
+    .w.wr .hd b {
+      margin: 0;
+      font-size: 38px;
+      font-weight: 200;
+    }
+    .w.wr .ty.on {
+      background: linear-gradient(165deg, #37383d, #232427);
+      box-shadow:
+        0 16px 28px #0008,
+        inset 0 1px 0 rgba(var(--warm), 0.14);
+    }
+    .w.wr .ty.on .hd {
+      color: #fff;
+    }
+    @media (max-width: 1240px) {
+      .un {
+        flex-grow: 1.75 !important;
+      }
+      .ft .gb,
+      .ft .a-c {
+        padding-inline: 11px;
+        font-size: 15px;
+        gap: 7px;
+      }
+      .ft .a-c svg {
+        display: none;
+      }
+    }
+  }
+  .QN .vx2 {
+    .ls {
+      position: absolute;
+      left: 50%;
+      translate: -50%;
+      width: min(980px, 90vw);
+      top: 0;
+      bottom: 22px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+    .ls .a-r {
+      min-height: 62px;
+    }
+    .ls .a-r .a-c {
+      opacity: 0;
+      transition: 0.2s;
+    }
+    .ls .a-r:is(:hover, :focus-within) .a-c {
+      opacity: 1;
+    }
+    .gp {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      padding: 18px 14px 6px;
+      color: var(--mu);
+    }
+    .gp i {
+      height: 10px;
+      flex: 1;
+    }
+  }
+  .QN .vx3 {
+    .ls {
+      position: absolute;
+      left: 50%;
+      translate: -50%;
+      width: min(980px, 90vw);
+      top: 0;
+      bottom: 22px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+    .ls .a-r {
+      min-height: 62px;
+    }
+    .ls .a-r .a-c {
+      opacity: 0;
+      transition: 0.2s;
+    }
+    .ls .a-r:is(:hover, :focus-within) .a-c {
+      opacity: 1;
+    }
+    .gp {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      padding: 18px 14px 6px;
+      color: var(--mu);
+    }
+    .gp i {
+      height: 10px;
+      flex: 1;
+    }
+  }
+}

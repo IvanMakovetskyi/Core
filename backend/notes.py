@@ -72,7 +72,7 @@ def notes(files, data, state):
         else:
             note = records.get(key)
             if not note:
-                report.conflicts.append("Removed in ORBIT · " + name)
+                report.conflicts.append("Removed in core · " + name)
                 continue
             old = previous[key]["content"]
             current = signature(note.title, note.body)

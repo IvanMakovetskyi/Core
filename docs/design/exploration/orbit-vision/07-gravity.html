@@ -1,0 +1,88 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" /><meta name="viewport" content="width=1200" />
+<title>07 Gravity · ORBIT vision</title>
+<link rel="icon" href="data:," /><link rel="stylesheet" href="shared/base.css" />
+<style>
+/* Material: a dark table with mass. Urgent things are heavy and bend the surface around them. */
+:root { --hi: #f6ebef; --tx: #c4b3bb; --mu: #9c8a93; --rose: #d9a0ae; }
+.stage { background: radial-gradient(80% 90% at 50% 45%, #2b1d27, #180f17 50%, #0b070b 92%); color: var(--tx); }
+#c { position: absolute; inset: 0; width: 100%; height: 100%; }
+.ob { position: absolute; left: 0; top: 0; padding: 12px 16px 13px; border-radius: 10px; background: linear-gradient(165deg, #3a2a35, #1d141b 70%); box-shadow: 0 calc(6px + var(--m) * 5px) calc(14px + var(--m) * 9px) -4px rgba(0, 0, 0, .8), 0 2px 4px #0008, inset 0 1px 0 rgba(255, 225, 234, .2); touch-action: none; user-select: none; cursor: grab; will-change: transform; transition: opacity .3s, box-shadow .3s; color: var(--tx); font-size: 13.5px; white-space: nowrap; }
+.ob b { display: block; font-weight: 400; font-size: calc(14.5px + var(--m) * 1px); color: var(--hi); line-height: 1.25; } .ob.big b { font-size: 34px; font-weight: 250; letter-spacing: -.03em; line-height: 1.05; } .ob.now { background: linear-gradient(165deg, #e4b3bf, #a1677a 75%); color: #35161f; box-shadow: 0 30px 60px -10px #000, 0 0 90px -10px rgba(217, 160, 174, .5), inset 0 1px 0 #ffe9ef; } .ob.now b { color: #1d090f; font-size: 21px; } .ob.note { background: linear-gradient(165deg, #251a22, #150e14 70%); } .ob.ai { background: #0d080c; box-shadow: 0 0 0 1px rgba(217, 160, 174, .55), 0 20px 40px -8px #000; }
+.ob.dim { opacity: .28; } .ob:active { cursor: grabbing; }
+header { position: absolute; left: 40px; top: 32px; } header h1 { font-size: 17px; font-weight: 400; color: var(--hi); }
+.ax { position: absolute; font-size: 15px; color: var(--mu); translate: -50% 0; pointer-events: none; animation: in .8s .3s both; } @keyframes in { from { opacity: 0; } }
+nav { position: absolute; right: 40px; top: 32px; display: flex; gap: 20px; font-size: 17px; color: var(--mu); } nav button:hover, nav [aria-current] { color: var(--hi); }
+footer { position: absolute; left: 40px; right: 40px; bottom: 28px; display: flex; align-items: center; justify-content: space-between; gap: 30px; }
+#modes { display: flex; background: #0b070bcc; border-radius: 12px; padding: 4px; box-shadow: inset 0 1px 3px #000, 0 1px 0 rgba(255, 225, 234, .08); } #modes button { padding: 9px 17px; border-radius: 9px; color: var(--mu); font-size: 15px; transition: .25s; } #modes button:hover { color: var(--hi); } #modes .on { background: linear-gradient(#45323e, #2d1f29); color: var(--hi); box-shadow: 0 4px 10px #0009, inset 0 1px 0 rgba(255, 225, 234, .2); }
+#say { font-size: 16px; color: var(--hi); max-width: 560px; }
+@media (prefers-reduced-motion: reduce) { * { animation: none !important; transition: none !important; } }
+</style>
+</head>
+<body data-ref="07">
+<main class="stage" id="st">
+  <canvas id="c" aria-hidden="true"></canvas><div id="axes"></div><div id="obs"></div>
+  <header><h1>Tuesday, 22 December</h1><p>14:20</p></header><nav id="nav" aria-label="Modules"></nav>
+  <footer><p id="say" role="status"></p><div id="modes" role="group" aria-label="Arrange the table"></div></footer>
+</main>
+<script src="shared/icons.js"></script><script src="shared/orbit.js"></script>
+<script>
+const { $, $$, money: M, clamp, mix } = O, st = $("#st"), cv = $("#c"), x = cv.getContext("2d"), S = O.fit(cv, 1.5);
+$("#nav").innerHTML = O.nav.map(([k, n], i) => `<button data-demo="${n}" title="${n}" aria-label="${n}" ${i ? "" : "aria-current=page"}>${O.ic(k)}</button>`).join("");
+/* id, title, meta, area, hour, urgency 0..5, links, class. hour > 24 = later this week */
+const D = [
+  ["now", O.current.title, `${O.dur(O.current.e - O.now)} left`, "Craft", 14.4, 5, ["v2", "n1", "n2"], "now"],
+  ["mom", "Call Mom", "16:00, 20m", "People", 16, 4, ["sam"]], ["read", "Read The Order of Time", "17:00, 45m", "Mind", 17.2, 1, ["books", "n3"]],
+  ["prep", "Meal prep for three days", "18:30, 1h", "Home", 18.8, 2, ["shop"]], ["rev", "Weekly review", "20:30, 30m", "Mind", 20.6, 3, ["inbox"]],
+  ["ins", "Compare health insurance", "Due tomorrow", "Money", 26, 5, ["left"]], ["pass", "Passport photo", "Due Thursday", "Home", 28, 3, []],
+  ["sam", "Text Sam about Saturday", "5m", "People", 27, 1, ["mom"]], ["brake", "Fix the bike brake", "30m", "Home", 31, 1, []],
+  ["v2", "Ship ORBIT v2", "62%, 31 Jan", "Craft", 33, 3, ["n2"]], ["run", "Half marathon", "41%, 12 Apr", "Body", 34, 2, ["sleep"]], ["books", "Read 24 books", "Three to go", "Mind", 32, 2, []],
+  ["left", O.eur(M.left), "left this month", "Money", 29, 2, ["shop"], "big"], ["free", O.dur(O.free), "open today", "Mind", 21.6, 2, [], "big"], ["sleep", O.dur(O.sleep), "slept", "Body", 7.5, 0, [], "big"],
+  ["shop", "Groceries", "€34 left", "Money", 18, 1, []], ["inbox", "Six captures to sort", "Quicknote", "Mind", 20, 2, []],
+  ["n1", "Colour as density, not category", "Note", "Craft", 13.2, 0, [], "note"], ["n2", "Calendars hide effort", "Note", "Craft", 12, 0, [], "note"], ["n3", "Time is a local variable", "Note", "Mind", 17.4, 0, [], "note"],
+  ["ai", "Move the review to 21:00?", "ORBIT suggests", "Mind", 21, 3, ["rev", "prep"], "ai"],
+].map(([id, t, m, area, h, urg, links, cls = ""], i) => ({ id, t, m, area, h, urg, links, cls, i, x: 0, y: 0, vx: 0, vy: 0, tx: 0, ty: 0, mass: 0 }));
+const by = Object.fromEntries(D.map((d) => [d.id, d]));
+$("#obs").innerHTML = D.map((d) => `<div class="ob ${d.cls}" tabindex="0" role="button" data-id="${d.id}" aria-label="${d.t}, ${d.m}" style="--m:${d.urg}"><b>${d.t}</b>${d.m}</div>`).join("");
+$$(".ob").forEach((e, i) => { D[i].el = e; }); const size = () => D.forEach((d) => { d.w = d.el.offsetWidth; d.hh = d.el.offsetHeight; }); size(); document.fonts.ready.then(() => { size(); arrange(mode, true); });
+const say = { links: "Laid out by what belongs together. The heat view, two notes and the v2 goal are one thought.", time: "Left is this morning, right is later this week. Tonight is dense, tomorrow is open.", area: "Mind and Craft hold most of today. Body only has the marathon plan waiting.", urgency: "Heavier means sooner. Health insurance is the only hard deadline in the next day." };
+const names = { links: "Connections", time: "Time", area: "Area", urgency: "Urgency" };
+$("#modes").innerHTML = Object.entries(names).map(([k, n]) => `<button data-k="${k}">${n}</button>`).join("");
+let mode = new URLSearchParams(location.search).get("mode") || "links";
+const web = { now: [.42, .4], v2: [.29, .24], n1: [.24, .43], n2: [.46, .19], mom: [.65, .3], sam: [.8, .19], read: [.6, .5], books: [.75, .42], n3: [.62, .66], prep: [.35, .62], shop: [.2, .72], rev: [.47, .75], inbox: [.61, .81], ins: [.13, .56], left: [.1, .33], pass: [.88, .62], brake: [.79, .74], run: [.9, .33], sleep: [.88, .48], free: [.75, .58], ai: [.3, .83] };
+function relax(p, fixX) { for (let k = 0; k < 160; k++) for (const a of D) for (const b of D) { if (a.i >= b.i) continue; const dx = b.tx - a.tx, dy = b.ty - a.ty, ox = (a.w + b.w) / 2 + 18 - Math.abs(dx), oy = (a.hh + b.hh) / 2 + 15 - Math.abs(dy); if (ox > 0 && oy > 0) { if (oy < ox * (fixX || 1)) { const s = (dy >= 0 ? 1 : -1) * oy * 0.26; a.ty -= s; b.ty += s; } else { const s = (dx >= 0 ? 1 : -1) * ox * 0.26; a.tx -= s; b.tx += s; } } [a, b].forEach((d) => { d.tx = clamp(d.tx, d.w / 2 + 30, S.w - d.w / 2 - 30); d.ty = clamp(d.ty, 122 + d.hh / 2, S.h - 104 - d.hh / 2); }); } }
+function arrange(k, snap) {
+  mode = k; const W = S.w, H = S.h, top = 130, bot = H - 110, ax = []; $$("#modes button").forEach((b) => { b.classList.toggle("on", b.dataset.k === k); b.setAttribute("aria-pressed", b.dataset.k === k); }); $("#say").textContent = say[k];
+  if (k === "links") D.forEach((d) => { d.tx = web[d.id][0] * W; d.ty = mix(top, bot, (web[d.id][1] - 0.15) / 0.7); });
+  if (k === "time") { const X = (h) => (h < 24 ? 0.09 + ((h - 7) / 15) * 0.62 : 0.77 + ((h - 26) / 8) * 0.16) * W; D.forEach((d) => { d.tx = X(d.h); d.ty = mix(top, bot, 0.12 + 0.76 * (((d.i * 5) % 7) / 6)); }); [["Morning", 8.5], ["Now", 14.3], ["Tonight", 19.5], ["Later this week", 30]].forEach(([n, h]) => ax.push([X(h), 92, n])); }
+  if (k === "area") O.areas.forEach((a, n) => { const g = D.filter((d) => d.area === a.id).sort((p, q) => q.urg - p.urg), cx = ((n + 0.5) / 6) * (W - 60) + 30; ax.push([cx, 92, a.id]); let y = top + 34; const cols = g.length; g.forEach((d) => { d.tx = cx; d.ty = y + d.hh / 2; y += d.hh + Math.min(26, (bot - top - 40 - g.reduce((s, q) => s + q.hh, 0)) / Math.max(1, cols - 1)); }); });
+  if (k === "urgency") { const g = [...D].sort((a, b) => b.urg - a.urg); g.forEach((d, n) => { const a = n * 2.39996 + 0.6, r = Math.sqrt(n / g.length); d.tx = W / 2 + Math.cos(a) * r * W * 0.44; d.ty = (top + bot) / 2 + Math.sin(a) * r * (bot - top) * 0.5; }); }
+  relax(D, k === "time" ? 0.25 : 1); $("#axes").innerHTML = ax.map(([a, y, n]) => `<span class="ax" style="left:${a}px;top:${y}px">${n}</span>`).join("");
+  if (snap || O.reduced) D.forEach((d) => { if (O.reduced || !d.set) { d.x = O.reduced ? d.tx : W / 2 + (d.tx - W / 2) * 0.35; d.y = O.reduced ? d.ty : H / 2 + (d.ty - H / 2) * 0.35; d.set = 1; } });
+}
+arrange(mode, true); new ResizeObserver(() => { size(); arrange(mode); }).observe(st);
+$("#modes").onclick = (e) => { const b = e.target.closest("button"); b && arrange(b.dataset.k); };
+let grab = null, hot = null, ptr = { x: 0, y: 0 };
+const loc = (e) => { const r = st.getBoundingClientRect(); return { x: e.clientX - r.left, y: e.clientY - r.top }; };
+const obs = $("#obs"), focus = (id) => { hot = id; const s = id && new Set([id, ...by[id].links, ...D.filter((d) => d.links.includes(id)).map((d) => d.id)]); D.forEach((d) => d.el.classList.toggle("dim", !!s && !s.has(d.id))); };
+obs.onpointerdown = (e) => { const b = e.target.closest(".ob"); if (!b) return; const d = by[b.dataset.id], p = loc(e); grab = { d, ox: p.x - d.x, oy: p.y - d.y }; b.setPointerCapture(e.pointerId); b.style.zIndex = 30; };
+obs.onpointermove = (e) => { if (!grab) return; const p = loc(e); grab.d.tx = p.x - grab.ox; grab.d.ty = p.y - grab.oy; };
+obs.onpointerup = () => { if (grab) { grab.d.el.style.zIndex = ""; grab = null; } };
+obs.onpointerover = (e) => { const b = e.target.closest(".ob"); if (!grab) focus(b ? b.dataset.id : null); }; obs.onpointerleave = () => !grab && focus(null);
+obs.addEventListener("focusin", (e) => focus(e.target.dataset.id)); obs.addEventListener("focusout", () => focus(null));
+obs.addEventListener("keydown", (e) => { const d = by[e.target.dataset.id], k = { ArrowLeft: [-24, 0], ArrowRight: [24, 0], ArrowUp: [0, -24], ArrowDown: [0, 24] }[e.key]; if (d && k) { e.preventDefault(); d.tx += k[0]; d.ty += k[1]; } });
+O.loop((t, dt) => {
+  D.forEach((d) => { const held = grab && grab.d === d, fx = O.reduced ? 0 : Math.sin(t * 0.5 + d.i) * 2.2, fy = O.reduced ? 0 : Math.cos(t * 0.43 + d.i * 1.7) * 2.6; if (O.reduced) { d.x = d.tx; d.y = d.ty; } else { const k = held ? 420 : 46 - d.urg * 5, c = held ? 34 : 9.5; d.vx += ((d.tx + fx - d.x) * k - d.vx * c) * dt; d.vy += ((d.ty + fy - d.y) * k - d.vy * c) * dt; d.x += d.vx * dt; d.y += d.vy * dt; } d.mass = O.to(d.mass, d.urg * (held ? 1.6 : hot === d.id ? 1.25 : 1), 4, dt); d.el.style.transform = `translate(${d.x - d.w / 2}px,${d.y - d.hh / 2}px) scale(${held ? 1.05 : 1}) rotate(${clamp(d.vx * 0.004, -5, 5)}deg)`; });
+  x.setTransform(S.d, 0, 0, S.d, 0, 0); x.clearRect(0, 0, S.w, S.h);
+  // the surface: each point is pulled toward mass and darkens as it sinks
+  const heavy = D.filter((d) => d.mass > 0.6), warp = (px, py) => { let ax = 0, ay = 0, dep = 0; for (const d of heavy) { const dx = d.x - px, dy = d.y - py, q = dx * dx + dy * dy, s = d.mass * 2100, f = Math.min(0.72, s / (q + 5200)); ax += dx * f; ay += dy * f; dep += f; } return [px + ax, py + ay, dep]; };
+  const step = 34, sub = 17, seg = (a, b) => { const k = clamp((a[2] + b[2]) * 0.5, 0, 1.3); x.strokeStyle = `rgba(${mix(150, 236, k) | 0},${mix(110, 168, k) | 0},${mix(130, 184, k) | 0},${0.1 + k * 0.34})`; x.beginPath(); x.moveTo(a[0], a[1]); x.lineTo(b[0], b[1]); x.stroke(); };
+  x.lineWidth = 1; const cols = Math.ceil(S.w / step) + 2, rows = Math.ceil(S.h / step) + 2, hs = Array.from({ length: rows }, (_, j) => Array.from({ length: cols * 2 }, (_, i) => warp(i * sub - step, j * step - step / 2))), vs = Array.from({ length: cols }, (_, i) => Array.from({ length: rows * 2 }, (_, j) => warp(i * step - step, j * sub - step / 2)));
+  [hs, vs].forEach((g) => g.forEach((l) => { for (let i = 1; i < l.length; i++) seg(l[i - 1], l[i]); }));
+  D.forEach((a) => a.links.forEach((id) => { const b = by[id], on = hot && (hot === a.id || hot === id), base = mode === "links" ? 0.5 : 0.1; if (hot && !on && mode !== "links") return; x.strokeStyle = `rgba(246,214,223,${on ? 0.95 : hot ? 0.1 : base})`; x.lineWidth = on ? 1.8 : 1.1; const mx = (a.x + b.x) / 2, my = (a.y + b.y) / 2 + 26; x.beginPath(); x.moveTo(a.x, a.y); x.quadraticCurveTo(mx, my, b.x, b.y); x.stroke(); if (!O.reduced && (on || mode === "links")) { const p = (t * 0.22 + a.i * 0.37) % 1, q = 1 - p; x.beginPath(); x.arc(q * q * a.x + 2 * q * p * mx + p * p * b.x, q * q * a.y + 2 * q * p * my + p * p * b.y, on ? 3 : 1.8, 0, 7); x.fillStyle = `rgba(255,236,241,${hot && !on ? 0.1 : 0.9})`; x.fill(); } }));
+});
+</script>
+</body>
+</html>

@@ -1,1 +1,1 @@
-"""ORBIT's single-user, loopback-only backend."""
+"""core's single-user, loopback-only backend."""

@@ -1,0 +1,89 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" /><meta name="viewport" content="width=1200" />
+<title>09 Night Flight · ORBIT vision</title>
+<link rel="icon" href="data:," /><link rel="stylesheet" href="shared/base.css" />
+<style>
+/* Material: titanium instruments over real distance. You sit at the present and the day comes toward you. */
+:root { --hi: #f3f1e4; --tx: #b9b9ad; --mu: #929287; --na: #e6cf74; }
+.stage { background: #0b0c0b; color: var(--tx); }
+#c { position: absolute; inset: 0; width: 100%; height: 100%; }
+.g { position: absolute; left: 0; top: 0; will-change: transform; white-space: nowrap; font-size: 15px; line-height: 1.25; color: var(--hi); cursor: pointer; } .g small { display: block; font-size: 13.5px; color: var(--tx); }
+header { position: absolute; left: 44px; top: 34px; font-size: 16px; color: var(--hi); }
+nav { position: absolute; right: 44px; top: 34px; display: flex; gap: 20px; font-size: 17px; color: var(--mu); } nav button:hover, nav [aria-current] { color: var(--hi); }
+.deck { position: absolute; left: 0; right: 0; bottom: 0; height: 292px; background: linear-gradient(#25272466, #1b1c1a 5px, #131412 40%, #0a0b0a); box-shadow: 0 -40px 70px 10px #0009, inset 0 1px 0 #6e7068; }
+#read { position: absolute; left: 44px; right: 44px; top: 24px; display: grid; grid-template-columns: 1fr 1fr 1.5fr 1fr 1fr; align-items: end; } #read > div:nth-child(3) { text-align: center; } #read > div:nth-child(n+4) { text-align: right; }
+#read b { display: block; font-size: 34px; line-height: 1.08; font-weight: 300; letter-spacing: -.025em; color: var(--hi); } #read #tt { font-size: 74px; line-height: .9; font-weight: 250; letter-spacing: -.045em; } #read #when { color: var(--na); font-size: 15px; }
+#tape { position: absolute; left: 0; right: 0; bottom: 58px; height: 104px; cursor: ew-resize; touch-action: none; background: linear-gradient(#080908, #161715 50%, #080908); box-shadow: inset 0 2px 8px #000, inset 0 0 0 1px #000, 0 1px 0 #ffffff12; } #tape canvas { width: 100%; height: 100%; } #tape:focus-visible { outline-offset: -3px; }
+#line { position: absolute; left: 44px; bottom: 19px; font-size: 15px; } #back { position: absolute; right: 44px; bottom: 17px; color: var(--na); font-size: 15px; transition: opacity .3s; } #back.off { opacity: 0; pointer-events: none; }
+</style>
+</head>
+<body data-ref="09">
+<main class="stage" id="st">
+  <canvas id="c" aria-hidden="true"></canvas><div id="gates"></div>
+  <header>Tuesday, 22 December</header><nav id="nav" aria-label="Modules"></nav>
+  <section class="deck">
+    <div id="read"><div><b id="work"></b>planned work ahead</div><div><b id="open"></b>open time ahead</div><div><b id="tt"></b><span id="when"></span></div><div><b id="en"></b>energy</div><div><b></b><span id="mon"></span></div></div>
+    <div id="tape" tabindex="0" role="slider" aria-label="Time of day" aria-valuemin="420" aria-valuemax="1350"><canvas id="t"></canvas></div>
+    <p id="line" role="status"></p><button id="back">Return to 14:20</button>
+  </section>
+</main>
+<script src="shared/icons.js"></script><script src="shared/orbit.js"></script>
+<script>
+const { $, $$, tasks, money: M, clamp, mix } = O, st = $("#st"), cv = $("#c"), x = cv.getContext("2d"), S = O.fit(cv), tc = $("#t"), q = tc.getContext("2d"), TS = O.fit(tc);
+$("#read > div:last-child b").textContent = O.eur(M.left); $("#mon").textContent = "left this month";
+$("#nav").innerHTML = O.nav.map(([k, n], i) => `<button data-demo="${n}" title="${n}" aria-label="${n}" ${i ? "" : "aria-current=page"}>${O.ic(k)}</button>`).join("");
+const start = new URLSearchParams(location.search).get("at"); let T = O.reduced ? O.now : 900 - 330, want = start ? +start : O.now, roll = 0, pitch = 0, PX = 4.2, vel = 0;
+const E = (m) => O.field.energy(1, m / 60), lane = { Craft: -1.75, Mind: 1.75, Body: -1.75, Money: 1.75, Home: -1.75, People: 1.75 };
+$("#gates").innerHTML = tasks.map((t) => `<button class="g" data-m="${t.s}">${t.title}<small>${O.clock(t.s)}, ${O.dur(t.e - t.s)}</small></button>`).join(""); const G = $$(".g");
+const fly = (m) => { want = clamp(m, 420, 1350); }; $("#gates").onclick = (e) => { const b = e.target.closest(".g"); b && fly(+b.dataset.m); };
+let drag = null; const tape = $("#tape"); tape.onpointerdown = (e) => { drag = { x: e.clientX, w: want }; tape.setPointerCapture(e.pointerId); }; tape.onpointermove = (e) => { if (drag) fly(drag.w - (e.clientX - drag.x) / PX); }; tape.onpointerup = () => (drag = null);
+st.addEventListener("wheel", (e) => fly(want + (Math.abs(e.deltaX) > Math.abs(e.deltaY) ? e.deltaX : -e.deltaY) * 0.12), { passive: true });
+addEventListener("keydown", (e) => { if (e.key === "ArrowRight" || e.key === "ArrowUp") fly(want + 15); else if (e.key === "ArrowLeft" || e.key === "ArrowDown") fly(want - 15); else if (e.key === "Home") fly(O.now); }); $("#back").onclick = () => fly(O.now);
+const mixc = (a, b, k) => `rgb(${a.map((v, i) => mix(v, b[i], k) | 0)})`;
+let mx = 0; st.addEventListener("pointermove", (e) => (mx = e.clientX / innerWidth - 0.5)); let px = 0, lastTxt = "";
+O.loop((t, dt) => {
+  const o = T; T = O.to(T, want, 3.4, dt); vel = dt ? O.to(vel, (T - o) / dt, 6, dt) : 0; const e = E(T); px = O.to(px, mx, 3, dt);
+  roll = O.to(roll, clamp((E(T + 40) - E(T - 40)) * -0.2, -0.1, 0.1) + px * 0.03, 3, dt); pitch = O.to(pitch, e, 3, dt);
+  const W = S.w, H = S.h, vh = H - 292, cx = W / 2 - px * 40, hy = vh * (0.4 + pitch * 0.16), F = Math.min(vh * 0.62, W * 0.4);
+  x.setTransform(S.d, 0, 0, S.d, 0, 0); x.clearRect(0, 0, W, H); x.save(); x.beginPath(); x.rect(0, 0, W, vh + 8); x.clip(); x.translate(cx, hy); x.rotate(roll);
+  // sky follows the hour: grey daylight, sodium dusk, black
+  const dusk = Math.exp(-(((T - 975) / 75) ** 2)), night = clamp((T - 930) / 160, 0, 1) + clamp((480 - T) / 80, 0, 1), sk = x.createLinearGradient(0, -H * 0.7, 0, 0);
+  sk.addColorStop(0, mixc([13, 14, 14], [6, 7, 7], night)); sk.addColorStop(0.72, mixc(mixc([29, 31, 30], [14, 15, 14], night).match(/\d+/g).map(Number), [64, 52, 30], dusk * 0.7)); sk.addColorStop(1, mixc(mixc([72, 74, 68], [32, 33, 29], night).match(/\d+/g).map(Number), [168, 134, 70], dusk * 0.6)); x.fillStyle = sk; x.fillRect(-W * 1.2, -H, W * 2.4, H);
+  const gr = x.createLinearGradient(0, 0, 0, vh * 0.7); gr.addColorStop(0, "#161714"); gr.addColorStop(0.12, "#0f100e"); gr.addColorStop(1, "#1a1b18"); x.fillStyle = gr; x.fillRect(-W * 1.2, 0, W * 2.4, H);
+  x.fillStyle = `rgba(243,241,228,${0.5 + dusk * 0.3})`; x.fillRect(-W * 1.2, -0.7, W * 2.4, 1.4);
+  // ground: z in minutes ahead
+  const Z = (m) => (m - T + 16) / 26, P = (X, m, Y = 0) => { const z = Math.max(0.12, Z(m)), k = F / z; return [X * k, (1 - Y) * k * 0.98]; }, fog = (m) => clamp(1.15 - Z(m) / 13, 0, 1);
+  for (let m = Math.ceil((T - 14) / 15) * 15; m < T + 360 && m <= 1440; m += 15) { const a = P(-9, m), b = P(9, m), hr = m % 60 === 0; x.strokeStyle = `rgba(214,214,198,${(hr ? 0.34 : 0.11) * fog(m)})`; x.lineWidth = 1; x.beginPath(); x.moveTo(...a); x.lineTo(...b); x.stroke(); if (hr) { const c = P(-0.02, m), s = clamp(120 / Math.max(0.5, Z(m)) / 4, 0, 34); if (s > 9) { x.fillStyle = `rgba(243,241,228,${0.6 * fog(m)})`; x.font = `400 ${s}px Outfit`; x.textAlign = "center"; x.fillText(O.clock(m), c[0], c[1] - 3); } } }
+  for (const X of [-6, -4.2, -2.6, -0.42, 0.42, 2.6, 4.2, 6]) { const a = P(X, T - 14), b = P(X, T + 700); x.strokeStyle = Math.abs(X) < 1 ? "rgba(230,207,116,.38)" : "rgba(214,214,198,.09)"; x.beginPath(); x.moveTo(...a); x.lineTo(...b); x.stroke(); }
+  // blocks as solid volumes: height is urgency, length is duration
+  [...tasks].reverse().forEach((k) => { if (k.e < T - 13) return; const c = lane[k.area], w = 0.95, h = 0.08 + k.urgency * 0.06, s = Math.max(k.s, T - 13.5), f = fog(k.s), cur = T >= k.s && T < k.e, lit = k === O.current, inner = c < 0 ? c + w : c - w; if (f <= 0) return; x.globalAlpha = f;
+    const face = (pts, fill) => { x.beginPath(); pts.forEach((p, i) => (i ? x.lineTo(...p) : x.moveTo(...p))); x.closePath(); x.fillStyle = fill; x.fill(); }, col = lit ? [74, 70, 50] : k.done ? [46, 47, 44] : [112, 114, 107], sh = (v) => `rgb(${col.map((n) => (n * v) | 0)})`;
+    face([P(c - w - 0.5, s), P(c + w + 0.5, s), P(c + w + 0.35, k.e), P(c - w - 0.35, k.e)], "rgba(0,0,0,.35)");
+    const a = P(c - w, s, h), b = P(c + w, s, h), d = P(c + w, k.e, h), g = P(c - w, k.e, h), tg = x.createLinearGradient(0, a[1], 0, g[1]); tg.addColorStop(0, sh(0.3)); tg.addColorStop(1, sh(1.05)); face([a, b, d, g], tg); face([P(inner, s, h), P(inner, k.e, h), P(inner, k.e), P(inner, s)], sh(0.26)); if (k.s > T - 13) { const fg = x.createLinearGradient(0, a[1], 0, P(0, s)[1]); fg.addColorStop(0, sh(0.6)); fg.addColorStop(1, sh(0.14)); face([a, b, P(c + w, s), P(c - w, s)], fg); }
+    const edge = (al) => (lit ? `rgba(240,218,130,${al})` : `rgba(243,241,228,${al * 0.6})`);
+    for (let m = Math.ceil((s + 1) / 15) * 15; m < k.e; m += 15) { x.strokeStyle = edge(0.28); x.beginPath(); x.moveTo(...P(c - w, m, h)); x.lineTo(...P(c + w, m, h)); x.stroke(); }
+    if (lit) { const n = Math.min(k.e, O.now), q1 = P(c - w, s, h), q2 = P(c + w, s, h), q3 = P(c + w, n, h), q4 = P(c - w, n, h); if (n > s) face([q1, q2, q3, q4], "rgba(230,207,116,.15)"); x.shadowColor = "#e6cf74"; x.shadowBlur = 16; }
+    x.strokeStyle = edge(0.95); x.lineWidth = lit ? 2 : 1.2; x.beginPath(); x.moveTo(...a); x.lineTo(...b); x.lineTo(...d); x.lineTo(...g); x.closePath(); x.stroke(); x.shadowBlur = 0; x.lineWidth = 1; x.globalAlpha = 1; });
+  x.restore();
+  const cr = Math.cos(roll), sr = Math.sin(roll); let lastY = [1e9, 1e9];
+  tasks.forEach((k, i) => { const c = lane[k.area], side = c < 0 ? -1 : 1, z = Z(k.s), vis = z > 0.75 && z < 13; const g = G[i]; if (!vis) { g.style.visibility = "hidden"; return; } const p = P(c + side * 0.95, k.s, 0.08 + k.urgency * 0.06), X = cx + p[0] * cr - p[1] * sr, y = hy + p[0] * sr + p[1] * cr; let ly = y - 16; const s = +(c > 0); ly = Math.min(ly, lastY[s] - 44); lastY[s] = ly; const gw = g.offsetWidth, bx = side > 0 ? Math.min(X + 26, W - gw - 24) : Math.max(X - 26, gw + 24); g.style.visibility = ly < 70 || ly > vh - 30 ? "hidden" : ""; g.style.opacity = clamp((z - 0.75) * 3, 0, 1) * clamp((13 - z) / 3, 0, 1); g.style.transform = `translate(${bx}px,${ly - 18}px)` + (side < 0 ? " translateX(-100%)" : ""); g.style.textAlign = side < 0 ? "right" : "left";
+    x.strokeStyle = `rgba(243,241,228,${0.45 * g.style.opacity})`; x.beginPath(); x.moveTo(X, y); x.lineTo(bx - side * 8, ly); x.stroke(); });
+  // attitude mark
+  const ay = vh * 0.5; x.strokeStyle = "#f3f1e4"; x.lineWidth = 2; x.beginPath(); x.moveTo(W / 2 - 74, ay); x.lineTo(W / 2 - 26, ay); x.lineTo(W / 2 - 14, ay + 12); x.moveTo(W / 2 + 74, ay); x.lineTo(W / 2 + 26, ay); x.lineTo(W / 2 + 14, ay + 12); x.stroke(); x.fillStyle = "#e6cf74"; x.fillRect(W / 2 - 2, ay - 2, 4, 4); x.lineWidth = 1;
+  // tape
+  q.setTransform(TS.d, 0, 0, TS.d, 0, 0); q.clearRect(0, 0, TS.w, TS.h); const X = (m) => TS.w / 2 + (m - T) * PX, th = TS.h;
+  q.fillStyle = "rgba(0,0,0,.35)"; q.fillRect(0, 0, X(O.now), th);
+  for (let m = Math.ceil((T - TS.w / 2 / PX) / 5) * 5; m < T + TS.w / 2 / PX; m += 5) { const X0 = X(m), h = m % 60 === 0 ? 17 : m % 15 === 0 ? 11 : 6; q.fillStyle = `rgba(243,241,228,${m % 60 ? 0.35 : 0.85})`; q.fillRect(X0, 0, 1, h); if (m % 60 === 0) { q.font = "400 14px Outfit"; q.fillText(O.clock(m), X0 + 6, 20); } }
+  q.beginPath(); for (let i = 0; i <= TS.w; i += 8) { const m = T + (i - TS.w / 2) / PX; q.lineTo(i, th - 2 - E(m) * 34); } q.strokeStyle = "rgba(230,207,116,.5)"; q.stroke();
+  tasks.forEach((k) => { const a = X(k.s) + 1, w = (k.e - k.s) * PX - 2; if (a > TS.w || a + w < 0) return; const lit = k === O.current, g = q.createLinearGradient(0, 38, 0, 80); lit ? (g.addColorStop(0, "#f1dd8e"), g.addColorStop(1, "#a88f3c")) : k.done ? (g.addColorStop(0, "#373934"), g.addColorStop(1, "#262724")) : (g.addColorStop(0, "#8b8d84"), g.addColorStop(1, "#4c4e48")); q.fillStyle = g; q.fillRect(a, 38, w, 42); q.save(); q.beginPath(); q.rect(a, 38, w, 42); q.clip(); q.fillStyle = lit ? "#1c1705" : k.done ? "#b0b1a6" : "#fff"; q.font = "450 14.5px Outfit"; q.fillText(w < 110 ? k.short : k.title, a + 10, 64); q.restore(); });
+  q.fillStyle = "#f3f1e4"; q.fillRect(TS.w / 2 - 1, 0, 2, th); q.beginPath(); q.moveTo(TS.w / 2 - 8, 0); q.lineTo(TS.w / 2 + 8, 0); q.lineTo(TS.w / 2, 11); q.fill();
+  // readouts
+  const r = Math.round(T), left = tasks.reduce((a, k) => a + Math.max(0, k.e - Math.max(k.s, r)), 0), on = tasks.find((k) => r >= k.s && r < k.e), nx = tasks.find((k) => k.s > r), off = r - O.now;
+  $("#work").textContent = O.dur(left); $("#open").textContent = O.dur(O.freeAt(r)); $("#tt").textContent = O.clock(r); $("#en").textContent = Math.round(e * 100) + "%"; $("#when").textContent = Math.abs(off) < 2 ? "Now" : off > 0 ? `${O.dur(off)} ahead` : `${O.dur(-off)} ago`; $("#back").classList.toggle("off", Math.abs(want - O.now) < 2); tape.setAttribute("aria-valuenow", r); tape.setAttribute("aria-valuetext", O.clock(r));
+  const msg = on ? `${on.title} until ${O.clock(on.e)}.` + (nx ? ` Then ${nx.title.toLowerCase().replace("mom", "Mom").replace("the order of time", "The Order of Time")} at ${O.clock(nx.s)}.` : " Nothing after that.") : nx ? `Open air for ${O.dur(nx.s - r)}, until ${O.clock(nx.s)}.` : "Clear until morning."; if (msg !== lastTxt) $("#line").textContent = lastTxt = msg;
+});
+</script>
+</body>
+</html>

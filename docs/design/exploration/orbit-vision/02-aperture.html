@@ -1,0 +1,128 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" /><meta name="viewport" content="width=1200" />
+<title>02 Aperture · ORBIT vision</title>
+<link rel="icon" href="data:," /><link rel="stylesheet" href="shared/base.css" />
+<style>
+/* Material: machined gunmetal around one hot core. Everything is concentric; subjects pass through the iris. */
+:root { --hi: #f2ebe6; --tx: #b6b8be; --mu: #8f9299; --hot: #ff7a3c; }
+.stage { background: radial-gradient(70% 80% at 50% 50%, #24252a, #141518 48%, #09090b 82%); color: var(--tx); }
+canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
+#core { position: absolute; left: 50%; top: 50%; translate: -50% -50%; width: 300px; text-align: center; transition: opacity .22s, scale .5s cubic-bezier(.2, .8, .2, 1); pointer-events: none; color: #ffe9dc; }
+#core.off { opacity: 0; scale: .86; }
+#core .v { font-size: 74px; line-height: .95; font-weight: 250; letter-spacing: -.045em; color: #fff6ef; }
+#core .k { font-size: 17px; line-height: 1.25; margin-bottom: 12px; } #core .d { font-size: 14px; color: #efc6b0; margin-top: 12px; }
+.side button { position: absolute; display: flex; align-items: baseline; gap: 14px; padding: 9px 0; white-space: nowrap; color: var(--tx); font-size: 16px; transition: color .2s; }
+.side .n { color: var(--mu); font-size: 14px; } .side button:hover, .side button.on { color: var(--hi); } .side button.on .n { color: var(--hot); }
+.side .r b { font-weight: 300; font-size: 26px; letter-spacing: -.02em; color: var(--hi); } .side .l { translate: -100% -50%; } .side .r { translate: 0 -50%; }
+.side .past { color: var(--mu); } .side .past span:first-child { text-decoration: line-through; text-decoration-thickness: 1px; }
+.corner { position: absolute; top: 30px; font-size: 15px; } .corner.a { left: 40px; color: var(--hi); } .corner.b { right: 40px; }
+nav { position: absolute; left: 40px; bottom: 30px; display: flex; gap: 20px; font-size: 17px; color: var(--mu); } nav button:hover { color: var(--hi); } nav [aria-current] { color: var(--hot); }
+#say { position: absolute; right: 40px; bottom: 26px; display: flex; align-items: center; gap: 12px; color: var(--mu); font-size: 15px; } #say:hover { color: var(--hi); }
+@media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
+</style>
+</head>
+<body data-ref="02">
+<main class="stage" id="st">
+  <canvas id="c" aria-hidden="true"></canvas>
+  <div id="core" role="status"></div>
+  <div class="side" id="side"></div>
+  <p class="corner a">Tuesday, 22 December</p><p class="corner b">Alex</p>
+  <nav aria-label="Modules" id="nav"></nav>
+  <button id="say">Ask ORBIT</button>
+</main>
+<script src="shared/icons.js"></script><script src="shared/orbit.js"></script>
+<script>
+const { $, $$, tasks, money: M, clamp, mix } = O, cv = $("#c"), x = cv.getContext("2d"), S = O.fit(cv), TAU = Math.PI * 2;
+$("#say").innerHTML = "Ask ORBIT " + O.ic("mic");
+$("#nav").innerHTML = O.nav.map(([k, n], i) => `<button data-demo="${n}" title="${n}" aria-label="${n}" ${i ? "" : "aria-current=page"}>${O.ic(k)}</button>`).join("");
+const subj = {};
+tasks.forEach((t) => (subj[t.id] = { k: t.title, v: t === O.current ? O.dur(t.e - O.now) : O.clock(t.s), d: t.done ? "Done" : t === O.current ? `left, until ${O.clock(t.e)}` : `starts in ${O.dur(t.s - O.now)}, takes ${O.dur(t.e - t.s)}` }));
+Object.assign(subj, {
+  free: { k: "Yours until 22:30", v: O.dur(O.free), d: `after ${O.next.length} planned blocks` },
+  money: { k: "Left this month", v: O.eur(M.left), d: `${O.eur(M.perDay)} a day until the 31st` },
+  goals: { k: "Closest goal", v: "88%", d: "Read 24 books, three to go" },
+  inbox: { k: "Quicknote", v: O.inbox, d: "captures waiting for a decision" },
+  sleep: { k: "Slept", v: O.dur(O.sleep), d: "inside your usual range" },
+  ask: { k: "ORBIT", v: "Ready", d: "Voice is simulated in this reference" },
+});
+O.areas.forEach((a) => (subj["a" + a.id] = { k: `${a.id} this week`, v: Math.round(a.p * 100) + "%", d: `${O.dur(a.min)} of ${O.dur(a.goal)}` }));
+let sel = O.current.id, hover = null, open = 0, goal = 1, boot = true;
+const core = $("#core"), show = () => { const s = subj[sel]; core.innerHTML = `<div class="k">${s.k}</div><div class="v">${s.v}</div><div class="d">${s.d}</div>`; $$("#side button").forEach((b) => b.classList.toggle("on", b.dataset.s === sel)); };
+let pend = 0;
+function go(id) { if (id === sel || !subj[id]) return; sel = id; if (O.reduced) return show(); goal = 0; core.classList.add("off"); clearTimeout(pend); pend = setTimeout(() => { show(); goal = 1; setTimeout(() => core.classList.remove("off"), 240); }, 420); }
+
+const left = tasks.slice(2).map((t) => [t.id, `<span class="nm" data-l="${t.title}" data-sh="${t.short}">${t.title}</span><span class="n">${O.clock(t.s)}</span>`, t.done]);
+const right = [["free", O.dur(O.free), "unplanned"], ["money", O.eur(M.left), "left this month"], ["goals", "4", "goals moving"], ["inbox", O.inbox, "to sort"], ["sleep", O.dur(O.sleep), "slept"]];
+$("#side").innerHTML = left.map(([id, h, p]) => `<button class="l ${p ? "past" : ""}" data-s="${id}">${h}</button>`).join("") + right.map(([id, v, l]) => `<button class="r" data-s="${id}"><b>${v}</b><span>${l}</span></button>`).join("");
+let R = 0, cx = 0, cy = 0;
+function place() {
+  $$(".nm").forEach((e) => (e.textContent = S.w < 1400 ? e.dataset.sh : e.dataset.l));
+  cx = S.w / 2; cy = S.h / 2; R = Math.min(S.h * 0.44, S.w * 0.27);
+  const put = (sel, side) => { const b = $$(sel); b.forEach((e, i) => { const y = (i - (b.length - 1) / 2) * Math.min(66, (R * 1.5) / b.length), dx = Math.sqrt((R + 46) ** 2 - y * y); e.style.left = cx + side * dx + "px"; e.style.top = cy + y + "px"; }); };
+  put("#side .l", -1); put("#side .r", 1);
+}
+new ResizeObserver(place).observe($("#st")); place(); show();
+$("#side").addEventListener("click", (e) => { const b = e.target.closest("button"); b && go(b.dataset.s); });
+$("#say").onclick = () => go("ask");
+
+const ang = (m) => (m / 1440) * TAU - Math.PI / 2;            // 24h dial, midnight on top
+const arc = (r0, r1, a0, a1) => { x.beginPath(); x.arc(cx, cy, r1, a0, a1); x.arc(cx, cy, r0, a1, a0, true); x.closePath(); };
+function hit(px, py) {
+  const d = Math.hypot(px - cx, py - cy) / R, a = Math.atan2(py - cy, px - cx), n = (v) => ((v % TAU) + TAU) % TAU;
+  if (d > 0.84 && d < 1.02) { const m = (n(a + Math.PI / 2) / TAU) * 1440; const t = tasks.find((t) => m >= t.s - 8 && m <= t.e + 8); return t && t.id; }
+  if (d > 0.66 && d < 0.82) return "a" + O.areas[Math.floor((n(a + Math.PI / 2) / TAU) * 6)].id;
+}
+const st = $("#st"), rel = (e) => { const r = st.getBoundingClientRect(); return [e.clientX - r.left, e.clientY - r.top]; };
+let par = { x: 0, y: 0 }, pt = { x: 0, y: 0 };
+st.addEventListener("pointermove", (e) => { const p = rel(e); hover = hit(...p); cv.style.cursor = hover ? "pointer" : ""; pt = { x: (p[0] - cx) / S.w, y: (p[1] - cy) / S.h }; });
+cv.addEventListener("click", (e) => { const h = hit(...rel(e)); h && go(h); });
+
+const metal = (a) => { const g = x.createConicGradient(a, cx, cy); [["0", "#4d5056"], [".12", "#1f2023"], [".27", "#383a3f"], [".42", "#151618"], [".55", "#484b51"], [".7", "#191a1c"], [".86", "#323439"], ["1", "#4d5056"]].forEach(([p, c]) => g.addColorStop(+p, c)); return g; };
+const N = 11;
+function iris(o, t) {
+  const Ro = R * 0.62, r = Ro * mix(0.05, 0.83, o), rot = o * 1.15 + t * 0.012;
+  // hot chamber
+  x.save(); x.beginPath(); x.arc(cx, cy, Ro, 0, TAU); x.clip();
+  const h = x.createRadialGradient(cx + par.x * 60, cy + par.y * 60 + Ro * 0.5, 0, cx, cy, Ro);
+  h.addColorStop(0, "#c8481a"); h.addColorStop(0.32, "#7c2510"); h.addColorStop(0.68, "#3a120b"); h.addColorStop(1, "#140807");
+  x.fillStyle = h; x.fillRect(cx - Ro, cy - Ro, Ro * 2, Ro * 2);
+  for (let i = 0; i < 5; i++) { const a = t * (0.1 + i * 0.035) + i * 1.7, q = x.createRadialGradient(cx + Math.cos(a) * Ro * 0.4, cy + Math.sin(a * 1.3) * Ro * 0.45, 0, cx + Math.cos(a) * Ro * 0.4, cy + Math.sin(a * 1.3) * Ro * 0.45, Ro * 0.6); q.addColorStop(0, "rgba(255,120,50,.13)"); q.addColorStop(1, "rgba(255,120,50,0)"); x.fillStyle = q; x.fillRect(cx - Ro, cy - Ro, Ro * 2, Ro * 2); }
+  // blades: each is the region between its own tangent edge and the previous one
+  const st = TAU / N, rv = r / Math.cos(st / 2), ext = Math.sqrt(Ro * Ro - r * r);
+  const V = (i) => { const a = rot + (i + 0.5) * st; return [cx + Math.cos(a) * rv, cy + Math.sin(a) * rv]; };
+  const Pp = (i) => { const a = rot + i * st; return [cx + Math.cos(a) * r - Math.sin(a) * ext, cy + Math.sin(a) * r + Math.cos(a) * ext]; };
+  for (let i = 0; i < N; i++) {
+    const v0 = V(i - 1), v1 = V(i), p1 = Pp(i), p0 = Pp(i - 1), a0 = Math.atan2(p0[1] - cy, p0[0] - cx); let a1 = Math.atan2(p1[1] - cy, p1[0] - cx); if (a1 < a0) a1 += TAU;
+    x.beginPath(); x.moveTo(...v0); x.lineTo(...v1); x.lineTo(...p1); x.arc(cx, cy, Ro, a1, a0, true); x.closePath();
+    const na = rot + i * st, l = 0.5 + 0.5 * Math.cos(na + 2.2 - par.x * 1.6), mx = (p0[0] + v0[0]) / 2, my = (p0[1] + v0[1]) / 2;
+    const e = (rot + (i - 1) * st), gx = Math.cos(e), gy = Math.sin(e), w = Ro * 0.42;
+    const gr = x.createLinearGradient(mx, my, mx - gx * w, my - gy * w), c = (k) => `rgb(${15 + 74 * l * k | 0},${16 + 77 * l * k | 0},${19 + 82 * l * k | 0})`;
+    gr.addColorStop(0, "#050506"); gr.addColorStop(0.2, c(0.3)); gr.addColorStop(0.6, c(0.75)); gr.addColorStop(1, c(1));
+    x.fillStyle = gr; x.fill();
+    x.beginPath(); x.moveTo(...v0); x.lineTo(...p1); const eg = x.createLinearGradient(...v0, ...p1); eg.addColorStop(0, `rgba(255,150,95,${0.75 * (0.35 + 0.65 * o)})`); eg.addColorStop(0.5, "rgba(255,190,160,.2)"); eg.addColorStop(1, "rgba(255,255,255,.04)"); x.strokeStyle = eg; x.lineWidth = 1.2; x.stroke();
+  }
+  x.restore();
+}
+O.loop((t, dt) => {
+  open = O.to(open, goal, goal ? 5 : 11, dt); par.x = O.to(par.x, pt.x, 4, dt); par.y = O.to(par.y, pt.y, 4, dt);
+  x.setTransform(S.d, 0, 0, S.d, 0, 0); x.clearRect(0, 0, S.w, S.h);
+  // cast shadow of the instrument
+  const sh = x.createRadialGradient(cx - par.x * 50, cy + 34 - par.y * 40, R * 0.9, cx - par.x * 50, cy + 34 - par.y * 40, R * 1.35); sh.addColorStop(0, "rgba(0,0,0,.85)"); sh.addColorStop(1, "rgba(0,0,0,0)"); x.fillStyle = sh; x.fillRect(0, 0, S.w, S.h);
+  arc(R * 0.62, R * 1.06, 0, TAU); x.fillStyle = metal(par.x * 1.4 + 0.6); x.fill();
+  // recessed day channel
+  arc(R * 0.855, R * 1.0, 0, TAU); x.fillStyle = "#0b0a0a"; x.fill(); x.strokeStyle = "rgba(255,235,220,.13)"; x.lineWidth = 1; x.stroke();
+  for (let i = 0; i < 96; i++) { const a = (i / 96) * TAU - Math.PI / 2, big = i % 12 === 0; x.beginPath(); x.moveTo(cx + Math.cos(a) * R * 1.05, cy + Math.sin(a) * R * 1.05); x.lineTo(cx + Math.cos(a) * R * (big ? 1.018 : 1.034), cy + Math.sin(a) * R * (big ? 1.018 : 1.034)); x.strokeStyle = big ? "rgba(255,240,230,.75)" : "rgba(255,240,230,.24)"; x.stroke(); }
+  tasks.forEach((k) => { const on = k.id === sel || k.id === hover, isNow = k === O.current; arc(R * (on ? 0.862 : 0.875), R * (on ? 0.993 : 0.98), ang(k.s) + 0.006, ang(k.e) - 0.006); if (isNow || on) { x.shadowColor = "#ff5a1c"; x.shadowBlur = 26; } x.fillStyle = isNow ? "#ff7a3c" : on ? "#ffb48f" : k.done ? "#33353a" : "#a4a8b0"; x.fill(); x.shadowBlur = 0; });
+  // now marker
+  const na = ang(O.now); x.beginPath(); x.moveTo(cx + Math.cos(na) * R * 0.845, cy + Math.sin(na) * R * 0.845); x.lineTo(cx + Math.cos(na) * R * 1.07, cy + Math.sin(na) * R * 1.07); x.strokeStyle = "#fff"; x.lineWidth = 2; x.stroke(); x.lineWidth = 1;
+  // life areas: channel fills with progress
+  O.areas.forEach((a, i) => { const s = i * TAU / 6 - Math.PI / 2 + 0.03, e = s + TAU / 6 - 0.06, on = "a" + a.id === hover || "a" + a.id === sel; arc(R * 0.7, R * 0.775, s, e); x.fillStyle = "#0d0c0c"; x.fill(); arc(R * 0.707, R * 0.768, s + 0.006, s + (e - s) * a.p * Math.min(1, t * 0.7)); x.fillStyle = on ? "#ffb48f" : "#6d727b"; x.fill();
+    x.save(); x.translate(cx, cy); const m = (s + e) / 2; x.rotate(m + Math.PI / 2); const fl = Math.sin(m) > 0.2; x.translate(0, -R * 0.815); if (fl) x.rotate(Math.PI); x.fillStyle = on ? "#fff" : "#c2c6cd"; x.font = "400 13px Outfit"; x.textAlign = "center"; x.textBaseline = "middle"; x.fillText(a.id, 0, 0); x.restore(); });
+  arc(R * 0.62, R * 0.665, 0, TAU); x.fillStyle = metal(-par.x * 1.4 + 3.4 + open * 0.8); x.fill(); x.strokeStyle = "rgba(0,0,0,.6)"; x.stroke();
+  iris(open, t);
+});
+</script>
+</body>
+</html>

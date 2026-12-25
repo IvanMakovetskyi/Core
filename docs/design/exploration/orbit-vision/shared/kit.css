@@ -1,0 +1,22 @@
+/* Round 2 language: graphite and one moving light (01), smoked glass (03), one ember for "now" (02). */
+:root { --warm: 255, 243, 226; --hi: #f3eee6; --tx: #c0bcb5; --mu: #9a9790; --now: #ff7a3c; }
+.stage { background: radial-gradient(1100px circle at var(--lx, 30%) var(--ly, 10%), #3c3c41, #26262a 34%, #141517 74%); color: var(--tx); }
+.lit { box-shadow: var(--sh); }
+.lit::before, .lit::after { content: ""; position: absolute; inset: 0; border-radius: inherit; pointer-events: none; }
+.lit::before { background: radial-gradient(620px circle at var(--px) var(--py), rgba(var(--warm), calc(.08 + var(--h, 1) * .022)), transparent 72%); }
+.lit::after { padding: 1px; background: radial-gradient(460px circle at var(--px) var(--py), rgba(var(--warm), calc(.2 + var(--h, 1) * .1)), rgba(255, 255, 255, .04) 75%); -webkit-mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0); mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0); }
+.slab { position: relative; background: #1d1e21; border-radius: 3px; color: var(--tx); min-width: 0; min-height: 0; }
+.slab > *, .glass > * { position: relative; }
+.sunk { background: #121315; box-shadow: var(--in); }
+.glass { border-radius: 20px; color: var(--tx); background: linear-gradient(140deg, rgba(74, 73, 76, .42), rgba(20, 20, 23, .62) 58%, rgba(46, 41, 38, .46)); -webkit-backdrop-filter: blur(22px) brightness(.8); backdrop-filter: blur(22px) brightness(.8); box-shadow: var(--sh), inset 0 1px 0 rgba(var(--warm), .22), inset 0 -20px 40px -28px rgba(var(--warm), .25); }
+.s { font-size: 14px; color: var(--mu); }
+.t { font-weight: 400; font-size: 16px; line-height: 1.25; color: var(--hi); }
+.n { font-size: 32px; line-height: 1.05; font-weight: 300; letter-spacing: -.025em; color: var(--hi); }
+.row { display: flex; justify-content: space-between; align-items: baseline; gap: 14px; }
+.btn { padding: 10px 16px; border-radius: 6px; background: #ece6db; color: #1b1a18; font-size: 14.5px; } .btn:hover { background: #fff; } .btn.q { background: none; color: var(--tx); } .btn.q:hover { color: var(--hi); }
+.nav { display: flex; gap: 20px; font-size: 17px; color: var(--mu); } .nav button:hover, .nav [aria-current] { color: var(--hi); }
+.fx { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+.labs { position: absolute; inset: 0; pointer-events: none; } .labs span { position: absolute; translate: -50% 0; font-size: 13.5px; color: var(--mu); white-space: nowrap; animation: labin .7s .8s both; } .labs .hi { color: var(--hi); }
+@keyframes labin { from { opacity: 0; } }
+.say span { display: inline-block; white-space: pre; animation: sayin .7s both; } @keyframes sayin { from { opacity: 0; filter: blur(9px); } }
+@media (prefers-reduced-motion: reduce) { * { animation: none !important; transition: none !important; } }

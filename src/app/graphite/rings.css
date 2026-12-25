@@ -1,0 +1,205 @@
+@scope (.app .RG) {
+  .f7 {
+    position: absolute;
+    inset: 0;
+    touch-action: none;
+  }
+  .hub7 {
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    translate: -50% -50%;
+    text-align: center;
+    display: grid;
+    gap: 8px;
+    justify-items: center;
+    width: 340px;
+    transition:
+      opacity 0.3s,
+      scale 0.5s cubic-bezier(0.2, 1, 0.3, 1);
+  }
+  .hub7 b {
+    font-weight: 200;
+    font-size: 78px;
+    letter-spacing: -0.05em;
+    line-height: 1;
+    color: #fff;
+  }
+  .hub7 h1 {
+    font-weight: 300;
+    font-size: 25px;
+    color: var(--hi);
+    line-height: 1.2;
+  }
+  .hub7 input {
+    width: 100%;
+    text-align: center;
+    font-size: 26px;
+    font-weight: 300;
+    color: #fff;
+    border-bottom: 1.5px solid rgba(var(--warm), 0.4);
+    padding: 8px;
+  }
+  .pt7 {
+    position: absolute;
+    width: 48px;
+    height: 48px;
+    translate: -50% -50%;
+    border-radius: 50%;
+    cursor: grab;
+    touch-action: none;
+    transition: opacity 0.3s;
+  }
+  .pt7::before {
+    content: "";
+    position: absolute;
+    inset: 17px;
+    border-radius: 50%;
+    background: #fff;
+    box-shadow: 0 0 0 7px rgba(var(--warm), 0.13);
+    transition: 0.25s;
+  }
+  .pt7:is(:hover, .on)::before {
+    box-shadow: 0 0 0 13px rgba(var(--warm), 0.22);
+  }
+  .pt7 span {
+    position: absolute;
+    top: 50%;
+    translate: 0 -50%;
+    white-space: nowrap;
+    text-align: left;
+    font-size: 17px;
+    color: var(--hi);
+  }
+  .pt7 span small {
+    display: block;
+    color: var(--mu);
+    font-size: 14.5px;
+  }
+  .pt7.r span {
+    left: 50px;
+  }
+  .pt7.l span {
+    right: 50px;
+    text-align: right;
+  }
+  .gh7 {
+    position: absolute;
+    translate: -50% -50%;
+    pointer-events: none;
+    color: #fff;
+    background: #2a2b2e;
+    border-radius: 9px;
+    padding: 8px 13px;
+    opacity: 0;
+    transition: opacity 0.15s;
+    white-space: nowrap;
+    box-shadow: 0 8px 16px #0009;
+  }
+  .ln7 {
+    position: absolute;
+    inset: 64px 24px 20px;
+    overflow: auto;
+    transition: opacity 0.35s;
+  }
+  .la7 {
+    display: grid;
+    grid-template-columns: 270px minmax(0, 1fr) 150px;
+    align-items: center;
+    border-top: 1px solid rgba(var(--warm), 0.07);
+  }
+  .la7 > button:first-child {
+    text-align: left;
+    min-height: 74px;
+    padding: 0 12px;
+    border-radius: 11px;
+    color: #fff;
+    font-size: 18.5px;
+    font-weight: 300;
+  }
+  .la7 > button:first-child:hover {
+    background: rgba(var(--warm), 0.05);
+  }
+  .la7 small {
+    display: block;
+    color: var(--mu);
+    font-size: 15px;
+    font-weight: 400;
+    margin-top: 2px;
+  }
+  .la7 .tr {
+    position: relative;
+    height: 74px;
+  }
+  .la7 .kp {
+    text-align: right;
+    color: var(--mu);
+    font-size: 15px;
+    padding-right: 10px;
+  }
+  .ed7 {
+    grid-column: 1/4;
+    display: grid;
+    grid-template-rows: 0fr;
+    transition: grid-template-rows 0.45s cubic-bezier(0.2, 1, 0.3, 1);
+  }
+  .ed7 > div {
+    overflow: hidden;
+    min-height: 0;
+  }
+  .la7.op .ed7 {
+    grid-template-rows: 1fr;
+  }
+  .in7 {
+    display: flex;
+    gap: 8px 26px;
+    flex-wrap: wrap;
+    padding: 6px 12px 20px;
+    align-items: center;
+  }
+  .in7 .a-f {
+    gap: 5px;
+  }
+  .hs7 {
+    position: absolute;
+    left: 294px;
+    right: 174px;
+    top: 12px;
+    height: 44px;
+    color: var(--mu);
+    font-size: 15px;
+  }
+  .hs7 span {
+    position: absolute;
+    top: 14px;
+    translate: -50% 0;
+    white-space: nowrap;
+  }
+  .tp7 {
+    position: absolute;
+    left: 24px;
+    right: 24px;
+    top: 4px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    z-index: 5;
+  }
+  .rg7 .ln7,
+  .rg7 .hs7 {
+    opacity: 0;
+    pointer-events: none;
+    visibility: hidden;
+  }
+  .rp7 :is(.hub7, .pt7, .gh7) {
+    opacity: 0;
+    pointer-events: none;
+    visibility: hidden;
+  }
+  .rp7 .hub7 {
+    scale: 0.8;
+  }
+  .rp7 .sm7 {
+    visibility: hidden;
+  }
+}

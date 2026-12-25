@@ -1,0 +1,94 @@
+/* The frame of the one app, and where the accents go. Surfaces stay as approved: black sheet, raised slabs, one light from the top left.
+   --go press, --now runs now, --at where you are and what is chosen, --key look here first, --bad needs you, --ok finished. */
+.app { background: radial-gradient(900px circle at 20% -12%, rgba(var(--air), 0.13), #0000 70%), radial-gradient(1200px circle at 24% -6%, #2f2f33, #1d1e21 42%, #121315 88%); transition: --air 0.6s; }
+.sr { position: absolute; }
+.shim { display: none !important; }
+.pg { outline: 0; }
+.two .pg { inset: 122px 0 0; }
+.two.clear .pg { inset: 14px 0 0; }
+.pg[inert] { pointer-events: none; }
+/* the engine used to move views by itself. Each reference now brings its own movement */
+.vw.in, .vw.go, .a-mn, .sh0, .po, .dg, .dg > div, .bulk { animation: none; }
+
+/* ---------- bar: areas stand apart, the page you are on is lit ---------- */
+.bar nav { gap: 7px; }
+.bar .ar { display: flex; border-radius: 11px; background: #0c0d0e66; box-shadow: inset 0 1px 0 #0006, inset 0 0 0 1px rgba(var(--warm), 0.045); }
+.bar nav a { position: relative; min-width: 40px; padding: 0 9px; }
+.bar nav [aria-current] { background: linear-gradient(180deg, rgba(var(--ar), 0.2), rgba(var(--ar), 0.09)); box-shadow: inset 0 0 0 1px rgba(var(--ar), 0.24); }
+.bar nav [aria-current] svg { color: var(--at); }
+.bar nav [aria-current]::after { content: ""; position: absolute; left: 10px; right: 10px; bottom: -3px; height: 2px; border-radius: 2px; background: var(--at); box-shadow: 0 0 12px rgba(var(--ar), 0.8); }
+.bar .aa .wr { background: var(--go); }
+.bar .aa .wr:hover { background: color-mix(in srgb, var(--go), #fff 28%); }
+.bar .mid .a-sw [aria-pressed="true"] { color: #fff; font-weight: 500; }
+/* views of one tab: a small rail in a well, under the tabs */
+.sub { position: absolute; z-index: 19; left: 0; right: 0; top: 73px; display: flex; justify-content: center; pointer-events: none; transition: opacity 0.4s; }
+.vsw { position: relative; display: flex; pointer-events: auto; padding: 3px; border-radius: 11px; background: #0b0c0dcc; box-shadow: inset 2px 3px 8px #000a, inset 0 0 0 1px rgba(var(--warm), 0.07); }
+.vsw button { position: relative; z-index: 1; min-height: 36px; padding: 0 15px; border-radius: 8px; color: var(--mu); font-size: 15px; white-space: nowrap; transition: color 0.2s; }
+.vsw button::after { content: ""; position: absolute; inset: -4px 0; }
+.vsw button:hover { color: #fff; }
+.vsw [aria-pressed="true"] { color: var(--at); }
+.vsw i { position: absolute; top: 3px; bottom: 3px; border-radius: 8px; background: linear-gradient(180deg, #34353a, #26272b); box-shadow: 0 4px 9px #0008, inset 0 1px 0 rgba(var(--ar), 0.5); transition: left 0.42s var(--e), width 0.42s var(--e); }
+.clear .sub { opacity: 0; } .clear .sub * { pointer-events: none; }
+
+/* ---------- what to press ---------- */
+.app .gb.pp, .app .a-c.pr, .app .chp.mn, .btn:not(.q) { background: var(--go); color: #17150f; }
+.app .a-c.pr:hover { background: color-mix(in srgb, var(--go), #fff 28%); }
+.app .gb.pp { box-shadow: 0 8px 22px -10px rgba(var(--gr), 0.75), inset 0 1px 0 #fff6; }
+.app .a-tg[aria-checked="true"] > i > b, .app .sw9[aria-checked="true"] > i { background: var(--at); }
+.app .rt1 > i { background: var(--at) !important; }
+/* ---------- what is chosen ---------- */
+.app :is(.ck.on, [aria-checked="true"] > .ck) { background: var(--at); }
+.app .k.on, .app .rb > button.on, .app .cl3 > button.on { box-shadow: 0 8px 16px #0006, inset 0 0 0 1.5px var(--at); }
+.app :is(.r2, .a-r):is(.on, [aria-pressed="true"], [aria-selected="true"]), .app .nd.on { background: linear-gradient(90deg, rgba(var(--ar), 0.18), rgba(var(--ar), 0.07)); box-shadow: inset 2px 0 0 var(--at); }
+.app .a-c[aria-pressed="true"]:not(.pr) { background: rgba(var(--ar), 0.17); color: color-mix(in srgb, var(--at), #fff 42%); }
+.app .wd0 { border-color: rgba(var(--ar), 0.75); } .app .a-lk { border-color: rgba(var(--ar), 0.6); }
+.app .lk:hover { color: var(--at); }
+.app .bdg { background: var(--go); color: #17150f; }
+.app .stp button[aria-current] { color: var(--at); }
+.app :focus-visible { outline-color: var(--at); }
+.app .ov, .app .slot.ov { box-shadow: inset 0 0 0 2px var(--at) !important; }
+.app .pt::before { background: var(--pp); } .app .pt.on::before { background: var(--key); }
+/* ---------- what needs you ---------- */
+.app .bad { color: var(--bad); }
+.no0, .no0.ov { box-shadow: inset 0 0 0 1.5px var(--bad) !important; }
+/* ---------- where to look first: one place on every view, set in map.js through [data-first] rules made by keys.js ---------- */
+
+/* the strip */
+.rv3 { gap: 14px; } .rv3 label { display: inline-flex; align-items: center; gap: 7px; white-space: nowrap; } .rv3 select { height: 24px; border: 0; border-radius: 5px; padding: 0 5px; background: #1d1d1f; color: #ddd8d0; font: inherit; } .rv3 [aria-current] { color: #fff; border-bottom: 1.5px solid var(--at); }
+@media (max-width: 1400px) { .rv3 a:not(:first-child):not([aria-current]) { font-size: 0; } .rv3 a:not(:first-child):not([aria-current])::before { content: attr(data-r); font-size: 13.5px; } }
+@media (max-width: 1240px) { .bar nav { gap: 4px; } .bar nav a { min-width: 31px; padding: 0 6px; } .app .bar .mid .a-sw button { padding: 0 8px; } }
+@media (max-width: 1079px) { .two .pg { inset: 166px 0 0; } .sub { top: 118px; overflow: auto hidden; scrollbar-width: none; justify-content: flex-start; padding: 0 10px; } .vsw { flex: none; } .bar .ar { flex: none; } }
+@media (prefers-reduced-motion: reduce) { .vsw i { transition: none; } }
+
+/* ---------- repairs and changes to single pages ---------- */
+/* Quicknote, To sort: the list inside a tray shares its class name with the small category mark, which squeezed every card to a sliver */
+.app .cs.a-sc { width: auto; height: auto; border-radius: 0; background: none; box-shadow: none; color: inherit; display: grid; place-items: stretch; align-content: start; justify-content: stretch; }
+/* a category mark takes the colour of its category, where the accents give it one */
+.app .cs:not(.a-sc) { color: var(--cc, #fff); }
+/* docked at the lower edge, the island gets its own strip and the page makes room. Carried away, the page takes the room back */
+.pg { bottom: var(--isl, 0px) !important; }
+.dk9 { --isl: 62px; } .clear { --isl: 0px !important; } .clear .is9:not(.op):not(:hover) { opacity: 0.35; }
+.is9 { box-shadow: 0 22px 40px #000b, inset 0 1px 0 rgba(var(--warm), 0.3); }
+.is9 .x.ok svg { color: var(--ok); }
+/* Projects: the liquid answers the hand, see slosh in core.js */
+.big9 .ves { cursor: pointer; } .app .ves:hover { box-shadow: 0 18px 30px #000a, inset 0 0 0 1.5px var(--at) !important; }
+@media (max-height: 800px) { .dk9 { --isl: 56px; } .bar { top: 8px; } .pg { top: 72px; } .sub { top: 67px; } .two .pg { top: 112px; } }
+
+/* ---------- helpers of single movements ---------- */
+.wv9 { position: absolute; z-index: 40; width: 0; height: 0; border-radius: 50%; translate: -50% -50%; pointer-events: none; box-shadow: inset 0 0 0 1.5px rgba(var(--ar), 0.75), inset 0 0 60px -8px rgba(var(--ar), 0.4), 0 0 26px rgba(var(--ar), 0.24); }
+.gr9 { position: absolute; z-index: 1; pointer-events: none; border-radius: 16px; background: linear-gradient(160deg, #34353a, #1b1c1f); box-shadow: 0 30px 60px #000c, inset 0 1.5px 0 rgba(var(--ar), 0.8); }
+.du9 { position: absolute; inset: 0; width: 100%; height: 100%; z-index: 41; pointer-events: none; }
+.app { overflow: hidden; }
+
+/* the name of the page in the bar is never cut */
+.bar nav [aria-current] b { padding-right: 3px; }
+.big9 [data-g="fill"] { max-width: calc(100% - 372px); } 
+/* low windows: the text gives way before the buttons do */
+@media (max-height: 800px) { .x-money .lv9 p.sm { display: none; } .x-reviews .bd8 > * { flex-shrink: 0; } .x-reviews .bd8 > .rw:last-child { position: sticky; bottom: -14px; margin: 0 -32px -14px; padding: 8px 32px 14px; background: linear-gradient(#1e1f2200, #1e1f22 24%); } .x-calendar .sh8 .k small { white-space: nowrap; } }
+/* a sheet lies above the island, and what is in it keeps its margin whatever its class is called elsewhere */
+.app > .sh0 { z-index: 46; }
+.app .sh0 .sb0 > .fx { position: static; inset: auto; width: auto; height: auto; }
+.app .sh0 .sb0 > .fx > .rw.sb:first-child { padding-right: 40px; }
+@media (max-width: 1240px) { .bar nav [aria-current] b { padding-right: 0; } }
+/* Review: the grain of the main button hung out by 4 px, enough for a scroll bar with nothing to scroll */
+.app .pg .bd8 { padding-bottom: 28px !important; }

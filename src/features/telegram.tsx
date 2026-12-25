@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { Card } from "@/components/ui";
+import { Toggle } from "@/components/graphite/controls";
 import { delivery, telegramStatus } from "@/services/server";
 import { notify } from "@/services/workspace";
 
@@ -19,8 +19,9 @@ export function Telegram() {
     return () => clearInterval(timer);
   }, []);
   return (
-    <Card title="Telegram" className="stack">
-      <span className={online ? "mint" : "gold"}>
+    <>
+      <h2 className="a-t">Telegram</h2>
+      <span className="a-m">
         {online
           ? "Worker online"
           : status?.configured
@@ -34,13 +35,10 @@ export function Telegram() {
         any device, send text for Quicknote or use{" "}
         <code>/remind 15m Stretch</code>.
       </p>
-      <label className="row">
-        <input
-          type="checkbox"
-          disabled={!status?.configured}
-          checked={status?.delivery ?? false}
-          onChange={async (e) => {
-            const enabled = e.target.checked;
+      {status?.configured && (
+        <Toggle
+          value={status.delivery}
+          onChange={async (enabled) => {
             if (
               !status ||
               (enabled &&
@@ -56,9 +54,10 @@ export function Telegram() {
               notify("Could not update Telegram delivery");
             }
           }}
-        />
-        Send due reminders to Telegram
-      </label>
-    </Card>
+        >
+          Send due reminders to Telegram
+        </Toggle>
+      )}
+    </>
   );
 }

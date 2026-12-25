@@ -1,0 +1,309 @@
+@scope (.app) {
+  .KG .vx1 {
+    .gl0 {
+      position: absolute;
+      left: 0;
+      top: 0;
+      z-index: 2;
+      min-height: 40px;
+      padding: 9px 10px;
+      font-size: 15.5px;
+      color: var(--hi);
+      white-space: nowrap;
+      text-shadow:
+        0 0 6px #17181a,
+        0 0 3px #17181a,
+        0 0 10px #17181a;
+      transition: opacity 0.25s;
+    }
+    .gl0:hover {
+      color: #fff;
+    }
+    .mp0 {
+      position: absolute;
+      inset: 0;
+      cursor: grab;
+      overflow: hidden;
+    }
+    .mp0:active {
+      cursor: grabbing;
+    }
+    .gl0.hit {
+      color: #1b1a18;
+      background: var(--pp);
+      border-radius: 8px;
+      text-shadow: none;
+      opacity: 1 !important;
+    }
+    .lf6 {
+      position: absolute;
+      left: 24px;
+      top: 4px;
+      z-index: 5;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      transition: opacity 0.3s;
+    }
+    .lf6 label {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      width: 270px;
+      padding: 0 14px;
+    }
+    .lf6 input {
+      flex: 1;
+      min-width: 0;
+      height: 50px;
+    }
+    .sj6 {
+      position: relative;
+      display: grid;
+      gap: 2px;
+      width: 210px;
+    }
+    .sj6 button {
+      min-height: 42px;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 0 12px;
+      border-radius: 9px;
+      color: var(--mu);
+      font-size: 16px;
+      text-align: left;
+    }
+    .sj6 button:hover {
+      color: #fff;
+      background: rgba(var(--warm), 0.05);
+    }
+    .sj6 [aria-pressed="true"] {
+      color: #fff;
+    }
+    .sj6 i {
+      width: 44px;
+      height: 18px;
+    }
+    .zz6 .a-c {
+      background: #2a2b2e;
+    }
+    .zz6 {
+      position: absolute;
+      left: 24px;
+      bottom: 22px;
+      display: flex;
+      gap: 6px;
+      z-index: 6;
+    }
+    .rd6 {
+      position: absolute;
+      right: 24px;
+      top: 4px;
+      bottom: 20px;
+      width: calc(46% - 24px);
+      padding: 26px clamp(26px, 3.2vw, 52px) 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      translate: calc(100% + 40px) 0;
+      transition:
+        translate 0.6s cubic-bezier(0.2, 1, 0.3, 1),
+        visibility 0.6s;
+      visibility: hidden;
+      z-index: 5;
+    }
+    .spl .rd6 {
+      translate: 0;
+      visibility: visible;
+    }
+    .rd6 .tx6 {
+      flex: 1;
+      padding: 18px 4px 20px 0;
+    }
+    .rd6 .cr6 {
+      display: flex;
+      gap: 4px;
+      align-items: center;
+      min-height: 44px;
+    }
+    .rd6 .cr6 .a-m {
+      flex: 1;
+      padding-left: 8px;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+    .nb6 {
+      position: relative;
+      height: 96px;
+      overflow: auto;
+      display: flex;
+      gap: 8px;
+      flex: none;
+      scrollbar-width: none;
+    }
+    .nb6 button {
+      flex: 0 0 206px;
+      border-radius: 11px;
+      padding: 12px 14px;
+      text-align: left;
+      background: rgba(var(--warm), 0.06);
+      font-size: 16px;
+      color: #fff;
+      line-height: 1.25;
+      transition:
+        background 0.2s,
+        translate 0.3s cubic-bezier(0.2, 1, 0.3, 1);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+    .nb6 button:hover {
+      background: rgba(var(--warm), 0.15);
+      translate: 0 -2px;
+    }
+    .nb6 small {
+      color: var(--mu);
+      font-size: 14px;
+      line-height: 1.3;
+    }
+    .a-lk.at {
+      background: var(--pp);
+      color: #1b1a18;
+      border-radius: 3px;
+    }
+    .st6 {
+      background: #17181ae0;
+      border-radius: 12px;
+      padding: 0 6px;
+      position: absolute;
+      left: calc(27% + 12px);
+      bottom: 22px;
+      translate: -50%;
+      z-index: 6;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.3s;
+    }
+    .spl .st6 {
+      opacity: 1;
+      pointer-events: auto;
+    }
+    .spl .sj6 {
+      opacity: 0;
+      pointer-events: none;
+      visibility: hidden;
+    }
+    .mp0 {
+      transition: none;
+    }
+    .gl0 {
+      transition:
+        opacity 0.25s,
+        color 0.2s,
+        background 0.2s;
+    }
+    .sm6 {
+      position: absolute;
+      right: 24px;
+      bottom: 22px;
+      z-index: 4;
+      transition: opacity 0.3s;
+    }
+    .spl .sm6 {
+      opacity: 0;
+      pointer-events: none;
+    }
+  }
+  .KG .vx2 {
+    .pr6 {
+      position: absolute;
+      left: 24px;
+      top: 4px;
+      bottom: 20px;
+      right: 400px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .pr6 > p {
+      padding: 0 4px 4px;
+    }
+    .cd6 {
+      position: relative;
+      flex: 1;
+      max-height: 230px;
+      min-height: 150px;
+      display: grid;
+      grid-template-columns: 1fr 1.1fr 1fr;
+      align-items: center;
+      gap: 20px;
+      padding: 20px 30px;
+      transition:
+        opacity 0.3s,
+        translate 0.4s cubic-bezier(0.2, 1, 0.3, 1);
+    }
+    .cd6 .nn6 {
+      text-align: left;
+      display: grid;
+      gap: 4px;
+      padding: 10px 0;
+      color: var(--mu);
+      font-size: 15.5px;
+      line-height: 1.35;
+    }
+    .cd6 .nn6 b {
+      font-weight: 300;
+      font-size: 21px;
+      color: #fff;
+      line-height: 1.2;
+    }
+    .cd6 .nn6:hover b {
+      text-decoration: underline;
+      text-underline-offset: 5px;
+      text-decoration-thickness: 1px;
+    }
+    .cd6 .nn6:last-of-type {
+      text-align: right;
+    }
+    .cd6 .ce6 {
+      display: grid;
+      justify-items: center;
+      gap: 12px;
+      text-align: center;
+      z-index: 2;
+    }
+    .cd6 .ce6 p {
+      text-shadow:
+        0 0 6px #1e1f22,
+        0 0 6px #1e1f22,
+        0 0 10px #1e1f22;
+    }
+    .or6 {
+      position: absolute;
+      right: 24px;
+      top: 4px;
+      bottom: 20px;
+      width: 356px;
+      padding: 24px 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+    .or6 h1,
+    .or6 > p {
+      padding: 0 14px;
+    }
+    .or6 .a-r {
+      min-height: 60px;
+    }
+    .or6 .a-r small {
+      white-space: normal;
+    }
+    .a-r span b {
+      display: block;
+      font-weight: 400;
+    }
+  }
+}

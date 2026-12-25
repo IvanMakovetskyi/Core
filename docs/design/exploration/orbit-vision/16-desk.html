@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" /><meta name="viewport" content="width=1200" />
+<title>16 Desk · ORBIT vision</title>
+<link rel="icon" href="data:," /><link rel="stylesheet" href="shared/base.css" /><link rel="stylesheet" href="shared/kit.css" /><link rel="stylesheet" href="shared/ux.css" />
+<style>
+:root { --ux: calc(84px + (100vw - 122px) * .23); --uy: calc(100vh - 168px); }
+/* Everything within reach. The day on the left, one stage on the right, stats as keys, capture always open. */
+.grid { position: absolute; inset: 22px 24px 22px 84px; display: grid; grid-template-columns: 46fr 54fr; grid-template-rows: minmax(0, 1fr) 150px auto; gap: 14px; }
+#nav { position: absolute; left: 22px; top: 22px; bottom: 22px; width: 48px; flex-direction: column; justify-content: center; gap: 4px; font-size: 19px; } #nav button { width: 48px; height: 48px; display: grid; place-items: center; }
+#day { grid-row: 1 / span 3; } #day .top { position: absolute; left: 18px; right: 18px; top: 16px; display: flex; align-items: center; justify-content: space-between; z-index: 2; } #dn { font-size: 21px; color: var(--hi); display: flex; align-items: center; gap: 4px; } #dn span { min-width: 104px; text-align: center; }
+#pl { position: absolute; left: 0; right: 0; top: 78px; bottom: 82px; } #tray { position: absolute; left: 18px; right: 18px; bottom: 18px; z-index: 2; flex-wrap: nowrap; overflow: hidden; }
+#big .head { position: absolute; left: 26px; right: 26px; top: 22px; } #big h2 { font-size: 24px; font-weight: 300; letter-spacing: -.02em; line-height: 1.2; color: var(--hi); margin-bottom: 14px; min-height: 29px; } .ctl { display: flex; gap: 10px; flex-wrap: wrap; } .ctl .act { position: absolute; right: 0; top: -8px; } #big h2 { padding-right: 150px; }
+#keys { display: grid; grid-template-columns: repeat(5, 1fr); gap: 12px; } #keys .slab { padding: 14px 15px; width: 100%; display: flex; flex-direction: column; align-items: flex-start; } #keys .n { font-size: 24px; margin-top: 3px; white-space: nowrap; } #keys .on { background: #2a2a2e; } #keys .on .s { color: var(--hi); }
+#cap { padding: 10px 20px 14px; } #cap .in { font-size: 21px; } #cap .row2 { display: flex; } 
+@media (max-width: 1300px) { .seg2 button { padding: 0 12px; } #keys .slab { padding: 12px; } #keys .n { font-size: 18px; } #tray .b:nth-child(n+3) { display: none; } .cap .ty .b { padding: 0 10px; } #dn span { min-width: 88px; font-size: 18px; } #big h2 { font-size: 20px; } }
+@media (max-height: 780px) { .grid { grid-template-rows: minmax(0, 1fr) 84px auto; } }
+</style>
+</head>
+<body data-ref="16">
+<main class="stage" id="st">
+  <nav id="nav"></nav>
+  <div class="grid">
+    <section class="slab lit" id="day" data-h="5" aria-label="Day planner"><div class="top"><div id="dn"><button class="b sq" id="pv" aria-label="Previous day"></button><span role="status"></span><button class="b sq" id="nx" aria-label="Next day"></button></div><div id="vw" class="sunk" data-h="-1" aria-label="Planner view"></div></div><div id="pl"><canvas id="w"></canvas></div><div id="tray" aria-label="Tasks without a time"></div></section>
+    <section class="slab sunk" id="big" data-h="-1" aria-label="Stat"><div class="head"></div></section>
+    <div id="keys" role="group" aria-label="Quick stats"></div>
+    <section class="slab lit" id="cap" data-h="3" aria-label="Capture"></section>
+  </div>
+  <canvas class="fx" id="f" aria-hidden="true"></canvas><div class="labs" id="lab" aria-hidden="true"></div>
+</main>
+<script src="shared/icons.js"></script><script src="shared/orbit.js"></script><script src="shared/kit.js"></script><script src="shared/ux.js"></script>
+<script>
+const { $, $$ } = O, st = $("#st"), q = new URLSearchParams(location.search), L = K.light(st), F = K.field($("#f"), 52000); F.track(st); F.speed = 1.5; F.push = 0.25; K.nav($("#nav"));
+$("#pv").innerHTML = O.ic("left"); $("#nx").innerHTML = O.ic("right"); $("#pv").onclick = () => U.setDay(U.day - 1); $("#nx").onclick = () => U.setDay(U.day + 1);
+const P = U.planner($("#w"), { st, L, view: q.get("view") || "ring", geo: (S) => { const R = Math.min(S.w / 2 - 80, S.h / 2 - 12); return { ring: { cx: S.w / 2, cy: S.h / 2, R, band: R * 0.2, rim: R * 0.055, hs: R < 175 ? 0.32 : 0.4 }, col: { x: 84, y: 0, w: S.w - 84 - 34, h: S.h, ppm: 1.4, room: false } }; } });
+const seg = U.seg($("#vw"), { ring: ["Circle", "circle"], col: ["Column", "column"] }, () => P.view, (v) => P.set(v)); U.tray($("#tray"), P);
+$("#keys").innerHTML = Object.keys(U.stats).map((k, i) => `<button class="slab lit" data-h="2" data-v="${k}" title="Key ${i + 1}"></button>`).join("");
+const inp = U.capture($("#cap"), { always: true }); U.onCompose = () => inp.focus(); U.onClose = () => {};
+const mini = () => $$("#keys button").filter((b) => b.dataset.v !== "notes" && b.offsetHeight > 120).map((b) => { const r = K.rect(b, st), k = b.dataset.v; return [0.8, U.stats[k].draw({ x: r.x + 16, y: r.y + 80, w: r.w - 32, h: r.h - 94 }, Z, false)]; });
+const Z = U.stage({ st, F, lab: $("#lab"), head: $("#big .head"), extra: mini, rect: () => { const b = K.rect($("#big"), st), h = $("#big .head").offsetHeight + 46; return { x: b.x + 34, y: b.y + h, w: b.w - 68, h: b.h - h - 44 }; } });
+const keys = () => $$("#keys button").forEach((b) => { const s = U.stats[b.dataset.v]; b.innerHTML = `<span class="s">${s.n}</span><span class="n">${s.v()}</span>`; b.setAttribute("aria-label", `${s.n}, ${s.v()} ${s.s}`); b.classList.toggle("on", b.dataset.v === Z.key); b.setAttribute("aria-pressed", b.dataset.v === Z.key); b.dataset.h = b.dataset.v === Z.key ? 7 : 2; });
+Z.onShow = keys; $("#keys").onclick = (e) => { const b = e.target.closest("button"); b && Z.show(b.dataset.v); };
+U.on(() => { $("#dn span").textContent = U.day === 1 ? "Today" : U.DAY[U.day]; keys(); });
+addEventListener("keydown", (e) => { if (/INPUT/.test(e.target.tagName) || e.ctrlKey || e.metaKey) return; const k = Object.keys(U.stats)[e.key - 1]; if (k) Z.show(k); if (e.key === "v") { P.set(P.view === "col" ? "ring" : "col"); seg(); } if (e.key === "n") { e.preventDefault(); inp.focus(); } });
+Z.show(q.get("stat") || "week", true); U.emit(); L.scan(); document.fonts.ready.then(() => Z.show()); let rz; new ResizeObserver(() => { clearTimeout(rz); rz = setTimeout(() => Z.show(Z.key, true), 120); }).observe(st);
+O.loop((t, dt) => { L.tick(t, dt); P.tick(t, dt); Z.tick(dt); F.tick(t, dt); });
+</script>
+</body>
+</html>
